@@ -7,10 +7,6 @@ using CapturingInputService = AltKey.Tests.InputLanguage.TestSlotFactory.Capturi
 
 namespace AltKey.Tests;
 
-/// <summary>
-/// InputService의 Dispatch 경로(스캔코드/유니코드)와 HandleAction 프로세스 실행 테스트.
-/// (모디파이어/FunctionLayer/HeldKey 상태 테스트는 InputServiceModifierStateTests.cs에 있다.)
-/// </summary>
 public class InputServiceDispatchTests
 {
     [Theory]
@@ -74,7 +70,6 @@ public class InputServiceDispatchTests
         Assert.Equal(Win32.KEYEVENTF_UNICODE, unicodeInputs[0].U.Ki.DwFlags);
         Assert.Equal(Win32.KEYEVENTF_UNICODE | Win32.KEYEVENTF_KEYUP, unicodeInputs[1].U.Ki.DwFlags);
 
-        // 백스페이스 배치가 Unicode 문자 배치와 분리되어 먼저 전송되는지 확인한다.
         var backspaceInputs = svc.Dispatches[1];
         Assert.Equal(2, backspaceInputs.Length);
         Assert.Equal((ushort)VirtualKeyCode.VK_BACK, backspaceInputs[0].U.Ki.WVk);
@@ -166,10 +161,6 @@ public class InputServiceDispatchTests
         Assert.Contains(VirtualKeyCode.VK_LWIN, svc.KeyUps);
     }
 
-    /// <summary>
-    /// 포그라운드 settle 대기를 관찰하는 테스트용 InputService.
-    /// 실제 SendInput만 건너뛰고 판단 로직(EnsureForegroundSettled)은 그대로 실행한다.
-    /// </summary>
     public sealed class SettleTrackingInputService : InputService
     {
         public IntPtr ForegroundHwnd { get; set; } = new(1);
@@ -189,15 +180,12 @@ public class InputServiceDispatchTests
         var svc = new SettleTrackingInputService();
         var batch = new[] { default(Win32.INPUT) };
 
-        // 첫 전송(초기 상태에서 포그라운드 변경에 해당) → 1회 대기.
         svc.DispatchInput(batch);
         Assert.Equal(1, svc.SettleWaits);
 
-        // 포그라운드 변화 없는 연속 전송 → 추가 대기 없음.
         svc.DispatchInput(batch);
         Assert.Equal(1, svc.SettleWaits);
 
-        // 새로운 포그라운드 변경 후 전송 → 다시 1회 대기.
         svc.ForegroundHwnd = new(2);
         svc.DispatchInput(batch);
         Assert.Equal(2, svc.SettleWaits);

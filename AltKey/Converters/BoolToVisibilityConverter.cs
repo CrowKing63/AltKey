@@ -5,7 +5,6 @@ using System.Windows.Data;
 
 namespace AltKey.Converters;
 
-/// <summary>bool 값을 Visibility로 변환하되, Inverse 파라미터를 지원</summary>
 public class BoolToVisibilityConverter : IValueConverter
 {
     public object Convert(object value, Type targetType, object parameter, CultureInfo culture)

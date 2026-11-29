@@ -35,7 +35,6 @@
                                 <ScaleTransform x:Name="Scale"/>
                             </Border.RenderTransform>
                             <Grid>
-                                <!-- 한글 서브 레이블: 우상단, 작은 크기로 항상 표시 -->
                                 <TextBlock x:Name="SubLabelText"
                                            Text="{Binding RelativeSource={RelativeSource TemplatedParent},
                                                           Path=SubLabel}"
@@ -59,7 +58,6 @@
                                            TextAlignment="Center"
                                            IsHitTestVisible="False"
                                            AutomationProperties.Name=""/>
-                                <!-- L2: Locked 상태 자물쇠 오버레이 (크기·위치 개선) -->
                                 <TextBlock x:Name="LockIcon"
                                            Text="🔒"
                                            FontSize="9"
@@ -69,7 +67,6 @@
                                            Visibility="Collapsed"
                                            IsHitTestVisible="False"
                                            AutomationProperties.Name=""/>
-                                <!-- L2: Sticky 상태 "S" 뱃지 -->
                                 <TextBlock x:Name="StickyBadge"
                                            Text="S"
                                            FontSize="9"
@@ -81,7 +78,6 @@
                                            Visibility="Collapsed"
                                            IsHitTestVisible="False"
                                            AutomationProperties.Name=""/>
-                                <!-- Fn 상태도 Sticky 키처럼 우하단 표기로 맞춰 한 번 적용/고정 상태를 바로 구분합니다. -->
                                 <TextBlock x:Name="FunctionBadge"
                                            Text="Fn"
                                            FontSize="8"
@@ -105,7 +101,6 @@
                             </Grid>
                         </Border>
 
-                        <!-- L2: Sticky 상태 점선 테두리 (색상 외 상태 표시) -->
                         <Rectangle x:Name="StickyDashBorder"
                                    Stroke="{DynamicResource KeyFgSticky}"
                                    StrokeDashArray="2,2"
@@ -127,7 +122,6 @@
                                    IsHitTestVisible="False"
                                    SnapsToDevicePixels="True"/>
 
-                        <!-- T-5.2: 체류 클릭 프로그레스 링 -->
                         <Ellipse x:Name="DwellRing"
                                  Width="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}"
                                  Height="{Binding ActualHeight, RelativeSource={RelativeSource TemplatedParent}}"
@@ -144,7 +138,6 @@
                                  IsHitTestVisible="False"/>
                     </Grid>
                     <ControlTemplate.Triggers>
-                        <!-- L2: Hover — 배경색은 항상 변경, 확대 애니메이션은 ReducedMotion OFF일 때만 -->
                         <Trigger Property="IsMouseOver" Value="True">
                             <Setter TargetName="Root" Property="Background"
                                     Value="{DynamicResource KeyBgHover}"/>
@@ -180,7 +173,6 @@
                             </MultiTrigger.ExitActions>
                         </MultiTrigger>
 
-                        <!-- L2: Pressed — 배경색은 항상 변경, 축소 애니메이션은 ReducedMotion OFF일 때만 -->
                         <Trigger Property="IsPressed" Value="True">
                             <Setter TargetName="Root" Property="Background"
                                     Value="{DynamicResource KeyBgPressed}"/>
@@ -216,12 +208,10 @@
                             </MultiTrigger.ExitActions>
                         </MultiTrigger>
 
-                        <!-- Disabled -->
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter Property="Foreground" Value="#FF555555"/>
                         </Trigger>
 
-                        <!-- L1: 포커스 가시화 -->
                         <Trigger Property="IsFocused" Value="True">
                             <Setter TargetName="Root" Property="BorderBrush"
                                     Value="{DynamicResource AccentBrush}"/>
@@ -236,8 +226,6 @@
                                     Value="3"/>
                         </Trigger>
 
-                        <!-- L2/T-4.7: Sticky 상태 (고정) — 색상 외 점선 테두리 + S 뱃지 추가 -->
-                        <!-- 접근성: 사용자가 지정한 일부 특수 키만 기본 키보다 살짝 다른 톤으로 구분합니다. -->
                         <DataTrigger Binding="{Binding HasSoftAccentStyle}" Value="True">
                             <Setter TargetName="Root" Property="Background"
                                     Value="{DynamicResource KeyBgAccent}"/>
@@ -273,7 +261,6 @@
                                     Value="Visible"/>
                         </Trigger>
 
-                        <!-- L2/T-4.7: Locked 상태 (잠금) — 자물쇠 아이콘 + 점선 테두리, S 뱃지는 숨김 -->
                         <Trigger Property="controls:KeyButton.IsLocked" Value="True">
                             <Setter TargetName="Root" Property="Background"
                                     Value="{DynamicResource KeyBgSticky}"/>

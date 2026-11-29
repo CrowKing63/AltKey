@@ -60,7 +60,6 @@ public class SwitchScanSuggestionTests
 
         public event Action<IReadOnlyList<string>>? SuggestionsChanged;
 
-        // 이 테스트는 서브모드 변경 경로를 검증하지 않으므로, 인터페이스 계약만 만족하는 빈 이벤트 구현을 둡니다.
         public event Action<InputSubmode>? SubmodeChanged
         {
             add { }
@@ -69,7 +68,6 @@ public class SwitchScanSuggestionTests
 
         public bool HandleKey(KeySlot slot, KeyContext ctx) => false;
         public (int backspaceCount, string fullWord, int prefixLength) AcceptSuggestion(string suggestion) => (0, suggestion, 0);
-        // 이 페이크는 단어 확정 경로를 검증하지 않으므로 항상 null을 반환합니다.
         public string? LastCommittedWord => null;
         public void NotifyWordCommitted(string word) { }
         public void ToggleSubmode() { }

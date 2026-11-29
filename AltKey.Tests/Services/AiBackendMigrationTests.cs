@@ -3,12 +3,9 @@ using System.IO;
 
 namespace AltKey.Tests.Services;
 
-// AI 백엔드 마이그레이션: AiBackend 키가 없는 구버전 config.json을 읽을 때
-// 기존 API 사용자의 동작이 "api"로 보존되는지 확인하는 테스트입니다.
 public class AiBackendMigrationTests
 {
     [Fact]
-    // ai_backend 키가 없으면서 엔드포인트가 채워져 있으면 "api"로 유지되는지 확인합니다.
     public void Load_legacy_config_with_endpoint_keeps_api_backend()
     {
         var tempDir = Path.Combine(Path.GetTempPath(), $"AltKey-AiBackendMigration-{Guid.NewGuid():N}");
@@ -18,12 +15,11 @@ public class AiBackendMigrationTests
         {
             PathResolver.OverrideDataDir(tempDir);
 
-            // 구버전 파일 흉내: ai_backend 키 없이 엔드포인트만 저장된 상태.
             File.WriteAllText(
                 PathResolver.ConfigPath,
                 """
                 {
-                  "ai_endpoint": "http://localhost:11434"
+                  "ai_endpoint": "http:
                 }
                 """);
 

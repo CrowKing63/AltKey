@@ -10,9 +10,6 @@ using CommunityToolkit.Mvvm.Input;
 
 namespace AltKey.ViewModels;
 
-/// <summary>
-/// [역할] 키보드의 한 줄(행)을 나타내며, 그 줄에 포함된 키들의 목록을 가집니다.
-/// </summary>
 public partial class KeyRowVm : ObservableObject
 {
     public KeyRowVm(int sharedRowIndex, double heightRatio, IReadOnlyList<KeySlotVm> keys)
@@ -30,18 +27,11 @@ public partial class KeyRowVm : ObservableObject
     private double pixelHeight;
 }
 
-/// <summary>
-/// [역할] 키보드의 한 열(세로 줄)을 나타내며, 열 사이의 간격과 그 안의 행들을 관리합니다.
-/// </summary>
 public record KeyColumnVm(double Gap, IReadOnlyList<KeyRowVm> Rows);
 
-/// <summary>
-/// [역할] 키보드 버튼 하나하나의 상태(글자, 크기, 고정 여부 등)를 관리하는 뷰모델입니다.
-/// </summary>
 public class KeySlotVm(KeySlot slot, AutoCompleteService autoComplete) : ObservableObject
 {
     public KeySlot Slot { get; } = slot;
-    // 키 스타일 분기용 프록시입니다. ControlTemplate 안에서 깊은 경로 대신 직접 바인딩해 런타임 누락 가능성을 줄입니다.
     public string StyleKey => Slot.StyleKey;
     public bool HasSoftAccentStyle => string.Equals(StyleKey, EditableKeySlotVm.SoftAccentStyleKey, StringComparison.Ordinal);
     public double Width  { get; } = slot.Width;
@@ -80,9 +70,6 @@ public class KeySlotVm(KeySlot slot, AutoCompleteService autoComplete) : Observa
         }
     }
 
-    /// <summary>
-    /// 현재 입력 모드(한글/영어)와 상태(Shift 여부)에 따라 버튼에 표시할 글자를 결정합니다.
-    /// </summary>
     public string GetLabel(InputSubmode submode)
     {
         if (submode == InputSubmode.QuietEnglish && Slot.EnglishLabel is { Length: > 0 } eng)
@@ -193,20 +180,13 @@ public class KeySlotVm(KeySlot slot, AutoCompleteService autoComplete) : Observa
         return "";
     }
 
-    // 기존 호출부 호환을 위해 남겨 두는 래퍼입니다.
     public string GetSubLabel(bool _) => GetSubLabel();
 
-    /// <summary>
-    /// Caps Lock은 실제 영문자 키에만 적용하고, 숫자·기호는 Shift일 때만 치환 라벨을 보여줍니다.
-    /// </summary>
     private bool ShouldUppercaseEnglishLabel()
     {
         return _showShiftLabels || (_isCapsLockOn && HasAlphabeticEnglishLabel());
     }
 
-    /// <summary>
-    /// 이 키가 Caps Lock으로 대소문자가 바뀌는 영문자 키인지 확인합니다.
-    /// </summary>
     private bool HasAlphabeticEnglishLabel()
     {
         string? label = Slot.EnglishLabel;
@@ -216,7 +196,6 @@ public class KeySlotVm(KeySlot slot, AutoCompleteService autoComplete) : Observa
         return char.IsLetter(label[0]) && label[0] < 128;
     }
 
-    // ── Accessibility ────────────────────────────────────────────────────────
 
     public string AccessibleName => ComputeAccessibleName();
     public string AccessibleHelp => ComputeAccessibleHelp();
@@ -339,10 +318,6 @@ public class KeySlotVm(KeySlot slot, AutoCompleteService autoComplete) : Observa
     }
 }
 
-/// <summary>
-/// [역할] AltKey의 메인 키보드 화면을 제어하는 핵심 엔진입니다.
-/// [기능] 레이아웃 로딩, 키 입력 이벤트 처리, 입력 모드 전환, 접근성 내비게이션 등을 총괄합니다.
-/// </summary>
 public partial class KeyboardViewModel : ObservableObject, IDisposable
 {
     private readonly InputService _inputService;
@@ -356,7 +331,6 @@ public partial class KeyboardViewModel : ObservableObject, IDisposable
     private int _a11yFocusIndex = -1;
     private A11yFocusOwner _a11yFocusOwner = A11yFocusOwner.None;
 
-    // [접근성] 현재 포커스 하이라이트를 어떤 입력 모드가 소유하는지 외부에서 확인할 수 있게 노출합니다.
     public A11yFocusOwner A11yFocusOwner
     {
         get => _a11yFocusOwner;
@@ -365,15 +339,12 @@ public partial class KeyboardViewModel : ObservableObject, IDisposable
 
     private readonly DispatcherTimer _capsLockTimer;
 
-    // OS IME 상태 폴링 — 포커스 이동 같은 이벤트 놓침을 보완하는 백업 경로다.
-    // 한/영 전환·포그라운드 변경은 아래 이벤트가 즉시 처리한다.
     private readonly ImeStateService _imeState;
     private readonly ProfileService _profileService;
     private readonly DispatcherTimer _imePollTimer;
     private IntPtr _imeEventHookLang;
     private Win32.WinEventDelegate? _imeEventProc;
 
-    // L3: 스위치 스캔 입력 모드 타이머
     private DispatcherTimer? _scanTimer;
     private readonly List<ScanTargetVm> _scanTargets = [];
     private int _scanFocusIndex = -1;
@@ -383,18 +354,13 @@ public partial class KeyboardViewModel : ObservableObject, IDisposable
     [ObservableProperty]
     private ObservableCollection<KeyColumnVm> columns = [];
 
-    // 동적 크기 계산용 프로퍼티 (열 기준)
-    // 키보드 레이아웃을 계산할 때 기준이 되는 값들입니다. (사용자가 직접 수정하기보다 레이아웃 파일에 의해 결정됩니다.)
-    [ObservableProperty] private double maxRowUnits = 15.0; // 가장 긴 줄의 가로 길이 합계
-    [ObservableProperty] private double maxRowCount = 14.0; // 가장 많은 키가 들어있는 줄의 키 개수
-    [ObservableProperty] private double rowCount    = 5.0;  // 전체 줄 수
+    [ObservableProperty] private double maxRowUnits = 15.0;
+    [ObservableProperty] private double maxRowCount = 14.0;
+    [ObservableProperty] private double rowCount    = 5.0;
 
-    /// 빈 행을 포함해 모든 행이 확보해야 할 픽셀 높이 (KeyUnit + 키 Margin 상하 합)
     public double KeyRowHeight => KeyUnit + 4.0;
     public double TotalRowUnits => Math.Max(1.0, GetSharedRowHeightMap().Values.Sum());
 
-    /// 추천 칩 자체 높이입니다. 창 배율이 커지면 KeyUnit을 따라 함께 커지고, 큰 텍스트 모드에서도 글자가 눌리지 않도록 최소 높이를 둡니다.
-    /// 너무 이른 구간에서 최소값이 먼저 걸리면 축소 배율에서 칩만 덜 줄어드니, 기본 모드에서는 조금 더 낮은 하한을 사용합니다.
     public double SuggestionChipHeight
     {
         get
@@ -405,7 +371,6 @@ public partial class KeyboardViewModel : ObservableObject, IDisposable
         }
     }
 
-    /// 추천 바 전체 높이입니다. 칩 높이에 상하 여백을 더한 값으로 계산해 100% 배율에서도 칩이 잘리지 않게 합니다.
     public double SuggestionBarHeight => SuggestionChipHeight + 6.0;
 
     partial void OnColumnsChanged(ObservableCollection<KeyColumnVm> value)
@@ -422,10 +387,6 @@ public partial class KeyboardViewModel : ObservableObject, IDisposable
         OnPropertyChanged(nameof(SuggestionBarHeight));
     }
 
-    /// 열 단위 기준으로 가로·세로 단위를 재계산.
-    /// - MaxRowUnits = Σ(열별 가장 긴 행의 단위) + Σ(열 간격)
-    /// - MaxRowCount = Σ(열별 가장 긴 행의 키 개수)
-    /// - RowCount    = max(열별 행 개수)
     private void RecalculateLayoutMetrics()
     {
         if (Columns.Count == 0 || Columns.All(c => c.Rows.Count == 0))
@@ -471,10 +432,6 @@ public partial class KeyboardViewModel : ObservableObject, IDisposable
     [ObservableProperty]
     private bool showElevatedWarning;
 
-    /// <summary>
-    /// 키보드 버튼 하나의 기본 크기(단위: 픽셀)입니다. 
-    /// 이 값을 바꾸면 전체 키보드의 크기가 비례해서 커지거나 작아집니다.
-    /// </summary>
     [ObservableProperty]
     private double keyUnit = 48.0;
 
@@ -513,16 +470,12 @@ public partial class KeyboardViewModel : ObservableObject, IDisposable
         _capsLockTimer.Tick += OnTimerTick;
         _capsLockTimer.Start();
 
-        // OS IME 상태를 주기적으로 확인하는 백업 폴링 — 가상키 모드에서만 필요하다.
         _imePollTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(400) };
         _imePollTimer.Tick += (_, _) => RefreshImeIfVirtualKey();
         _imePollTimer.Start();
 
-        // 포그라운드 변경은 ProfileService의 WinEvent 하나를 공유한다 (중복 훅 제거).
         _profileService.ForegroundChanged += OnForegroundChangedForIme;
 
-        // 한/영 입력 언어 변경은 별도 WinEvent로 즉시 반영한다.
-        // 콜백은 임의 스레드에서 오므로 Dispatcher로 UI 스레드에 넘긴다.
         _imeEventProc = (_, _, _, _, _, _, _) =>
             System.Windows.Application.Current?.Dispatcher.BeginInvoke(RefreshImeIfVirtualKey);
         _imeEventHookLang = Win32.SetWinEventHook(
@@ -542,8 +495,6 @@ public partial class KeyboardViewModel : ObservableObject, IDisposable
 
     public event Action? LiveRegionChanged;
 
-    /// <summary>[스크래치패드] 포그라운드가 스크래치패드일 때 그 메모 박스를 반환 (아니면 null). MainViewModel이 설정한다.
-    /// 이 값이 null이 아니면 KeyPressed는 스크래치패드를 외부 앱처럼 취급해 내부 조합(Unicode) 경로를 사용한다.</summary>
     public Func<System.Windows.Controls.TextBox?>? ScratchPadForegroundBox { get; set; }
 
     private void RaiseLiveRegionChanged()
@@ -551,9 +502,6 @@ public partial class KeyboardViewModel : ObservableObject, IDisposable
         LiveRegionChanged?.Invoke();
     }
 
-    /// <summary>
-    /// 레이아웃 설정 파일(.json)을 읽어와서 실제 화면에 보일 버튼들로 변환하여 배치합니다.
-    /// </summary>
     public void LoadLayout(LayoutConfig layout)
     {
         if (layout.Columns is { Count: > 0 })
@@ -582,7 +530,6 @@ public partial class KeyboardViewModel : ObservableObject, IDisposable
         RefreshKeyLabels(_autoComplete.ActiveSubmode);
         ResetA11yNavigationState();
 
-        // L3: 레이아웃 변경 후 스캔 모드가 켜져 있으면 타이머를 재시작합니다.
         if (_configService.Current.SwitchScanEnabled)
             StartScan();
     }
@@ -640,10 +587,6 @@ public partial class KeyboardViewModel : ObservableObject, IDisposable
 
     public event Action? KeyTapped;
 
-    /// <summary>
-    /// 사용자가 키보드의 버튼을 클릭했을 때 실행되는 핵심 함수입니다.
-    /// 한글/영어 전환, 실제 키 입력 전송, 사운드 재생 등을 여기서 처리합니다.
-    /// </summary>
     [RelayCommand]
     private void KeyPressed(KeySlot slot)
     {
@@ -653,10 +596,7 @@ public partial class KeyboardViewModel : ObservableObject, IDisposable
         bool isFunctionToggleKey = slot.Action is ToggleFunctionLayerAction;
         bool shouldConsumeFunctionLayer = false;
 
-        // 통합 한/영 키 — OS IME 전환과 내부 서브모드 동기화는 한 곳으로 묶는다.
-        // 스크래치패드가 포그라운드면 패드 경로이므로 반드시 유니코드(내부 토글) 분기로 들어간다.
         var scratchPadBox = ScratchPadForegroundBox?.Invoke();
-        // 패드가 입력 대상이면 외부 IME가 바꿔 둔 내부 상태를 패드 상태로 되돌린 뒤 키를 처리한다.
         if (scratchPadBox is not null)
             _autoComplete.ApplyScratchPadSubmode();
 
@@ -679,15 +619,11 @@ public partial class KeyboardViewModel : ObservableObject, IDisposable
             return;
         }
 
-        // [스크래치패드] 포그라운드가 스크래치패드면 자기 창 브랜치를 건너뛰고 아래 외부 앱 경로(내부 조합)를 쓴다.
-        // (scratchPadBox는 통합 한/영 키 분기에서 이미 계산함)
 
         if (_inputService.IsForegroundOwnWindow() && scratchPadBox is null)
         {
             _autoComplete.CancelComposition();
 
-            // 이미 해당 텍스트 상자에 키보드 포커스가 있으면 Focus()를 다시 호출하지 않습니다.
-            // 불필요한 포커스 재설정은 WPF/IME 한글 조합을 끊는 원인이 됩니다.
             if (FocusTracker.LastFocused is { IsVisible: true } tb && !tb.IsKeyboardFocused)
                 System.Windows.Input.Keyboard.Focus(tb);
 
@@ -711,8 +647,6 @@ public partial class KeyboardViewModel : ObservableObject, IDisposable
 
         if (IsSeparatorKey(slot))
         {
-            // [스크래치패드] 구분자도 자모와 같은 대상 — 메모 박스 포커스가 끊겼다면 복원한다.
-            // 자모 경로는 이미 이 복원을 하고 있어, 복원이 없는 구분자만 대상에서 빠지는 비대칭을 막는다.
             if (scratchPadBox is not null && !scratchPadBox.IsKeyboardFocused)
                 System.Windows.Input.Keyboard.Focus(scratchPadBox);
 
@@ -726,12 +660,10 @@ public partial class KeyboardViewModel : ObservableObject, IDisposable
             return;
         }
 
-        // 스크래치패드는 항상 내부 조합(Unicode) 경로를 쓴다 — 자기 창 IME 상태에 의존하면 한글이 안 조합된다.
         var inputMode = scratchPadBox is not null || _inputService.Mode == InputMode.Unicode
             ? InputMode.Unicode
             : InputMode.VirtualKey;
 
-        // 메모 박스가 포커스를 잃었을 때(제목바 클릭 등) 다시 놓아 문자가 유실되지 않게 한다.
         if (scratchPadBox is not null)
             ScratchPadImePolicy.ConfigureTextBox(scratchPadBox, inputMode);
         if (scratchPadBox is not null && !scratchPadBox.IsKeyboardFocused)
@@ -786,7 +718,6 @@ public partial class KeyboardViewModel : ObservableObject, IDisposable
         if (!_configService.Current.KeyboardA11yNavigationEnabled)
             return;
 
-        // 스캔 하이라이트와 탭 탐색 하이라이트가 동시에 남지 않도록 소유자를 전환합니다.
         if (A11yFocusOwner == A11yFocusOwner.SwitchScan)
             StopScan();
         A11yFocusOwner = A11yFocusOwner.KeyboardNavigation;
@@ -811,7 +742,6 @@ public partial class KeyboardViewModel : ObservableObject, IDisposable
 
         SetA11yFocus(nextIndex);
 
-        // 사용자가 탭으로 직접 이동시키는 경우에만 선택적으로 현재 위치를 공지합니다.
         if (_configService.Current.KeyboardA11yAnnounceFocus)
             AnnounceFocusedTarget();
     }
@@ -835,9 +765,6 @@ public partial class KeyboardViewModel : ObservableObject, IDisposable
         KeyPressed(focused.Slot);
     }
 
-    /// <summary>
-    /// 접근성 탐색 포커스를 즉시 해제합니다. (Esc 탈출키 처리용)
-    /// </summary>
     public void ClearA11yFocus()
     {
         ResetA11yNavigationState();
@@ -893,7 +820,6 @@ public partial class KeyboardViewModel : ObservableObject, IDisposable
                 ResetA11yNavigationState();
         }
 
-        // L3: 스위치 스캔 설정 변경 시 타이머 시작/중지
         if (propertyName is null
             or nameof(AppConfig.SwitchScanEnabled)
             or nameof(AppConfig.SwitchScanIntervalMs)
@@ -912,11 +838,7 @@ public partial class KeyboardViewModel : ObservableObject, IDisposable
         }
     }
 
-    // ── L3: 스위치 스캔 입력 모드 ───────────────────────────────────────────
 
-    /// <summary>
-    /// 스위치 스캔 타이머를 시작하여 키보드 버튼을 순차적으로 하이라이트합니다.
-    /// </summary>
     public void StartScan()
     {
         StopScan();
@@ -933,14 +855,10 @@ public partial class KeyboardViewModel : ObservableObject, IDisposable
         _isRowSelectionPhase = true;
         _selectedRowIndex = -1;
 
-        // 첫 번째 키부터 시작
         SetScanFocus(0);
         AnnounceScanMove(_scanTargets[0].AccessibleName);
     }
 
-    /// <summary>
-    /// 스위치 스캔 타이머를 중지하고 하이라이트를 해제합니다.
-    /// </summary>
     public void StopScan()
     {
         _scanTimer?.Stop();
@@ -964,9 +882,6 @@ public partial class KeyboardViewModel : ObservableObject, IDisposable
         AdvanceScan();
     }
 
-    /// <summary>
-    /// 현재 스캔 중인 키를 "선택"하여 입력합니다.
-    /// </summary>
     public void SelectScanTarget()
     {
         if (_scanFocusIndex >= 0 && _scanFocusIndex < _scanTargets.Count)
@@ -999,9 +914,6 @@ public partial class KeyboardViewModel : ObservableObject, IDisposable
         }
     }
 
-    /// <summary>
-    /// 2스위치 모드에서 "다음" 키로 즉시 이동합니다.
-    /// </summary>
     public void AdvanceScan()
     {
         if (_scanTargets.Count == 0)
@@ -1012,9 +924,6 @@ public partial class KeyboardViewModel : ObservableObject, IDisposable
         AnnounceScanMove(current.AccessibleName);
     }
 
-    /// <summary>
-    /// 스캔 대상을 반대 방향으로 이동합니다.
-    /// </summary>
     public void ReverseScan()
     {
         if (_scanTargets.Count == 0)
@@ -1025,9 +934,6 @@ public partial class KeyboardViewModel : ObservableObject, IDisposable
         AnnounceScanMove(current.AccessibleName);
     }
 
-    /// <summary>
-    /// 스캔 일시정지/재개를 전환합니다.
-    /// </summary>
     public void ToggleScanPaused()
     {
         if (_scanTimer is null) return;
@@ -1197,7 +1103,6 @@ public partial class KeyboardViewModel : ObservableObject, IDisposable
             : "영어 입력 상태");
     }
 
-    /// <summary>IME 조회는 가상키 모드에서만 의미가 있다 — Unicode 모드에서는 OS 상태를 우회한다.</summary>
     private void RefreshImeIfVirtualKey()
     {
         if (_inputService.Mode == InputMode.VirtualKey)
@@ -1210,7 +1115,6 @@ public partial class KeyboardViewModel : ObservableObject, IDisposable
         {
             if (_inputService.Mode != InputMode.VirtualKey) return;
 
-            // 자기 창(패드)에서 외부로 돌아오면 StateChanged가 안 날 수 있다 — 캐시 상태로 내부를 맞춘다.
             bool wasOwn = _imeState.LastRefreshWasOwnProcess;
             _imeState.ForceRefresh();
             if (wasOwn && !_imeState.LastRefreshWasOwnProcess &&
@@ -1219,16 +1123,9 @@ public partial class KeyboardViewModel : ObservableObject, IDisposable
         });
     }
 
-    /// <summary>
-    /// OS IME 상태가 바뀌었을 때 가상키 모드에서만 내부 서브모드를 맞춘다.
-    /// 유니코드 모드에서는 AltKey가 OS IME를 우회하므로 외부 상태로 라벨·조합이 바뀌지 않는다.
-    /// SetInputLanguage → SubmodeChanged → RefreshKeyLabels 순서로 라벨이 갱신된다.
-    /// 판별 불가(Unknown)는 아무 것도 하지 않는다.
-    /// </summary>
     private void OnImeStateChanged(ImeState state)
     {
         if (state == ImeState.Unknown) return;
-        // 패드가 입력 대상이면 외부 OS IME 상태가 패드의 한/영 상태를 덮어쓰지 않는다.
         if (ScratchPadForegroundBox?.Invoke() is not null) return;
         _autoComplete.SyncFromImeStateWhenVirtualKey(state);
     }

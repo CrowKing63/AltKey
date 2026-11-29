@@ -6,10 +6,6 @@ using WpfApp = System.Windows.Application;
 
 namespace AltKey.Services;
 
-/// <summary>
-/// [역할] 마우스를 쓰기 어려운 사용자가 물리 키보드(Tab, Enter 등)나 외부 스위치로 AltKey를 조작할 수 있게 돕는 서비스입니다.
-/// [기능] 물리 키보드의 Tab 키를 누르면 가상 키보드의 다음 버튼으로 초점이 이동하고, Enter 키를 누르면 해당 버튼이 클릭되도록 연결합니다.
-/// </summary>
 public sealed class AccessibilityNavigationService : IDisposable
 {
     private readonly ConfigService _configService;
@@ -61,7 +57,6 @@ public sealed class AccessibilityNavigationService : IDisposable
         if (!IsMainWindowVisible())
             return Win32.CallNextHookEx(_hookHandle, nCode, wParam, lParam);
 
-        // L3: 스위치 스캔 입력 모드가 우선합니다.
         if (_configService.Current.SwitchScanEnabled)
         {
             if (TryMapSwitchScanAction(vk, out var action))
@@ -88,7 +83,6 @@ public sealed class AccessibilityNavigationService : IDisposable
                     });
                 }
 
-                // 스캔 모드에서도 해당 키는 외부 앱으로 넘기지 않습니다.
                 return (IntPtr)1;
             }
         }
@@ -125,7 +119,6 @@ public sealed class AccessibilityNavigationService : IDisposable
                 }
             }
 
-            // 접근성 탐색 모드에서는 Tab/Enter/Space를 외부 앱으로 넘기지 않는다.
             return (IntPtr)1;
         }
 
@@ -180,7 +173,6 @@ public sealed class AccessibilityNavigationService : IDisposable
         return false;
     }
 
-    // [접근성] 설정에 입력된 VK 문자열을 안전하게 해석합니다. 빈 값/잘못된 값은 false로 처리해 앱 안정성을 유지합니다.
     private static bool MatchesConfiguredKey(string keyName, uint vk)
     {
         if (string.IsNullOrWhiteSpace(keyName))

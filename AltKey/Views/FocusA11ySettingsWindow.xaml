@@ -13,7 +13,6 @@
         FontSize="{DynamicResource ScaledSettingsBaseFontSize}"
         d:DataContext="{d:DesignInstance vm:SettingsViewModel}">
     <Window.Resources>
-        <!-- 접근성: 이 창에서만 Fluent 스타일을 적용해 포커스와 탐색 흐름을 시각적으로 일관되게 유지한다. -->
         <Style TargetType="Button" BasedOn="{StaticResource FluentButtonStyle}"/>
         <Style TargetType="TextBox" BasedOn="{StaticResource FluentTextBoxStyle}"/>
         <Style TargetType="ComboBox" BasedOn="{StaticResource FluentComboBoxStyle}"/>
@@ -65,7 +64,6 @@
                 </StackPanel>
             </Border>
 
-            <!-- [접근성] 고정 높이를 없애 글자 크기 배율에 맞춰 자라도록 합니다. -->
             <Button Content="닫기"
                     HorizontalAlignment="Right"
                     Width="110"

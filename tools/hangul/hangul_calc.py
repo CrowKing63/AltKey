@@ -43,7 +43,6 @@ def decompose_syllable(ch: str) -> dict:
         name = unicodedata.name(c, 'UNKNOWN')
         parts.append({'code': code, 'name': name})
 
-    # 인덱스 계산
     choseong_idx = None
     jungeong_idx = None
     jacheong_idx = None
@@ -55,7 +54,7 @@ def decompose_syllable(ch: str) -> dict:
         elif 0x1161 <= code <= 0x1175:
             jungeong_idx = code - 0x1161
         elif 0x11A8 <= code <= 0x11B7:
-            jacheong_idx = code - 0x11A8 + 1  # 1-based (0=null)
+            jacheong_idx = code - 0x11A8 + 1
 
     return {
         'char': ch,
@@ -87,13 +86,9 @@ def jamo_name(idx: int, kind: str) -> str:
     elif kind == 'jacheong':
         if idx == 0:
             return '(없음)'
-        # T=1..16 → U+11A8..U+11B7, T=17..27 → 초성 블록과 겹침
         if idx <= 16:
             code = 0x11A8 + (idx - 1)
         else:
-            # T=17..27: ㅂ,ㅃ,ㅅ,ㅆ,ㅇ,ㅈ,ㅉ,ㅋ,ㅌ,ㅍ,ㅎ
-            # U+1107(ㅂ), U+1108(ㅃ), U+1109(ㅅ), U+110A(ㅆ), U+110B(ㅇ),
-            # U+110C(ㅈ), U+110D(ㅉ), U+110F(ㅋ), U+1110(ㅌ), U+1111(ㅍ), U+1112(ㅎ)
             overlap_map = [0x1107, 0x1108, 0x1109, 0x110A, 0x110B,
                            0x110C, 0x110D, 0x110F, 0x1110, 0x1111, 0x1112]
             code = overlap_map[idx - 17]
@@ -117,7 +112,6 @@ def analyze_word(word: str) -> None:
         d = decompose_syllable(ch)
         c, v, t = d['choseong'], d['jungeong'], d['jacheong']
 
-        # 자모 이름 조회
         c_name = jamo_name(c, 'choseong') if c is not None else '?'
         v_name = jamo_name(v, 'jungeong') if v is not None else '?'
         t_name = jamo_name(t, 'jacheong') if t is not None else '(없음)'
@@ -127,7 +121,6 @@ def analyze_word(word: str) -> None:
         print(f"    중성: {v} ({v_name})")
         print(f"    종성: {t} ({t_name})")
 
-        # NFD 부품 목록
         parts_str = ' + '.join(f"U+{p['code']:04X}" for p in d['parts'])
         print(f"    NFD: {parts_str}")
         print()
@@ -143,7 +136,6 @@ def verify_composition(word: str) -> None:
     for ch in word:
         if not is_hangul_syllable(ch):
             continue
-        # NFD → NFC round-trip
         nfd = unicodedata.normalize('NFD', ch)
         nfc = unicodedata.normalize('NFC', nfd)
         if nfc != ch:
@@ -161,7 +153,6 @@ def main():
     mode = sys.argv[1]
 
     if mode == '--compose':
-        # --compose C V T
         if len(sys.argv) < 5:
             print("Usage: hangul_calc.py --compose <C> <V> <T>")
             sys.exit(1)
@@ -180,7 +171,6 @@ def main():
         verify_composition(sys.argv[2])
 
     else:
-        # 기본: 단어 분해
         analyze_word(mode)
 
 

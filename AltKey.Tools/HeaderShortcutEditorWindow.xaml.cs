@@ -9,10 +9,6 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace AltKey.Tools;
 
-/// <summary>
-/// [역할] 상단바 커스텀 단축키 하나를 독립 창에서 편집하고 저장합니다.
-/// [접근성] 긴 툴팁, 접근성 이름, 액션 파라미터 입력을 메인 설정 창과 분리해 한글 조합 입력과 포커스를 안정적으로 유지합니다.
-/// </summary>
 public partial class HeaderShortcutEditorWindow : Window, INotifyPropertyChanged
 {
     private readonly ConfigService _configService;
@@ -33,11 +29,6 @@ public partial class HeaderShortcutEditorWindow : Window, INotifyPropertyChanged
     public ActionBuilderViewModel ActionBuilder { get; } = new();
     public IReadOnlyList<string> Positions { get; } = ["Left", "Right"];
 
-    /// <summary>
-    /// 현재 편집기 모드를 한 줄로 알려 주는 상태 문구입니다.
-    /// 추가 모드인지, 어떤 버튼을 편집 중인지가 창 제목 아래에 보이면
-    /// 창이 이미 열려 있던 상태에서 저장 결과가 달라지는 혼동을 막습니다.
-    /// </summary>
     public string ModeStatusText
     {
         get => _modeStatusText;
@@ -49,10 +40,6 @@ public partial class HeaderShortcutEditorWindow : Window, INotifyPropertyChanged
         }
     }
 
-    /// <summary>
-    /// 저장 버튼 사용 가능 여부입니다.
-    /// 편집 대상 ID를 찾지 못한 상태에서는 저장을 막아 기존 버튼을 덮어쓰는 것을 방지합니다.
-    /// </summary>
     public bool CanSave
     {
         get => _canSave;
@@ -147,15 +134,8 @@ public partial class HeaderShortcutEditorWindow : Window, INotifyPropertyChanged
         LoadFromConfig();
     }
 
-    /// <summary>
-    /// HeaderButtonConfig.ResolveEditTarget로 편집 대상을 결정합니다.
-    /// 추가 모드(createNew)는 항상 새 버튼으로 시작하고, 편집 모드는 요청한 ID만 사용합니다.
-    /// ID 없이 편집 모드로 들어온 경우에도 기존 버튼을 골라 덮어쓰지 않고 추가로 처리합니다.
-    /// </summary>
     private void LoadFromConfig()
     {
-        // 마이그레이션: 메인 앱과 공유 — 기존 사용자의 목록에 스크래치패드 같은 나중에 생긴 기본 버튼이
-        // 없으면 누락된 BuiltIn만 목록 끝에 보정합니다 (커스텀 버튼·순서는 그대로 유지).
         var ensuredButtons = HeaderButtonConfig.EnsureAllBuiltIns(_configService.Current.HeaderButtons);
         if (ensuredButtons.Count != _configService.Current.HeaderButtons.Count)
             _configService.Current.HeaderButtons = ensuredButtons;
@@ -167,8 +147,6 @@ public partial class HeaderShortcutEditorWindow : Window, INotifyPropertyChanged
 
         if (target is null || error is not null)
         {
-            // 편집 대상을 찾지 못한 상태: 저장을 비활성하고 이유를 보여 줍니다.
-            // 자동으로 추가 모드로 전환하지 않아서 어떤 버튼을 고치고 있는지 혼동하지 않게 합니다.
             _isCreateMode = false;
             CanSave = false;
             WindowTitle = "상단바 단축키 편집기";
@@ -191,12 +169,8 @@ public partial class HeaderShortcutEditorWindow : Window, INotifyPropertyChanged
         ActionBuilder.LoadFromAction(target.CustomAction);
     }
 
-    /// <summary>
-    /// 편집한 내용을 HeaderButtons 리스트에 저장하고, 메인 앱과 설정 창이 즉시 다시 읽도록 신호를 보냅니다.
-    /// </summary>
     private void OnSave(object sender, RoutedEventArgs e)
     {
-        // 편집 대상을 찾지 못한 상태에서는 저장 버튼이 비활성이어야 합니다(방어용 가드).
         if (!CanSave)
         {
             return;
@@ -235,8 +209,6 @@ public partial class HeaderShortcutEditorWindow : Window, INotifyPropertyChanged
             MessageBoxButton.OK,
             MessageBoxImage.Information);
 
-        // 추가 모드에서 저장을 마치면 창을 바로 닫아 새 버튼이 상단바에 생긴 것을 즉시 확인하게 합니다.
-        // 편집 모드는 창을 열어 두어 같은 버튼을 계속 다듬을 수 있게 합니다.
         if (wasCreateMode)
         {
             Close();
@@ -247,10 +219,6 @@ public partial class HeaderShortcutEditorWindow : Window, INotifyPropertyChanged
         ModeStatusText = $"편집 중: {savedButton.DisplayName}";
     }
 
-    /// <summary>
-    /// 새 커스텀 단축키 개수와 좌우 표시 개수가 안전 한도를 넘지 않는지 확인합니다.
-    /// 독립 편집기에서도 메인 앱과 같은 기준을 써야 저장 직후 상단바가 중앙 조작부를 가리지 않습니다.
-    /// </summary>
     private static bool ValidateHeaderButtonLimits(
         IReadOnlyCollection<HeaderButtonConfig> buttons,
         HeaderButtonConfig savedButton,

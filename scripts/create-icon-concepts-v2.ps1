@@ -1,14 +1,3 @@
-<#
-.SYNOPSIS
-    AltKey 메인 앱 아이콘 리디자인 시안 v2 생성.
-
-.DESCRIPTION
-    기존 아이콘은 그대로 두고, docs/assets/icon-concepts 아래에
-    5개 플랫 컨셉 PNG와 비교 보드(32/16px 밝은·어두운 배경 샘플 포함)만 만든다.
-
-.EXAMPLE
-    .\scripts\create-icon-concepts-v2.ps1
-#>
 Add-Type -AssemblyName System.Drawing
 
 $rootPath = Split-Path -Parent $PSScriptRoot
@@ -16,18 +5,13 @@ $outputDir = Join-Path $rootPath "docs\assets\icon-concepts"
 
 New-Item -ItemType Directory -Force -Path $outputDir | Out-Null
 
-# 팔레트: 딥 틸(브랜드 연속) / 잉크(미니멀) / 흰 심볼
-$teal  = [System.Drawing.Color]::FromArgb(255, 15, 118, 110)    # #0F766E
-$ink   = [System.Drawing.Color]::FromArgb(255, 28, 25, 23)      # #1C1917
-$inkDeep = [System.Drawing.Color]::FromArgb(255, 12, 10, 9)     # #0C0A09
+$teal  = [System.Drawing.Color]::FromArgb(255, 15, 118, 110)
+$ink   = [System.Drawing.Color]::FromArgb(255, 28, 25, 23)
+$inkDeep = [System.Drawing.Color]::FromArgb(255, 12, 10, 9)
 $white = [System.Drawing.Color]::FromArgb(255, 255, 255, 255)
 
-# 한글 음절 '가'는 코드포인트로 구성한다.
-# PS 5.1이 BOM 없는 UTF-8 스크립트를 ANSI(cp949)로 읽으면 리터럴 한자가 깨져
-# 한자처럼 렌더링되므로, 문자 리터럴을 스크립트에 직접 쓰지 않는다.
 $gaGlyph = [string][char]0xAC00
 
-# 둥근 사각형(squircle) 경로를 만든다.
 function New-RoundedRectPath {
     param(
         [System.Drawing.RectangleF]$Rect,
@@ -43,7 +27,6 @@ function New-RoundedRectPath {
     return $path
 }
 
-# 투명 배경 캔버스와 그래픽 컨텍스트를 준비한다.
 function Initialize-Canvas {
     param([int]$Size)
     $bitmap = [System.Drawing.Bitmap]::new($Size, $Size, [System.Drawing.Imaging.PixelFormat]::Format32bppArgb)
@@ -56,7 +39,6 @@ function Initialize-Canvas {
     return @{ Bitmap = $bitmap; Graphics = $graphics }
 }
 
-# 플랫(광택 없음) squircle 타일을 채운다.
 function Add-FlatTile {
     param(
         [System.Drawing.Graphics]$Graphics,
@@ -71,7 +53,6 @@ function Add-FlatTile {
     $tilePath.Dispose()
 }
 
-# 지정 사각형 안에 글자를 중앙 정렬로 그린다(한글은 y 보정 옵션).
 function Add-CenteredGlyph {
     param(
         [System.Drawing.Graphics]$Graphics,
@@ -94,7 +75,6 @@ function Add-CenteredGlyph {
     $font.Dispose()
 }
 
-# --- 컨셉 1: '가' 모노그램 (플랫 딥 틸 + 흰 한글 글자) ---
 function Save-ConceptGa {
     param([string]$OutputPath)
     $size = 256
@@ -102,7 +82,6 @@ function Save-ConceptGa {
     $graphics = $canvas.Graphics
 
     Add-FlatTile -Graphics $graphics -Size $size -Fill $teal
-    # 한글 음절은 라틴보다 상하 여백이 크므로 살짝 아래로 보정한다.
     Add-CenteredGlyph -Graphics $graphics -Rect ([System.Drawing.RectangleF]::new($size * 0.20, $size * 0.18, $size * 0.60, $size * 0.64)) `
         -Glyph $gaGlyph -FontFamily "Malgun Gothic" -FontSize ($size * 0.52) -Color $white
 
@@ -111,14 +90,12 @@ function Save-ConceptGa {
     $canvas.Bitmap.Dispose()
 }
 
-# --- 컨셉 2: Alt 키캡 (잉크 키 + 흰 'Alt', 하단 베이스로 깊이감) ---
 function Save-ConceptKeycap {
     param([string]$OutputPath)
     $size = 256
     $canvas = Initialize-Canvas -Size $size
     $graphics = $canvas.Graphics
 
-    # 키 아래로 살짝 보이는 더 진한 베이스: 물리적 키처럼 읽히게 한다.
     $baseRect = [System.Drawing.RectangleF]::new($size * 0.12, $size * 0.16, $size * 0.76, $size * 0.76)
     $basePath = New-RoundedRectPath -Rect $baseRect -Radius ($size * 0.15)
     $baseBrush = [System.Drawing.SolidBrush]::new($inkDeep)
@@ -126,7 +103,6 @@ function Save-ConceptKeycap {
     $baseBrush.Dispose()
     $basePath.Dispose()
 
-    # 키캡 본체(잉크)와 흰 'Alt' 표기.
     $keyRect = [System.Drawing.RectangleF]::new($size * 0.12, $size * 0.11, $size * 0.76, $size * 0.76)
     $keyPath = New-RoundedRectPath -Rect $keyRect -Radius ($size * 0.15)
     $keyBrush = [System.Drawing.SolidBrush]::new($ink)
@@ -142,18 +118,14 @@ function Save-ConceptKeycap {
     $canvas.Bitmap.Dispose()
 }
 
-# --- 컨셉 3: 가/A 스플릿 (대각선으로 나눈 2톤 타일) ---
 function Save-ConceptSplit {
     param([string]$OutputPath)
     $size = 256
     $canvas = Initialize-Canvas -Size $size
     $graphics = $canvas.Graphics
 
-    # 전체 squircle을 먼저 잉크로 채운다.
     Add-FlatTile -Graphics $graphics -Size $size -Fill $ink
 
-    # 대각선(위쪽 오른쪽 → 아래쪽 왼쪽) 오른쪽 부분을 클립으로 제한해 틸로 다시 칠한다.
-    # Region 보일러플레이트가 PS 5.1에서 불안정해 SetClip(GraphicsPath) 방식으로 바꿨다.
     $diagPolygon = [System.Drawing.Drawing2D.GraphicsPath]::new()
     $diagPolygon.AddPolygon(@([System.Drawing.PointF]::new($size * 0.62, 0),
                               [System.Drawing.PointF]::new($size, 0),
@@ -173,7 +145,6 @@ function Save-ConceptSplit {
     $diagPolygon.Dispose()
     $squircle.Dispose()
 
-    # 좌측(잉크)에 '가', 우측(틸)에 'A'.
     Add-CenteredGlyph -Graphics $graphics -Rect ([System.Drawing.RectangleF]::new($size * 0.13, $size * 0.20, $size * 0.42, $size * 0.60)) `
         -Glyph $gaGlyph -FontFamily "Malgun Gothic" -FontSize ($size * 0.40) -Color $white -YOffsetRatio 0.05
     Add-CenteredGlyph -Graphics $graphics -Rect ([System.Drawing.RectangleF]::new($size * 0.52, $size * 0.18, $size * 0.38, $size * 0.64)) `
@@ -184,7 +155,6 @@ function Save-ConceptSplit {
     $canvas.Bitmap.Dispose()
 }
 
-# --- 컨셉 4: 플랫 A + 단일 아크 (기존 심볼의 미니멀 재해석) ---
 function Save-ConceptArc {
     param([string]$OutputPath)
     $size = 256
@@ -193,7 +163,6 @@ function Save-ConceptArc {
 
     Add-FlatTile -Graphics $graphics -Size $size -Fill $teal
 
-    # 순환 화살표 두 개 대신, 오른쪽이 열린 단일 아크 하나로만 전환을 암시한다.
     $arcRect = [System.Drawing.RectangleF]::new($size * 0.19, $size * 0.19, $size * 0.62, $size * 0.62)
     $pen = [System.Drawing.Pen]::new([System.Drawing.Color]::FromArgb(230, 255, 255, 255), [float]($size * 0.085))
     $pen.StartCap = [System.Drawing.Drawing2D.LineCap]::Round
@@ -209,7 +178,6 @@ function Save-ConceptArc {
     $canvas.Bitmap.Dispose()
 }
 
-# --- 컨셉 5: 타이핑 리듬 (커서 + 점, 추상 심볼) ---
 function Save-ConceptTyping {
     param([string]$OutputPath)
     $size = 256
@@ -218,7 +186,6 @@ function Save-ConceptTyping {
 
     Add-FlatTile -Graphics $graphics -Size $size -Fill $ink
 
-    # 굵은 텍스트 커서(캡슐 모양 막대) + 오른쪽 점 3개: "타는 행위"를 추상적으로 표현한다.
     $caretRect = [System.Drawing.RectangleF]::new($size * 0.26, $size * 0.27, $size * 0.10, $size * 0.46)
     $caretPath = New-RoundedRectPath -Rect $caretRect -Radius ($size * 0.05)
     $whiteBrush = [System.Drawing.SolidBrush]::new($white)
@@ -236,7 +203,6 @@ function Save-ConceptTyping {
     $canvas.Bitmap.Dispose()
 }
 
-# 보드용 타일: 160px 시안 + 32/16px 밝은·어두운 배경 샘플 + 제목.
 function Add-PreviewTile {
     param(
         [System.Drawing.Graphics]$Graphics,
@@ -254,10 +220,8 @@ function Add-PreviewTile {
     $Graphics.FillPath($cardBrush, $cardPath)
     $Graphics.DrawPath($borderPen, $cardPath)
 
-    # 160px 메인 시안.
     $Graphics.DrawImage($Image, [System.Drawing.RectangleF]::new($X + ($Width - 160) / 2, $Y + 20, 160, 160))
 
-    # 32/16px 샘플: 밝은 배경 / 어두운 배경 순서.
     $samples = @(
         @{ Size = 32; Back = [System.Drawing.Color]::FromArgb(255, 241, 245, 249); CX = $X + $Width * 0.125 },
         @{ Size = 32; Back = [System.Drawing.Color]::FromArgb(255, 31, 41, 55);  CX = $X + $Width * 0.375 },
@@ -288,7 +252,6 @@ function Add-PreviewTile {
     $cardPath.Dispose()
 }
 
-# 5개 시안을 한 화면에 나열한 비교 보드를 만든다.
 function Save-ConceptBoard {
     param(
         [string]$OutputPath,

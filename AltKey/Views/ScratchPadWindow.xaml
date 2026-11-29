@@ -14,10 +14,7 @@
         ResizeMode="NoResize"
         Width="600" Height="400">
 
-    <!-- [표준 패널 높이] H=400은 ClipboardPanelWindow와 같은 값으로 유지 — 함께 열면 상·하 끝이 모두 일치한다 (docs/feature-panel-size-consistency). -->
     <local:AnchoredPanelWindowBase.Resources>
-        <!-- 접근성/시각 일관성: 키보드 상단바 버튼과 같은 호버 대비를 써서
-             패드 안에서도 "누를 수 있는 곳"이 예측되게 합니다. -->
         <Style x:Key="PadButtonStyle" TargetType="Button">
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="Foreground" Value="{DynamicResource SettingsFg}"/>
@@ -51,7 +48,6 @@
         </Style>
     </local:AnchoredPanelWindowBase.Resources>
 
-    <!-- 접근성/미관: 메인 키보드 창과 같은 둥근 카드로 그려 바깥 직각 레이어를 숨긴다. -->
     <Border Background="{DynamicResource KeyboardBg}"
             CornerRadius="{StaticResource KeyboardRadius}"
             ClipToBounds="True">
@@ -61,7 +57,6 @@
                 <RowDefinition Height="*"/>
             </Grid.RowDefinitions>
 
-            <!-- 상단 헤더 바: 드래그 핸들 + 편집 숏컷 버튼 + 닫기 -->
             <Grid Grid.Row="0" Margin="8,0">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto"/>
@@ -70,7 +65,6 @@
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
 
-                <!-- 드래그 핸들: 키보드 창과 같은 패턴(누르면 이동, 더블 클릭은 수평 중앙) -->
                 <Border x:Name="DragHandle"
                         Grid.Column="0"
                         Background="Transparent"
@@ -88,7 +82,6 @@
                                IsHitTestVisible="False"/>
                 </Border>
 
-                <!-- 편집 숏컷 버튼 (D7: 앱 간 자동화 없음 — TextBox 안에서만 동작) -->
                 <StackPanel Grid.Column="2" Orientation="Horizontal">
                     <Button Style="{StaticResource PadButtonStyle}"
                             FontSize="{DynamicResource ScaledSettingsBaseFontSize}"
@@ -125,11 +118,8 @@
                             AutomationProperties.Name="붙여넣기">
                         <TextBlock Text="붙여넣기"/>
                     </Button>
-                    <!-- 한/영 전환은 메인 키보드의 '한/영' 키 하나로 한다 —
-                         이 패드가 포그라운드이면 그 키가 내부 서브모드를 토글한다. -->
                 </StackPanel>
 
-                <!-- 닫기: 숨김(종료 아님) — MainViewModel이 Show/Hide를 관리 -->
                 <Button x:Name="CloseButton"
                         Grid.Column="3"
                         Style="{StaticResource PadButtonStyle}"
@@ -141,8 +131,6 @@
                 </Button>
             </Grid>
 
-            <!-- 메모 영역: 멀티라인 + 자동 줄바꿈, 큰 글자 배율.
-                 선택 색은 테마별 MemoSelection* 브러시(라벤더 계열) — 기본 SettingsHighlight는 거의 안 보여서 교체 (2026-11-15). -->
             <TextBox x:Name="NoteTextBox"
                      Grid.Row="1"
                      Margin="12,6,12,12"

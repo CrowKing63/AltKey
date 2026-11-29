@@ -4,11 +4,9 @@ using AltKey.ViewModels;
 
 namespace AltKey.Tests.AiLocal;
 
-// 로컬 AI idle 언로드 시간(AiLocalIdleUnloadMinutes) 설정의 저장/불러오기 동작을 검증합니다.
 public class AiLocalIdleUnloadTests
 {
     [Fact]
-    // ViewModel에서 idle 언로드 시간을 바꿨을 때 설정에 저장되는지 확인합니다.
     public void SettingsViewModel_saves_idle_unload_minutes_to_config()
     {
         var tempDir = CreateTempDataDir();
@@ -30,7 +28,6 @@ public class AiLocalIdleUnloadTests
     }
 
     [Fact]
-    // 설정 파일의 idle 언로드 시간이 ViewModel에 그대로 반영되는지 확인합니다.
     public void SettingsViewModel_loads_idle_unload_minutes_from_config()
     {
         var tempDir = CreateTempDataDir();
@@ -52,7 +49,6 @@ public class AiLocalIdleUnloadTests
     }
 
     [Fact]
-    // idle 언로드 시간을 0(즉시 언로드)으로 저장해도 재불러오기 때 10으로复位되지 않고 그대로 유지되는지 확인합니다.
     public void SettingsViewModel_keeps_zero_idle_unload_minutes_on_load()
     {
         var tempDir = CreateTempDataDir();
@@ -88,7 +84,6 @@ public class AiLocalIdleUnloadTests
             new AiService(configService, localBackend),
             new ModelStore(),
             localBackend,
-            // 사용자 설정 백업·복원·초기화 관련 의존성 — 이 테스트들은 해당 기능을 쓰지 않아 기본 인스턴스만 넘깁니다.
             new SettingsBackupService(),
             new ClipboardService(),
             new ScratchPadService(),

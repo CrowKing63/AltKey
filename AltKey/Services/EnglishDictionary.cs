@@ -43,7 +43,6 @@ public class EnglishDictionary
         return [..userSuggestions, ..builtInSuggestions];
     }
 
-    /// 영어 단어를 사용자 빈도 저장소에 기록 (최소 2자, 소문자 정규화)
     public void RecordWord(string word)
     {
         if (string.IsNullOrWhiteSpace(word)) return;
@@ -52,14 +51,12 @@ public class EnglishDictionary
         _userStore.RecordWord(word.ToLowerInvariant());
     }
 
-    /// 사용자 학습 저장소에서 단어를 제거 (소문자 정규화).
     public bool TryRemoveUserWord(string word)
     {
         if (string.IsNullOrWhiteSpace(word)) return false;
         return _userStore.RemoveWord(word.Trim().ToLowerInvariant());
     }
 
-    /// (prev, next) 쌍을 bigram 저장소에 기록. 소문자 정규화.
     public void RecordBigram(string prevWord, string nextWord)
     {
         if (string.IsNullOrWhiteSpace(prevWord) || string.IsNullOrWhiteSpace(nextWord)) return;
@@ -69,7 +66,6 @@ public class EnglishDictionary
             nextWord.ToLowerInvariant().Trim());
     }
 
-    /// 이전 확정 단어(prevWord)가 있을 때의 문맥 반영 제안.
     public IReadOnlyList<string> GetSuggestions(string prefix, string? prevWord, int count = 20)
     {
         var baseList = GetSuggestions(prefix, count);
@@ -83,7 +79,6 @@ public class EnglishDictionary
         for (int i = 0; i < baseList.Count; i++)
             baseIndex[baseList[i]] = i;
 
-        // 빈 prefix + 이전 단어 문맥이 있으면 bigram 후보를 최대 count개까지 보여줍니다.
         int maxNewInserts = string.IsNullOrEmpty(prefix) ? count : count / 2;
         int newInserts = 0;
 
@@ -115,34 +110,21 @@ public class EnglishDictionary
             .ToList();
     }
 
-    /// 편집기에서 호출: 사용자가 특정 쌍 삭제.
     public bool TryRemoveBigramPair(string prev, string next) =>
         _bigramStore.RemovePair(prev.ToLowerInvariant(), next.ToLowerInvariant());
 
-    /// 앱 종료 시 호출 — 사용자 학습 데이터 즉시 저장
     public void Flush()
     {
         _userStore.Flush();
         _bigramStore.Flush();
     }
 
-    /// <summary>
-    /// 사용자 단어 저장소를 파일 기준으로 다시 읽어옵니다.
-    /// </summary>
     public void ReloadUserWords() => _userStore.ReloadFromDisk();
 
-    /// <summary>
-    /// bigram 저장소를 파일 기준으로 다시 읽어옵니다.
-    /// </summary>
     public void ReloadBigrams() => _bigramStore.ReloadFromDisk();
 
-    /// <summary>
-    /// 사용자 설정 초기화 시 호출 — 인메모리 학습 데이터를 비웁니다.
-    /// 파일은 이미 삭제된 상태라, 종료 시 Flush가 오래된 내용으로 파일을 다시 만들지 않도록 합니다.
-    /// </summary>
     public void ClearUserWords() => _userStore.Clear();
 
-    /// <summary>사용자 설정 초기화 시 호출 — 인메모리 bigram 통계를 비웁니다 (ClearUserWords와 같은 이유).</summary>
     public void ClearBigrams() => _bigramStore.Clear();
 
     private static IReadOnlyList<string> LoadBuiltIn()

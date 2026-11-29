@@ -3,10 +3,6 @@ using AltKey.Services.InputLanguage;
 
 namespace AltKey.Tests.InputLanguage;
 
-/// <summary>
-/// ImeStateService의 단일 결론 규칙(DeriveState)과 스레드 언어 판별 경로를 검증합니다.
-/// OS IME 읽기가 실패한 상황에서도 내부 상태를 동기화할 수 있는 근거가 이 테스트다.
-/// </summary>
 public class ImeStateServiceTests
 {
     [Fact]
@@ -18,26 +14,22 @@ public class ImeStateServiceTests
     [Fact]
     public void derive_native_conversion_bit_is_korean()
     {
-        // 한글 IME의 네이티브 모드(IME_CMODE_NATIVE, bit 0)는 1
         Assert.Equal(ImeState.Korean, ImeStateService.DeriveState(true, 0x00000001, null));
     }
 
     [Fact]
     public void derive_native_bit_with_other_flags_is_korean()
     {
-        // 변환값은 비트마스크 — 네이티브 비트가 있으면 다른 플래그(FULLSHAPE 등)가 붙어도 한글
         Assert.Equal(ImeState.Korean, ImeStateService.DeriveState(true, 0x00000009, null));
     }
 
     [Fact]
     public void derive_alphanumeric_conversion_is_english()
     {
-        // 영문 모드는 네이티브 비트가 0 — 정확히 0 또는 다른 플래그만 있는 경우
         Assert.Equal(ImeState.English, ImeStateService.DeriveState(true, 0x00000000, null));
         Assert.Equal(ImeState.English, ImeStateService.DeriveState(true, 0x00000008, null));
     }
 
-    /// 변환 모드를 읽을 수 있으면 언어 ID는 결론에 영향을 주지 않는다 (불필요한 조회 생략의 근거).
     [Fact]
     public void derive_conversion_wins_over_language_id()
     {
@@ -45,7 +37,6 @@ public class ImeStateServiceTests
         Assert.Equal(ImeState.Korean, ImeStateService.DeriveState(true, 0x00000001, 0x0409));
     }
 
-    /// 자기 창이 포그라운드이면 외부 IME를 읽을 수 없으므로 마지막 상태를 유지한다.
     [Fact]
     public void refresh_keeps_last_state_when_own_window_is_foreground()
     {
@@ -68,7 +59,6 @@ public class ImeStateServiceTests
         public override ImeState QueryForegroundImeState() => ImeState.English;
     }
 
-    /// 자기 창→외부 전환을 감지할 수 있도록 마지막 Refresh의 자기 창 여부를 기록한다.
     [Fact]
     public void last_refresh_flag_tracks_own_process_transition()
     {
@@ -132,7 +122,6 @@ public class ImeStateServiceTests
     [Fact]
     public void derive_unknown_conversion_falls_back_to_korean_language_id()
     {
-        // 스레드 언어가 한국어면 변환 모드를 못 읽어도 한글로 판별
         Assert.Equal(ImeState.Korean, ImeStateService.DeriveState(true, null, 0x0412));
     }
 
@@ -151,7 +140,6 @@ public class ImeStateServiceTests
 
 public class ImeStateServiceStabilizationTests
 {
-    // 임계값을 1로 끌어올려 안정화 대기 로직을 검사하는 가짜.
     private sealed class DelayedStubImeStateService : ImeStateService
     {
         public ImeState StubbedState { get; set; } = ImeState.Unknown;
@@ -168,13 +156,13 @@ public class ImeStateServiceStabilizationTests
         var seen = new List<ImeState>();
         stub.StateChanged += s => seen.Add(s);
 
-        stub.Refresh(); // 1차 — 아직 인정 안 함
+        stub.Refresh();
         Assert.Empty(seen);
-        stub.Refresh(); // 2차 — 같은 상태가 연속으로 나왔으므로 인정
+        stub.Refresh();
         Assert.Equal(new[] { ImeState.Korean }, seen);
 
-        stub.Refresh(); // 이미 반영된 상태 — 다시 발화하지 않음
-        Assert.Single(seen); // 이미 반영된 상태 — 다시 발화하지 않음
+        stub.Refresh();
+        Assert.Single(seen);
         Assert.Equal(ImeState.Korean, seen[0]);
     }
 
@@ -185,14 +173,14 @@ public class ImeStateServiceStabilizationTests
         var seen = new List<ImeState>();
         stub.StateChanged += s => seen.Add(s);
 
-        stub.Refresh(); // Korean 1차
+        stub.Refresh();
         stub.StubbedState = ImeState.English;
-        stub.Refresh(); // English 1차 — pending 초기화
+        stub.Refresh();
         stub.StubbedState = ImeState.Korean;
-        stub.Refresh(); // Korean 1차 — pending 초기화
+        stub.Refresh();
         Assert.Empty(seen);
 
-        stub.StubbedState = ImeState.English; // English로 안정 전환
+        stub.StubbedState = ImeState.English;
         stub.Refresh();
         stub.Refresh();
         Assert.Equal(new[] { ImeState.English }, seen);
@@ -205,12 +193,12 @@ public class ImeStateServiceStabilizationTests
         var seen = new List<ImeState>();
         stub.StateChanged += s => seen.Add(s);
 
-        stub.Refresh(); // pending Korean 1차
-        stub.Refresh(); // 인정 → Korean 발화
+        stub.Refresh();
+        stub.Refresh();
         Assert.Equal(new[] { ImeState.Korean }, seen);
 
         stub.StubbedState = ImeState.Unknown;
-        stub.Refresh(); // 안정화 대기 없이 즉시 발화
+        stub.Refresh();
         Assert.Equal(new[] { ImeState.Korean, ImeState.Unknown }, seen);
     }
 
@@ -221,12 +209,10 @@ public class ImeStateServiceStabilizationTests
         var seen = new List<ImeState>();
         stub.StateChanged += s => seen.Add(s);
 
-        stub.Refresh(); // pending Korean 1차
+        stub.Refresh();
         Assert.Empty(seen);
 
-        // 토글 경로는 캐시만 반영하고 추적을 비운다 — 이전 pending이 남아 찌그러지지 않게 한다.
         stub.ObserveState(ImeState.English);
-        // 포그라운드가 한글 상태로 안정화되면 안정화 대기(1차 인정까지 필요하므로) 끝에 발화한다.
         stub.StubbedState = ImeState.Korean;
         stub.Refresh();
         Assert.Empty(seen);

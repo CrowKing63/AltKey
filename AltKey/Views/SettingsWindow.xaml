@@ -20,12 +20,10 @@
         <conv:BoolToVisibilityConverter x:Key="BoolToVis"/>
         <conv:InverseBoolToVisibilityConverter x:Key="InvBoolToVis"/>
         <convc:InverseBooleanConverter x:Key="InvBool"/>
-        <!-- 접근성: 설정 창 범위에서만 Fluent 컨트롤 스타일을 opt-in으로 적용해 포커스/간격 일관성을 확보한다. -->
         <Style TargetType="Button" BasedOn="{StaticResource FluentButtonStyle}"/>
         <Style TargetType="TextBox" BasedOn="{StaticResource FluentTextBoxStyle}"/>
         <Style TargetType="ComboBox" BasedOn="{StaticResource FluentComboBoxStyle}"/>
         <Style TargetType="TabControl" BasedOn="{StaticResource FluentTabControlStyle}"/>
-        <!-- 접근성: 수치 조절기가 모든 테마에서 동일한 입력 대비를 유지하도록 창 범위 기본값을 묶는다. -->
         <Style TargetType="{x:Type ctrl:NumericAdjuster}">
             <Setter Property="ButtonBackground" Value="{DynamicResource SettingsHighlight}"/>
             <Setter Property="ButtonForeground" Value="{DynamicResource SettingsFg}"/>
@@ -35,22 +33,18 @@
         </Style>
         <Style x:Key="SectionTitleStyle" TargetType="TextBlock">
             <Setter Property="Foreground" Value="{DynamicResource SettingsFg}"/>
-            <!-- [접근성] 본문 기본 크기와 같은 배율 리소스를 써서 슬라이더에 함께 커지도록 합니다. -->
             <Setter Property="FontSize" Value="{DynamicResource ScaledSettingsBaseFontSize}"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="Margin" Value="0,0,0,8"/>
         </Style>
-        <!-- [접근성] 고정 높이 대신 패딩으로 높이를 유지해 글자 크기 배율에 맞춰 자라도록 합니다. -->
         <Style x:Key="SettingsActionButtonStyle" TargetType="Button" BasedOn="{StaticResource FluentSecondaryButtonStyle}">
             <Setter Property="Padding" Value="12,8"/>
         </Style>
-        <!-- [접근성] 고정 높이 대신 패딩으로 높이를 유지해 글자 크기 배율에 맞춰 자라도록 합니다. -->
         <Style x:Key="SettingsPrimaryButtonStyle" TargetType="Button" BasedOn="{StaticResource FluentPrimaryButtonStyle}">
             <Setter Property="Padding" Value="12,8"/>
         </Style>
         <DataTemplate x:Key="HeaderButtonRowTemplate">
 
-                                        <!-- 좌측·우측 공용 행: 기본 버튼과 커스텀 단축키가 같은 기준으로 표시됩니다. -->
                                         <Grid Margin="0,4">
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="Auto"/>
@@ -65,7 +59,6 @@
                                                 <ColumnDefinition Width="Auto"/>
                                             </Grid.ColumnDefinitions>
 
-                                            <!-- 표시 켜기/끄기: 모든 버튼(기본·커스텀·AI)이 같은 체크박스로 관리됩니다. -->
                                             <CheckBox IsChecked="{Binding Visible}"
                                                       VerticalAlignment="Center"
                                                       Margin="0,0,8,0"
@@ -88,7 +81,6 @@
 
                                             <StackPanel Grid.Column="2" VerticalAlignment="Center">
                                                 <TextBlock Text="{Binding DisplayName}" Foreground="{DynamicResource SettingsFg}" TextWrapping="Wrap"/>
-                                                <!-- 기본 버튼은 툴팁, 커스텀 단축키는 접근성 이름을 보조 텍스트로 보여 줍니다. -->
                                                 <TextBlock Text="{Binding EffectiveTooltip}" Foreground="{DynamicResource SettingsFgSub}" FontSize="{DynamicResource ScaledSettingsSubFontSize}" TextWrapping="Wrap">
                                                     <TextBlock.Style>
                                                         <Style TargetType="TextBlock">
@@ -115,7 +107,6 @@
                                                 </TextBlock>
                                             </StackPanel>
 
-                                            <!-- 기본/커스텀 구분 배지 -->
                                             <Border Grid.Column="3" Padding="8,2" CornerRadius="4" Background="{DynamicResource SettingsHighlight}" VerticalAlignment="Center">
                                                 <TextBlock FontSize="{DynamicResource ScaledSettingsSubFontSize}" Foreground="{DynamicResource SettingsFgSub}">
                                                     <TextBlock.Style>
@@ -131,7 +122,6 @@
                                                 </TextBlock>
                                             </Border>
 
-                                            <!-- 위치 토글: 쪽을 바꾸면 반대쪽 표시 순서의 끝으로 갑니다. -->
                                             <Button Grid.Column="4"
                                                     Margin="8,0,8,0"
                                                     Padding="8,2"
@@ -151,11 +141,9 @@
                                                 </Button.Style>
                                             </Button>
 
-                                            <!-- 같은쪽 안의 표시 순서 조정 -->
                                             <Button Content="▲" Command="{Binding DataContext.MoveHeaderButtonUpCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}" Grid.Column="5" Margin="0,0,4,0" Padding="6,2" Style="{StaticResource FluentSecondaryButtonStyle}"/>
                                             <Button Content="▼" Command="{Binding DataContext.MoveHeaderButtonDownCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}" Grid.Column="6" Padding="6,2" Style="{StaticResource FluentSecondaryButtonStyle}"/>
 
-                                            <!-- 편집·복제·삭제는 커스텀 단축키만 사용할 수 있습니다. -->
                                             <Button Content="편집" Command="{Binding DataContext.EditCustomHeaderButtonCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}" Grid.Column="7" Margin="8,0,4,0" Padding="8,2">
                                                 <Button.Style>
                                                     <Style TargetType="Button" BasedOn="{StaticResource FluentSecondaryButtonStyle}">
@@ -211,8 +199,6 @@
                             <ColumnDefinition Width="Auto"/>
                             <ColumnDefinition Width="*"/>
                         </Grid.ColumnDefinitions>
-                        <!-- 로고: 앱 아이콘(잉크 키캡 + 라벤더 "Al")을 그대로 사용. 어두운 배경이라 라이트/다크 테마 모두에서 대비가 유지된다.
-                             크기는 SettingsLogoSize 리소스로 '설정'+버전 2줄 총 높이에 맞춰 글자 크기 배율과 함께 스케일된다. -->
                         <Image Source="/Assets/logo.png"
                                Width="{DynamicResource SettingsLogoSize}"
                                Height="{DynamicResource SettingsLogoSize}"
@@ -228,7 +214,6 @@
                                         <TextBlock Text="사용자 가이드" Foreground="{DynamicResource SettingsFg}" TextDecorations="Underline"/>
                                     </Hyperlink>
                                 </TextBlock>
-                                <!-- 후원: Ko-fi 단일 채널. 매뉴얼 링크와 같은 외부 링크 방식으로 열려 스토어 정책상 문제없음(순수 후원). -->
                                 <TextBlock Text=" | " FontSize="{DynamicResource ScaledSettingsSubFontSize}" Foreground="{DynamicResource SettingsFgSub}" Margin="0,4"/>
                                 <TextBlock>
                                     <Hyperlink NavigateUri="https://ko-fi.com/crowking63" RequestNavigate="Hyperlink_RequestNavigate">
@@ -241,7 +226,6 @@
                 </Border>
             </DockPanel>
 
-            <!-- 접근성 우선: 탭 기반 정보 구조로 목적별 탐색 비용을 줄인다. -->
             <TabControl x:Name="SettingsTabControl"
                         Grid.Row="1"
                         SelectionChanged="SettingsTabControl_SelectionChanged"
@@ -266,8 +250,6 @@
                                 <RadioButton Content="고대비" Foreground="{DynamicResource SettingsFg}" IsChecked="{Binding ThemeIsHighContrast}" KeyboardNavigation.TabIndex="13" AutomationProperties.Name="테마 고대비"/>
                             </StackPanel>
 
-                            <!-- 재질(마감): 테마와 독립적으로 키보드 표면의 톤·테두리만 바꿉니다.
-                                 해결된 테마가 고대비면 전체 비활성 + 안내 문구 (IsMaterialEnabled). -->
                             <TextBlock Text="재질" Style="{StaticResource SectionTitleStyle}"/>
                             <StackPanel Orientation="Horizontal" Margin="0,0,0,16" IsEnabled="{Binding IsMaterialEnabled}">
                                 <RadioButton Content="플라스틱" Foreground="{DynamicResource SettingsFg}" IsChecked="{Binding MaterialIsPlastic}" Margin="0,0,12,0" KeyboardNavigation.TabIndex="14" AutomationProperties.Name="재질 플라스틱"/>
@@ -292,7 +274,6 @@
                                                   Margin="0,0,0,16" KeyboardNavigation.TabIndex="18" AutomationProperties.Name="창 크기 백분율"/>
 
                             <TextBlock Text="글자 크기 (%)" Foreground="{DynamicResource SettingsFgSub}" FontSize="{DynamicResource ScaledSettingsSubFontSize}" Margin="0,0,0,4"/>
-                            <!-- [접근성] 이 슬라이더는 키보드뿐 아니라 설정 창·편집기 텍스트까지 함께 배율합니다. -->
                             <ctrl:NumericAdjuster Value="{Binding KeyFontScalePercent}" Minimum="80" Maximum="220" Step="5" DecimalPlaces="0"
                                                   Margin="0,0,0,16" KeyboardNavigation.TabIndex="19" AutomationProperties.Name="글자 크기 백분율"
                                                   ToolTip="키보드와 설정 창 글자 크기를 함께 조절합니다."/>
@@ -366,7 +347,6 @@
 
                             <Separator Background="{DynamicResource SettingsHighlight}" Margin="0,16,0,16"/>
                             <TextBlock Text="우측 상단바" Style="{StaticResource SectionTitleStyle}"/>
-                            <!-- 우측은 좌측과 같은 행 템플릿을 재사용합니다. -->
                             <ItemsControl ItemsSource="{Binding RightHeaderButtons}"
                             ItemTemplate="{StaticResource HeaderButtonRowTemplate}"/>
 
@@ -396,10 +376,6 @@
                                       AutomationProperties.Name="자동 실행"
                                       Visibility="{Binding IsPackagedStartup, Converter={StaticResource InvBoolToVis}}"/>
 
-                            <!-- 스토어(MSIX) 버전: 자동 실행은 앱 내 체크박스가 아니라 매니페스트에 등록된
-                                 시작 작업(Windows 설정 > 앱 > 시작 프로그램)이 관리합니다.
-                                 다른 버전과 같은 형식(제목 + 버튼)을 유지하되, 체크박스 대신
-                                 Windows 설정의 시작 앱 관리 창으로 바로 가는 버튼을 제공합니다. -->
                             <TextBlock Text="Windows 시작 시 자동 실행"
                                        Foreground="{DynamicResource SettingsFg}"
                                        Margin="0,0,0,4"
@@ -484,7 +460,6 @@
                                       Foreground="{DynamicResource SettingsFg}"
                                       IsChecked="{Binding SoundEnabled}"
                                       Margin="0,0,0,8" KeyboardNavigation.TabIndex="38"/>
-                            <!-- 사운드 스타일: 번들된 프리셋 7종(1~7). 사용자 지정 파일은 아래에서 선택 -->
                             <TextBlock Text="사운드 스타일" Foreground="{DynamicResource SettingsFgSub}" FontSize="{DynamicResource ScaledSettingsSubFontSize}" Margin="16,0,0,4"
                                        Visibility="{Binding SoundEnabled, Converter={StaticResource BoolToVis}}"/>
                             <StackPanel Orientation="Horizontal" Margin="16,0,0,12" Visibility="{Binding SoundEnabled, Converter={StaticResource BoolToVis}}">
@@ -574,12 +549,6 @@
                     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                         <StackPanel Margin="8,10,8,10">
                             <TextBlock Text="AI 텍스트 처리" Style="{StaticResource SectionTitleStyle}"/>
-                            <!-- 표시(상단바 ✨ 버튼 켜기/끄기)는 상단바 탭에서 관리하고, 이 탭은 AI 동작 세팅만 담당합니다. -->
-                            <!-- 백엔드 선택: 로컬 모델(CPU 전용, 기본) vs 외부 API.
-                                 OneWay 바인딩 + 클릭 시 명시적으로 IsLocalAi를 설정합니다.
-                                 TwoWay였다가 라디오 버튼의 write-back이 속성 세터에 재진입하는
-                                 피드백 루프가 만들어져, 설정 창을 열었다 닫았다 때마다 네이티브 텍스트
-                                 측정까지 겹겹이 쌓여 스택 오버플로로 앱이 꺼지던 문제를 막습니다. -->
                             <StackPanel Orientation="Horizontal" Margin="0,4,0,16">
                                 <RadioButton Content="로컬 모델 (CPU 전용)" GroupName="AiBackend"
                                              IsChecked="{Binding IsLocalAi, Mode=OneWay}"
@@ -591,9 +560,6 @@
                                              Margin="16,0,0,0"
                                              VerticalContentAlignment="Center"/>
                             </StackPanel>
-                            <!-- 공통 설정: 프롬프트는 백엔드(API/로컬)와 무관하게 항상 표시.
-                                 타임아웃은 UI에서 숨기고 config의 AiTimeoutSeconds로만 관리(로컬은 60초 하드코딩).
-                                 (settings-tab-layout.md §3.1 — API 박스 안에 있던 공통 항목을 위로 올림) -->
                             <StackPanel>
                                 <TextBlock Text="공통 설정" Style="{StaticResource SectionTitleStyle}"/>
                                 <TextBlock Text="기본 프롬프트 (AI 동작 지시)" Foreground="{DynamicResource SettingsFgSub}" FontSize="{DynamicResource ScaledSettingsSubFontSize}" Margin="0,0,0,4"/>
@@ -612,8 +578,6 @@
                                            TextWrapping="Wrap"/>
                             </StackPanel>
 
-                            <!-- 외부 API 선택 시만 표시: 라디오가 '로컬'이면 이 박스는 숨김.
-                                 (settings-tab-layout.md §3 — 하단 잘림 방지 위해 활성 섹션만 노출) -->
                             <StackPanel Visibility="{Binding IsLocalAi, Converter={StaticResource InvBoolToVis}}">
                                 <TextBlock Text="외부 API" Style="{StaticResource SectionTitleStyle}"/>
                                 <TextBlock Text="API 엔드포인트 URL (OpenAI 호환)" Foreground="{DynamicResource SettingsFgSub}" FontSize="{DynamicResource ScaledSettingsSubFontSize}" Margin="0,0,0,4"/>
@@ -630,9 +594,7 @@
                                         ToolTip="엔드포인트·모델·API 키가 올바른지 확인합니다. 먼저 위 항목을 입력한 뒤 눌러 주세요."/>
                             </StackPanel>
 
-                            <!-- 로컬 모델 선택 시만 표시: 라디오가 '외부 API'면 이 박스는 숨김. -->
                             <StackPanel Visibility="{Binding IsLocalAi, Converter={StaticResource BoolToVis}}">
-                                <!-- 로컬 AI: 엔진+모델을 한 번에 다운로드(CPU 전용). -->
                                 <TextBlock Text="로컬 AI (CPU 전용)" Style="{StaticResource SectionTitleStyle}"/>
                                 <Button Content="엔진 + 모델 다운로드"
                                         Command="{Binding DownloadLocalAiCommand}"
@@ -644,12 +606,9 @@
                                         ToolTip="llama.cpp 엔진(약 25MB)과 Gemma 4 E2B 모델(약 3.2GB)을 한 번에 내려받습니다."/>
                                 <ProgressBar Value="{Binding LocalAiDownloadProgress}" Maximum="100" Height="6" Margin="0,0,0,4"/>
                                 <TextBlock Text="{Binding LocalAiDownloadStatusMessage}" Foreground="{DynamicResource SettingsFgSub}" FontSize="{StaticResource ScaledSettingsSubFontSize}" TextWrapping="Wrap"/>
-                                <!-- 저장 위치 안내: 실제 경로는 포터블/설치판에 따라 달라지므로 경로 대신 폴더 이름으로만 안내합니다.
-                                     (같은 폴더는 고급 탭의 '사용자 설정 데이터 폴더 열기' 버튼으로 열 수 있음) -->
                                 <TextBlock Text="엔진과 모델은 '사용자 설정 데이터 폴더'(고급 탭에서 열기 가능)에 저장됩니다."
                                            Foreground="{DynamicResource SettingsFgSub}" FontSize="{StaticResource ScaledSettingsSubFontSize}" TextWrapping="Wrap" Margin="0,4,0,0"/>
 
-                                <!-- 로컬 모델 상태 표시 + idle 언로드 (RAM 회수). -->
                                 <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
                                     <TextBlock Text="{Binding LocalAiStateText}" Foreground="{DynamicResource SettingsFgSub}" FontSize="{StaticResource ScaledSettingsSubFontSize}" VerticalAlignment="Center"/>
                                     <Button Content="모델 언로드"

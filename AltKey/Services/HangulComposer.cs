@@ -2,10 +2,6 @@ using System.Text;
 
 namespace AltKey.Services;
 
-/// <summary>
-/// [역할] 사용자가 누르는 자음과 모음을 실시간으로 조합하여 완성된 한글 글자(음절)를 만드는 서비스입니다.
-/// [기능] 'ㄱ + ㅏ + ㄴ'을 '간'으로 합치고, 'ㄱ + ㅏ + ㄴ + ㅈ'를 '간' 뒤에 'ㅈ'이 오는 상황인지 '갅'인지 판단하는 복잡한 한글 조합 로직을 처리합니다.
-/// </summary>
 public class HangulComposer
 {
     static readonly string[] Choseong =
@@ -15,35 +11,32 @@ public class HangulComposer
     static readonly string[] Jongseong =
         ["","ㄱ","ㄲ","ㄳ","ㄴ","ㄵ","ㄶ","ㄷ","ㄹ","ㄺ","ㄻ","ㄼ","ㄽ","ㄾ","ㄿ","ㅀ","ㅁ","ㅂ","ㅄ","ㅅ","ㅆ","ㅇ","ㅈ","ㅊ","ㅋ","ㅌ","ㅍ","ㅎ"];
 
-    // 겹받침: (첫째자음, 둘째자음) → 종성인덱스
     static readonly Dictionary<(string, string), int> CompoundJongseongMap = new()
     {
-        {("ㄱ","ㅅ"), 3},   // ㄳ
-        {("ㄴ","ㅈ"), 5},   // ㄵ
-        {("ㄴ","ㅎ"), 6},   // ㄶ
-        {("ㄹ","ㄱ"), 9},   // ㄺ
-        {("ㄹ","ㅁ"), 10},  // ㄻ
-        {("ㄹ","ㅂ"), 11},  // ㄼ
-        {("ㄹ","ㅅ"), 12},  // ㄽ
-        {("ㄹ","ㅌ"), 13},  // ㄾ
-        {("ㄹ","ㅍ"), 14},  // ㄿ
-        {("ㄹ","ㅎ"), 15},  // ㅀ
-        {("ㅂ","ㅅ"), 18},  // ㅄ
+        {("ㄱ","ㅅ"), 3},
+        {("ㄴ","ㅈ"), 5},
+        {("ㄴ","ㅎ"), 6},
+        {("ㄹ","ㄱ"), 9},
+        {("ㄹ","ㅁ"), 10},
+        {("ㄹ","ㅂ"), 11},
+        {("ㄹ","ㅅ"), 12},
+        {("ㄹ","ㅌ"), 13},
+        {("ㄹ","ㅍ"), 14},
+        {("ㄹ","ㅎ"), 15},
+        {("ㅂ","ㅅ"), 18},
     };
 
-    // 겹모음: (첫모음, 둘째모음) → 중성인덱스
     static readonly Dictionary<(string, string), int> CompoundJungseong = new()
     {
-        {("ㅗ","ㅏ"), 9},   // ㅘ
-        {("ㅗ","ㅐ"), 10},  // ㅙ
-        {("ㅗ","ㅣ"), 11},  // ㅚ
-        {("ㅜ","ㅓ"), 14},  // ㅝ
-        {("ㅜ","ㅔ"), 15},  // ㅞ
-        {("ㅜ","ㅣ"), 16},  // ㅟ
-        {("ㅡ","ㅣ"), 19},  // ㅢ
+        {("ㅗ","ㅏ"), 9},
+        {("ㅗ","ㅐ"), 10},
+        {("ㅗ","ㅣ"), 11},
+        {("ㅜ","ㅓ"), 14},
+        {("ㅜ","ㅔ"), 15},
+        {("ㅜ","ㅣ"), 16},
+        {("ㅡ","ㅣ"), 19},
     };
 
-    // 종성 → 초성 매핑
     static readonly Dictionary<string, int> JongToCho = new()
     {
         {"ㄱ", 0}, {"ㄲ", 1}, {"ㄴ", 2}, {"ㄷ", 3}, {"ㄹ", 5},
@@ -51,7 +44,6 @@ public class HangulComposer
         {"ㅈ", 12}, {"ㅊ", 14}, {"ㅋ", 15}, {"ㅌ", 16}, {"ㅍ", 17}, {"ㅎ", 18},
     };
 
-    // 겹받침 분해: 종성문자 → (첫째, 둘째)
     static readonly Dictionary<string, (string first, string second)> JongseongDecomposition = new()
     {
         {"ㄳ", ("ㄱ", "ㅅ")},
@@ -74,14 +66,10 @@ public class HangulComposer
 
     public string Current => _completed + ComposeCurrentSyllable();
 
-    /// 조합 중인 문자가 있는지 확인
     public bool HasComposition => _choseongIdx.HasValue || _jungseongIdx.HasValue || _jongseongIdx.HasValue;
 
-    /// 완성된 음절 수 (_completed 길이)
     public int CompletedLength => _completed.Length;
 
-    /// 현재 조합 음절을 지우기 위해 필요한 백스페이스 횟수
-    /// (초성+중성+종성 = 3, 초성+중성 = 2, 초성만 = 1, 없음 = 0)
     public int CompositionDepth
     {
         get
@@ -93,11 +81,8 @@ public class HangulComposer
         }
     }
 
-    /// 현재 상태를 지우기 위해 필요한 VK_BACK 횟수
-    /// 완성 음절은 1회, 조합 중인 문자는 자모 개수만큼
     public int TotalBackspaceCount => _completed.Length + GetCurrentCompositionBackspaceCount();
 
-    /// 조합 중인 문자를 지우기 위한 VK_BACK 횟수
     private int GetCurrentCompositionBackspaceCount()
     {
         int count = 0;
@@ -174,13 +159,11 @@ public class HangulComposer
         _jongseongIdx = null;
     }
 
-    // ── 내부 메서드 ──────────────────────────────────────────────────────────
 
     private void FeedChoseong(int choIdx, string jamo)
     {
         if (!_jungseongIdx.HasValue)
         {
-            // 중성 없음
             if (!_choseongIdx.HasValue)
             {
                 _choseongIdx = choIdx;
@@ -193,7 +176,6 @@ public class HangulComposer
         }
         else if (!_jongseongIdx.HasValue)
         {
-            // 초성+중성 상태에서 자음 → 종성 시도
             if (IsJongseongCompatible(jamo))
             {
                 _jongseongIdx = Array.IndexOf(Jongseong, jamo);
@@ -206,8 +188,6 @@ public class HangulComposer
         }
         else
         {
-            // 초성+중성+종성 상태에서 새 자음
-            // 1. 겹받침 형성 시도 (현재 종성 + 새 자음)
             string currentJong = Jongseong[_jongseongIdx.Value];
             if (CompoundJongseongMap.TryGetValue((currentJong, jamo), out var compoundIdx))
             {
@@ -215,7 +195,6 @@ public class HangulComposer
             }
             else
             {
-                // 겹받침 불가 → 현재 음절 확정(종성 포함), 새 초성 시작
                 FinalizeCurrent();
                 _choseongIdx = choIdx;
             }
@@ -228,19 +207,16 @@ public class HangulComposer
         {
             if (!_choseongIdx.HasValue)
             {
-                // 홀모음
                 FinalizeCurrent();
                 _completed += jamo;
             }
             else
             {
-                // 초성 + 중성 조합
                 _jungseongIdx = jungIdx;
             }
         }
         else if (!_jongseongIdx.HasValue)
         {
-            // 초성+중성 상태에서 모음 → 겹모음 시도
             string prevJung = Jungseong[_jungseongIdx.Value];
             if (CompoundJungseong.TryGetValue((prevJung, jamo), out var compoundIdx))
             {
@@ -254,13 +230,10 @@ public class HangulComposer
         }
         else
         {
-            // 초성+중성+종성 상태에서 모음
-            // 종성을 다음 음절의 초성으로 이동
             string jongJamo = Jongseong[_jongseongIdx.Value];
 
             if (JongseongDecomposition.TryGetValue(jongJamo, out var parts))
             {
-                // 겹받침: 첫째는 이전 음절의 종성, 둘째는 다음 음절의 초성
                 int? firstJongIdx = Array.IndexOf(Jongseong, parts.first) is int fi and > 0 ? fi : null;
                 int? newChoIdx = JongToCho.TryGetValue(parts.second, out var pci) ? pci : (int?)null;
 
@@ -271,7 +244,6 @@ public class HangulComposer
             }
             else if (JongToCho.TryGetValue(jongJamo, out var newChoIdx))
             {
-                // 단일 종성을 초성으로 이동
                 _jongseongIdx = null;
                 FinalizeCurrent();
                 _choseongIdx = newChoIdx;

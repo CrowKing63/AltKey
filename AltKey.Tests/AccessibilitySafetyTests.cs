@@ -104,7 +104,6 @@ public class AccessibilitySafetyTests
                 HeaderButtons = HeaderButtonConfig.CreateDefaults()
             };
 
-            // 기본 우측 버튼(표시 ON 4개) + 커스텀 5개 = 9 > 한도 8 — 넘친 것을 ConfigService가 숨기는지 검증.
             for (int i = 0; i < 5; i++)
             {
                 config.HeaderButtons.Add(new HeaderButtonConfig
@@ -185,7 +184,6 @@ public class AccessibilitySafetyTests
             "..", "..", "..", "..",
             "AltKey", "layouts", "Basic.json"));
 
-        // 실제 앱이 쓰는 LayoutService 로드 경로(제거된 ToggleKoreanSubmode → SendKey VK_HANGUL 마이그레이션 포함)로 읽는다.
         var tempDir = Path.Combine(Path.GetTempPath(), $"AltKey-BasicLayout-{Guid.NewGuid():N}");
         Directory.CreateDirectory(tempDir);
         LayoutConfig? layout = null;

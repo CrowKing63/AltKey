@@ -4,7 +4,6 @@ using System.Text;
 
 namespace AltKey.Services;
 
-/// 내장 빈도 사전 + 사용자 학습을 결합한 한국어 단어 제안 서비스
 public class KoreanDictionary
 {
     private static readonly string Choseong19 = "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ";
@@ -50,12 +49,10 @@ public class KoreanDictionary
         return c >= '\u3131' && c <= '\u314E';
     }
 
-    /// prefix로 시작하는 한국어 단어 제안 (사용자 학습 우선, 그 다음 내장 사전)
     public IReadOnlyList<string> GetSuggestions(string prefix, int count = 20)
     {
         if (prefix.Length < 1 || count <= 0) return [];
 
-        // 초성만 입력된 경우 (호환 자모 U+3131~U+314E, 길이 1)
         if (prefix.Length == 1 && IsCompatibleJamoChoseong(prefix[0]))
             return GetSuggestionsByChoseong(prefix[0], count);
 
@@ -67,7 +64,6 @@ public class KoreanDictionary
 
         var continuationPrefixes = GetContinuationPrefixes(prefix);
         var codaMove = GetCodaMovedPrefix(prefix);
-        // 첫 완성 음절은 사용자 사전의 정확히 일치하는 1음절 단어도 찾도록 통합 검색을 사용합니다.
         if (continuationPrefixes.Count > 1 || codaMove.HasValue
             || (prefix.Length == 1 && prefix[0] >= '\uAC00' && prefix[0] <= '\uD7A3'))
             return GetSuggestionsWithContinuations(prefix, continuationPrefixes, codaMove, count);
@@ -160,7 +156,6 @@ public class KoreanDictionary
             if (result.Count >= count) return result;
         }
 
-        // 내장 사전은 빈도 대신 기존 리소스 순위를 사용하고, 정확 prefix를 먼저 배치합니다.
         foreach (var word in _builtIn)
         {
             if (word.StartsWith(prefix, StringComparison.Ordinal)
@@ -180,9 +175,6 @@ public class KoreanDictionary
         return result;
     }
 
-    /// <summary>
-    /// 마지막 입력 음절에서 조합기로 이어질 수 있는 종성·겹중성 후보를 생성합니다.
-    /// </summary>
     private static IReadOnlyList<string> GetContinuationPrefixes(string prefix)
     {
         if (prefix.Length == 0) return [prefix];
@@ -231,7 +223,6 @@ public class KoreanDictionary
     {
         var prefixes = new HashSet<string>(StringComparer.Ordinal) { stablePrefix + currentSyllable };
 
-        // 겹받침을 만드는 실제 자모 입력을 재현하고, 이어지는 모음을 조합기에 전달합니다.
         foreach (char firstCoda in Choseong19)
         foreach (char secondCoda in Choseong19)
         {
@@ -266,7 +257,6 @@ public class KoreanDictionary
     private static void AddCompoundCodaVariants(
         string syllable, HashSet<char> variants, IReadOnlyDictionary<char, string> map)
     {
-        // 겹받침을 조합기가 표현하지 못해 음절+자모가 된 경우, 다른 종성 후보로 오인하지 않습니다.
         if (syllable.Length != 1 || syllable[0] < '\uAC00' || syllable[0] > '\uD7A3') return;
 
         var nfd = syllable.Normalize(NormalizationForm.FormD);
@@ -297,7 +287,6 @@ public class KoreanDictionary
             if (decomposed.Length == 1) map[decomposed[0]] = jamo.ToString();
         }
 
-        // 종성의 표준 분해 문자는 초성 호환 자모와 별도이므로 조합기로 표본을 생성해 연결합니다.
         foreach (char consonant in Choseong19)
         {
             var composer = CreateComposer("ㄱ", "ㅏ", consonant.ToString());
@@ -312,7 +301,6 @@ public class KoreanDictionary
         var result = new List<string>(count);
         var added = new HashSet<string>();
 
-        // 1) 사용자 학습 사전에서 해당 초성으로 시작하는 단어 (빈도순)
         var userWords = _userStore.GetSuggestionsByChoseong(choseong, count);
         foreach (var w in userWords)
         {
@@ -321,7 +309,6 @@ public class KoreanDictionary
             if (result.Count >= count) return result;
         }
 
-        // 2) 내장 사전에서 해당 초성으로 시작하는 단어 보충
         if (_builtInByChoseong.TryGetValue(choseong, out var builtInList))
         {
             foreach (var w in builtInList)
@@ -335,15 +322,12 @@ public class KoreanDictionary
         return result;
     }
 
-    /// 한국어 단어를 사용자 빈도 저장소에 기록 (완성 음절 1개 이상 + 독립 자모 없음)
     public void RecordWord(string word)
     {
         if (string.IsNullOrWhiteSpace(word)) return;
 
         word = word.Trim();
 
-        // 학습 적격성: 완성 한글 음절(U+AC00~D7A3)을 세고, 독립 자모가 섞이면 거부.
-        // "ㄱ가" 같은 미완성 조합은 사전에 혼입시키면 안 된다.
         if (!IsLearnableKoreanWord(word)) return;
 
         _userStore.RecordWord(word);
@@ -352,23 +336,18 @@ public class KoreanDictionary
     public WordFrequencyStore UserStore => _userStore;
     public BigramFrequencyStore BigramStore => _bigramStore;
 
-    /// 사용자 학습 저장소에서 단어를 제거. 내장 사전은 건드리지 않음.
-    /// 단어가 없거나 내장 전용이면 false.
     public bool TryRemoveUserWord(string word) =>
         !string.IsNullOrWhiteSpace(word) && _userStore.RemoveWord(word.Trim());
 
-    /// (prev, next) 쌍을 bigram 저장소에 기록. prev·next 중 하나라도 학습 부적격이면 no-op.
     public void RecordBigram(string prevWord, string nextWord)
     {
         if (!IsBigramEligible(prevWord) || !IsBigramEligible(nextWord)) return;
         _bigramStore.Record(prevWord.Trim(), nextWord.Trim());
     }
 
-    /// bigram 적격성 판단. RecordBigram 내부에서 양쪽 피연산자에 동일 필터를 재적용한다.
     private static bool IsBigramEligible(string w) =>
         !string.IsNullOrWhiteSpace(w) && IsLearnableKoreanWord(w.Trim());
 
-    /// 학습 적격성: 완성된 한글 음절(U+AC00~D7A3)이 1개 이상이고 독립 자모가 하나도 없어야 한다.
     private static bool IsLearnableKoreanWord(string word)
     {
         int syllableCount = 0;
@@ -377,17 +356,14 @@ public class KoreanDictionary
             if (ch >= '\uAC00' && ch <= '\uD7A3')
                 syllableCount++;
             else if (IsRawJamo(ch))
-                return false; // 독립 자모가 섞인 미완성 조합 — 학습 건너뜀
+                return false;
         }
         return syllableCount >= 1;
     }
 
-    /// 독립 자모 문자 판단 (초성 U+3131~314E, 중/종성 U+3161~3175).
     private static bool IsRawJamo(char ch) =>
         (ch >= '\u3131' && ch <= '\u314E') || (ch >= '\u3161' && ch <= '\u3175');
 
-    /// 이전 확정 단어(prevWord)가 있을 때의 문맥 반영 제안.
-    /// prevWord가 null·빈 문자열이면 기존 GetSuggestions와 동일 결과.
     public IReadOnlyList<string> GetSuggestions(string prefix, string? prevWord, int count = 20)
     {
         var baseList = GetSuggestions(prefix, count);
@@ -401,7 +377,6 @@ public class KoreanDictionary
         for (int i = 0; i < baseList.Count; i++)
             baseIndex[baseList[i]] = i;
 
-        // 빈 prefix + 이전 단어 문맥이 있으면 bigram 후보를 최대 count개까지 보여줍니다.
         int maxNewInserts = string.IsNullOrEmpty(prefix) ? count : count / 2;
         int newInserts = 0;
 
@@ -433,34 +408,21 @@ public class KoreanDictionary
             .ToList();
     }
 
-    /// 편집기에서 호출: 사용자가 특정 쌍 삭제.
     public bool TryRemoveBigramPair(string prev, string next) =>
         _bigramStore.RemovePair(prev, next);
 
-    /// 앱 종료 시 호출 — 사용자 학습 데이터 즉시 저장
     public void Flush()
     {
         _userStore.Flush();
         _bigramStore.Flush();
     }
 
-    /// <summary>
-    /// 사용자 단어 저장소를 파일 기준으로 다시 읽어옵니다.
-    /// </summary>
     public void ReloadUserWords() => _userStore.ReloadFromDisk();
 
-    /// <summary>
-    /// bigram 저장소를 파일 기준으로 다시 읽어옵니다.
-    /// </summary>
     public void ReloadBigrams() => _bigramStore.ReloadFromDisk();
 
-    /// <summary>
-    /// 사용자 설정 초기화 시 호출 — 인메모리 학습 데이터를 비웁니다.
-    /// 파일은 이미 삭제된 상태라, 종료 시 Flush가 오래된 내용으로 파일을 다시 만들지 않도록 합니다.
-    /// </summary>
     public void ClearUserWords() => _userStore.Clear();
 
-    /// <summary>사용자 설정 초기화 시 호출 — 인메모리 bigram 통계를 비웁니다 (ClearUserWords와 같은 이유).</summary>
     public void ClearBigrams() => _bigramStore.Clear();
 
     private static IReadOnlyList<string> LoadBuiltIn()

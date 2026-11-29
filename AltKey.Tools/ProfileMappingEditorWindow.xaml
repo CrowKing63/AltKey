@@ -12,7 +12,6 @@
         KeyboardNavigation.TabNavigation="Cycle"
         AutomationProperties.Name="프로필 매핑 편집기 창">
     <Window.Resources>
-        <!-- 접근성: 도구 편집기에서도 메인 앱과 같은 포커스/간격 체계를 유지합니다. -->
         <Style TargetType="Button" BasedOn="{StaticResource FluentButtonStyle}"/>
         <Style TargetType="TextBox" BasedOn="{StaticResource FluentTextBoxStyle}"/>
         <Style TargetType="ComboBox" BasedOn="{StaticResource FluentComboBoxStyle}"/>

@@ -3,18 +3,10 @@ using System.Net.Http;
 
 namespace AltKey.Services;
 
-/// <summary>T-9.5: 설치 파일 다운로드 서비스 (진행률 보고 포함)</summary>
 public class DownloadService
 {
     private readonly HttpClient _httpClient = new();
 
-    /// <summary>
-    /// 지정된 URL에서 파일을 다운로드합니다.
-    /// </summary>
-    /// <param name="url">다운로드 URL</param>
-    /// <param name="destinationPath">저장할 파일 경로</param>
-    /// <param name="progress">진행률 콜백 (0.0 ~ 1.0)</param>
-    /// <param name="cancellationToken">취소 토큰</param>
     public async Task DownloadAsync(
         string url,
         string destinationPath,

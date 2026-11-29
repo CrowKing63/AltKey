@@ -7,10 +7,6 @@ using CapturingInputService = AltKey.Tests.InputLanguage.TestSlotFactory.Capturi
 
 namespace AltKey.Tests;
 
-/// <summary>
-/// InputService의 모디파이어/FunctionLayer/HeldKey 상태 관리 테스트.
-/// (Dispatch 경로와 HandleAction 프로세스 실행 테스트는 InputServiceDispatchTests.cs에 있다.)
-/// </summary>
 public class InputServiceModifierStateTests
 {
     [Fact]

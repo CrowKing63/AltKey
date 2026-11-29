@@ -10,7 +10,6 @@
         KeyboardNavigation.TabNavigation="Cycle"
         AutomationProperties.Name="프로필 매핑 편집 검토 창">
     <Window.Resources>
-        <!-- 검토 창 내부의 카드 단위를 통일해 섹션 간 경계를 시각적으로 분리합니다. -->
         <Style x:Key="ReviewSectionCardStyle" TargetType="Border" BasedOn="{StaticResource FluentCardBorderStyle}">
             <Setter Property="Margin" Value="0,0,0,10" />
         </Style>

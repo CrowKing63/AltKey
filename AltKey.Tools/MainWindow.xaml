@@ -12,7 +12,6 @@
         FontSize="{DynamicResource ScaledSettingsBaseFontSize}"
         WindowStartupLocation="CenterScreen">
     <Window.Resources>
-        <!-- 도구 허브 창에서만 버튼 여백을 확장해 카드형 선택 구조의 가독성을 높입니다. -->
         <Style TargetType="Button" BasedOn="{StaticResource FluentButtonStyle}">
             <Setter Property="Padding" Value="16,12" />
         </Style>

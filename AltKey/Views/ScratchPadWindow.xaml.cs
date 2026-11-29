@@ -7,21 +7,12 @@ using WpfPoint = System.Windows.Point;
 
 namespace AltKey.Views;
 
-/// <summary>
-/// [역할] 스크래치패드의 독립 창입니다 (D3 — 키보드 창과 같은 차원의 외부 확장, 격리된 top-level 윈도우).
-/// [기능] 상단 드래그 핸들로 이동하고, 편집 숏컷 버튼(모두 선택/잘라내기/복사/붙여넣기)과 메모 TextBox를 제공합니다.
-/// [한/영] 별도 토글 버튼은 두지 않는다 — 메인 키보드의 '한/영' 키가 패드 포커스 시 내부 서브모드를 토글한다.
-/// [참고] ✕는 창을 닫지 않고 숨김만 시킵니다 — Show/Hide는 MainViewModel이 관리합니다 (클립보드 패널 토글과 같은 패턴).
-/// 드래그 핸들·포그라운드 Win32는 공용 기반 클래스(AnchoredPanelWindowBase)에서 제공합니다.
-/// </summary>
 public partial class ScratchPadWindow : AnchoredPanelWindowBase
 {
     private readonly ScratchPadViewModel _viewModel;
 
-    /// <summary>✕ 버튼 클릭 시 호출됩니다 (숨김 요청).</summary>
     public event Action? OnCloseRequested;
 
-    /// <summary>메모 박스가 포커스를 받았을 때 발생 — 실제 입력 대상이 패드임을 기록하는 데 쓴다.</summary>
     public event Action? OnInputBoxFocused;
 
     public ScratchPadWindow(ScratchPadViewModel viewModel)
@@ -30,24 +21,16 @@ public partial class ScratchPadWindow : AnchoredPanelWindowBase
         DataContext = viewModel;
         InitializeComponent();
 
-        // 앱 종료(창 Closing) 시 아직 저장되지 않은 타이핑을 즉시 파일에 씁니다.
         Closing += (_, _) => _viewModel.SaveNow();
     }
 
     protected override void OnSourceInitialized(EventArgs e)
     {
         base.OnSourceInitialized(e);
-        // XAML의 Topmost="True"를 SetWindowPos로 한 번 더 강화합니다 — MainWindow와 같은 패턴.
         App.Services?.GetService<WindowService>()?.SetTopmost(this, true);
 
-        // 포커스 추적기에 현재 창을 등록해 보조 기능 모듈이 활성 창을 알 수 있게 한다.
-        // (설정·레이아웃 편집기 등 다른 AltKey 창과 같은 패턴 — 없으면 키보드 입력 시
-        //  재포커스 로직이 오래된 텍스트 상자를 찾아 포커스를 빼앗아 메모에 타이핑이 안 됨.)
         FocusTracker.Register(this);
 
-        // 메인 창은 ShowActivated="False"라 클릭해도 패드의 Deactivated가
-        // 발생하지 않을 수 있습니다. 입력 이벤트를 메인 창에서 직접 받아
-        // 클릭 동작이 끝난 뒤 메모 TextBox에 포커스를 돌려줍니다.
         if (Owner is MainWindow host)
         {
             host.PreviewMouseDown += Host_PreviewMouseDown;
@@ -62,8 +45,6 @@ public partial class ScratchPadWindow : AnchoredPanelWindowBase
             {
                 if (!IsVisible || Owner is not MainWindow host || !host.IsVisible) return;
 
-                // 외부 앱이 포커스를 가져간 뒤라면 키보드 클릭으로 메모 칸을 다시 포커스하지 않는다.
-                // (그렇게 하면 외부 입력 중인데 패드 상태가 복원돼 문자 키 라벨이 뒤집힌다.)
                 var autoComplete = App.Services?.GetService<AutoCompleteService>();
                 var profile = App.Services?.GetService<ProfileService>();
                 if (autoComplete is null || profile is null ||
@@ -73,26 +54,20 @@ public partial class ScratchPadWindow : AnchoredPanelWindowBase
             }));
     }
 
-    /// <summary>열기 시 자동 포커스(D5): TextBox에 커서를 놓아 바로 타이핑할 수 있게 합니다.</summary>
     public void FocusTextBox()
     {
         NoteTextBox.Focus();
     }
 
-    /// <summary>메모 입력 박스 — 키 입력 경로(KeyboardViewModel)가 포그라운드 판별·포커스에 씁니다.</summary>
     public System.Windows.Controls.TextBox InputBox => NoteTextBox;
 
-    /// <summary>패드로 돌아오면 저장된 한/영 상태를 복원한다 — 문자 키 라벨도 SubmodeChanged로 함께 바뀐다.</summary>
     private void NoteTextBox_GotKeyboardFocus(object sender, KeyboardFocusChangedEventArgs e)
     {
         OnInputBoxFocused?.Invoke();
         App.Services?.GetService<AutoCompleteService>()?.ApplyScratchPadSubmode();
     }
 
-    // ── 드래그 핸들 — 공용 기반 클래스(AnchoredPanelWindowBase)에서 제공합니다:
-    //    더블클릭 = 수평 중앙, 누르면 이동. XAML의 DragHandle_* 이벤트가 그대로 베이스 메서드에 바인딩됩니다.
 
-    // ── 헤더 버튼 ────────────────────────────────────────────────────────
 
     private void CloseButton_Click(object sender, RoutedEventArgs e)
     {
@@ -100,7 +75,6 @@ public partial class ScratchPadWindow : AnchoredPanelWindowBase
         OnCloseRequested?.Invoke();
     }
 
-    // 편집 숏컷: ViewModel이 TextBox 참조로 실행합니다 (D7 — 앱 간 자동화 없음).
     private void SelectAllButton_Click(object sender, RoutedEventArgs e)
     {
         PlayButtonSound();
@@ -131,10 +105,6 @@ public partial class ScratchPadWindow : AnchoredPanelWindowBase
         _viewModel.Paste(NoteTextBox);
     }
 
-    /// <summary>빠른 메모의 버튼 입력에 키보드와 같은 효과음을 재생합니다.</summary>
     private static void PlayButtonSound() => App.Services?.GetService<SoundService>()?.Play();
 
-    // ── 투명도 연동(호버→복원)은 이제 공용 배선입니다:
-    //    AnchoredPanelService가 패널 창 생성 시 MouseEnter/Leave로 키보드 창의
-    //    ResetIdleFade()/ResumeIdleFade()를 호출해 모든 패널이 같은 동작을 합니다.
 }

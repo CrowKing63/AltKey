@@ -189,7 +189,6 @@ public class LayoutEditorViewModelTests
         });
     }
 
-    // ── 프리셋(Basic/Basic Plus) 보호 ────────────────────────────────────────
 
     [Fact]
     public void Save_on_builtin_layout_is_rejected()
@@ -220,7 +219,6 @@ public class LayoutEditorViewModelTests
             var vm = new LayoutEditorViewModel(repo, new ConfigService());
             vm.LoadLayout("Basic");
 
-            // 이름 그대로(Basic) 다른이름저장 시도 → 거부
             vm.SaveAsCommand.Execute(null);
 
             Assert.Null(repo.LastSavedConfig);
@@ -243,7 +241,6 @@ public class LayoutEditorViewModelTests
 
             Assert.NotNull(repo.LastSavedConfig);
             Assert.Contains("My Basic", repo.GetAvailableLayouts());
-            // 원본 프리셋은 그대로 유지
             Assert.NotNull(repo.TryLoad("Basic"));
         });
     }
@@ -305,7 +302,6 @@ public class LayoutEditorViewModelTests
             throw captured;
     }
 
-    /// Fn 키 자체(ToggleFunctionLayer)에도 기본 라벨 자동 채우기가 동작해야 합니다.
     [Fact]
     public void AutoFillBaseLabels_on_function_layer_key_sets_fn_label()
     {

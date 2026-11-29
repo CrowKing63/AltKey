@@ -1,6 +1,5 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <!-- 접근성: 설정 계열 창이 시스템 기본 흰 배경으로 돌아가지 않도록 공통 표면 스타일을 공유합니다. -->
     <Style TargetType="TabControl">
         <Setter Property="Background" Value="{DynamicResource SettingsBg}"/>
         <Setter Property="Foreground" Value="{DynamicResource SettingsFg}"/>
@@ -14,7 +13,6 @@
         <Style.Triggers>
             <Trigger Property="IsSelected" Value="True">
                 <Setter Property="Background" Value="{DynamicResource SettingsBg}"/>
-                <!-- 접근성: 선택 탭 표면이 밝아지는 테마에서도 제목이 사라지지 않도록 전경색을 고정한다. -->
                 <Setter Property="Foreground" Value="Black"/>
             </Trigger>
         </Style.Triggers>
@@ -42,7 +40,6 @@
 
     <Style TargetType="ComboBox">
         <Setter Property="Background" Value="{DynamicResource SettingsHighlight}"/>
-        <!-- 접근성: 닫힌 ComboBox 선택값은 세 테마 모두 밝은 표면에 그려져 검은 글자가 가장 안정적으로 읽힌다. -->
         <Setter Property="Foreground" Value="Black"/>
         <Setter Property="TextElement.Foreground" Value="Black"/>
         <Setter Property="BorderBrush" Value="{DynamicResource SettingsBorder}"/>
@@ -60,7 +57,6 @@
             </Trigger>
             <Trigger Property="IsSelected" Value="True">
                 <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
-                <!-- 접근성: 닫힌 상태 ComboBox 본문도 이 선택 항목 전경색을 재사용하므로 검은 글자를 유지한다. -->
                 <Setter Property="Foreground" Value="Black"/>
             </Trigger>
         </Style.Triggers>

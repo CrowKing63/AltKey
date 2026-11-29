@@ -1,23 +1,14 @@
-<#
-.SYNOPSIS
-    AltKey.Tools 아이콘 후보 렌더링.
-    V1: 잉크 키캡 + 라벤더 슬라이더 글리프 (추천 — family 유지, 기능 구분)
-    V2: 잉크 키캡 + 흰 슬라이더 글리프
-    V3: 잉크 키캡 + 민트 "Alt" (액센트만 교체 옵션)
-    각 후보 256 마스터 + 비교 보드(256/48/32/16 다운스케일) 생성.
-#>
 Add-Type -AssemblyName System.Drawing
 
 $rootPath = Split-Path -Parent $PSScriptRoot
 $outputDir = Join-Path $rootPath "docs\assets\icon-concepts"
 New-Item -ItemType Directory -Force -Path $outputDir | Out-Null
 
-# Palette (ASCII-safe for PS 5.1 cp949).
-$ink            = [System.Drawing.Color]::FromArgb(255, 28, 25, 23)    # #1C1917
-$inkDeep        = [System.Drawing.Color]::FromArgb(255, 12, 10, 9)     # #0C0A09
+$ink            = [System.Drawing.Color]::FromArgb(255, 28, 25, 23)
+$inkDeep        = [System.Drawing.Color]::FromArgb(255, 12, 10, 9)
 $white          = [System.Drawing.Color]::FromArgb(255, 255, 255, 255)
-$pastelLavender = [System.Drawing.Color]::FromArgb(255, 196, 181, 253) # #C4B5FD
-$pastelMint     = [System.Drawing.Color]::FromArgb(255, 167, 243, 208) # #A7F3D0
+$pastelLavender = [System.Drawing.Color]::FromArgb(255, 196, 181, 253)
+$pastelMint     = [System.Drawing.Color]::FromArgb(255, 167, 243, 208)
 
 function New-RoundedRectPath {
     param([System.Drawing.RectangleF]$Rect, [float]$Radius)
@@ -58,8 +49,6 @@ function Add-Keycap {
     return $keyRect
 }
 
-# Slider glyph: three horizontal rounded lines with knobs at varied x positions.
-# The standard "settings/adjustment" symbol — legible even at 16px.
 function Add-SliderGlyph {
     param([System.Drawing.Graphics]$Graphics, [int]$Size, [System.Drawing.RectangleF]$KeyRect, [System.Drawing.Color]$Color)
 
@@ -70,7 +59,6 @@ function Add-SliderGlyph {
 
     $lineThick = $Size * 0.057
     $knobR     = $Size * 0.08
-    # Knob x offsets (fraction of boxW) per line — varied so it reads as "sliders", not "list".
     $knobFx = @(0.30, 0.68, 0.45)
 
     $pen   = [System.Drawing.Pen]::new($Color, $lineThick)
@@ -89,7 +77,6 @@ function Add-SliderGlyph {
     $brush.Dispose()
 }
 
-# "Alt" label (same technique as the main icon): full word in ColorT, then "Al" overdrawn in ColorAl.
 function Add-AltLabel {
     param([System.Drawing.Graphics]$Graphics, [int]$Size, [System.Drawing.RectangleF]$KeyRect,
           [System.Drawing.Color]$ColorAl, [System.Drawing.Color]$ColorT)
@@ -131,7 +118,6 @@ function Save-DownscaledPng {
     $bmp.Dispose()
 }
 
-# --- Render the three masters (over-rendered at 512, delivered at 256). ---
 $v1 = { param($g,$s,$k) Add-SliderGlyph -Graphics $g -Size $s -KeyRect $k -Color $pastelLavender }
 $v2 = { param($g,$s,$k) Add-SliderGlyph -Graphics $g -Size $s -KeyRect $k -Color $white }
 $v3 = { param($g,$s,$k) Add-AltLabel    -Graphics $g -Size $s -KeyRect $k -ColorAl $pastelMint -ColorT $white }
@@ -151,7 +137,6 @@ foreach ($p in $pairs) {
 }
 Write-Host "Masters: v1/v2/v3 (256, over-rendered from 512)"
 
-# --- Comparison board: 3 columns x rows of 256/48/32/16. ---
 $margin = 24
 $sizes  = @(256, 48, 32, 16)
 $boardW = 3 * 256 + 4 * $margin
@@ -165,7 +150,6 @@ $y = $margin
 foreach ($s in $sizes) {
     for ($c = 0; $c -lt 3; $c++) {
         $x = $margin + $c * (256 + $margin)
-        # Each column shows its own master downscaled to the row's size, centered in a 256 cell.
         $tmp = [System.Drawing.Bitmap]::new($s, $s, [System.Drawing.Imaging.PixelFormat]::Format32bppArgb)
         $tg = [System.Drawing.Graphics]::FromImage($tmp)
         $tg.InterpolationMode = [System.Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic

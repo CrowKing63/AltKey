@@ -57,13 +57,11 @@ jobs:
           -Version ${{ github.ref_name }}
           -BuildDir dist/publish
 
-      # T-9.5: Inno Setup 인스톨러 빌드 (태그에서 버전 직접 치환: v0.1.5 -> 0.1.5)
       - name: Build Installer (Inno Setup)
         run: |
           choco install innosetup --no-progress -y
           $env:PATH = [System.Environment]::GetEnvironmentVariable("PATH", "Machine") + ";" + $env:PATH
           $version = "${{ github.ref_name }}".TrimStart('v')
-          # .iss 파일의 AppVersion 줄을 태그 버전으로 직접 치환
           (Get-Content installer/AltKey.iss) `
             -replace '#define AppVersion\s+"[^"]+"', "#define AppVersion `"$version`"" |
             Set-Content installer/AltKey.iss
@@ -97,9 +95,6 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-  # MSIX(마이크로소프트 스토어) 패키지 — 독립 잡으로 격리해 팩킹 실패가
-  # 포터블·인스톨러 릴리스를 깨지 않게 한다. GitHub 릴리스에는 올리지 않고
-  # 워크플로 아티팩트로만 보관한다(스토어 제출용, 서명 없음).
   msix:
     runs-on: windows-latest
 
@@ -115,8 +110,6 @@ jobs:
           dotnet restore AltKey/AltKey.csproj
           dotnet restore AltKey.Tools/AltKey.Tools.csproj
 
-      # IncludeNativeLibrariesForSelfExtract=true 로 네이티브 DLL을 exe에 번들링해
-      # 스테이징에 별도 _cor3.dll 없이 단일 AltKey.exe만 들어가게 한다.
       - name: Publish portable single-file
         run: >
           dotnet publish AltKey/AltKey.csproj
@@ -141,7 +134,6 @@ jobs:
           -p:EnableCompressionInSingleFile=true
           -o dist/publish/Tools
 
-      # 스테이징 조립 + MakeAppx 팩킹. 서명 없이 만든다(스토어 제출용, MS가 재서명).
       - name: Package MSIX
         run: >
           powershell -ExecutionPolicy Bypass

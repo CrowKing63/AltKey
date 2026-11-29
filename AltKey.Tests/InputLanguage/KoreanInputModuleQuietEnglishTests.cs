@@ -59,7 +59,6 @@ public class KoreanInputModuleQuietEnglishTests : KoreanInputModuleTestBase
         var keyDash = TestSlotFactory.Symbol("-", "_", VirtualKeyCode.VK_OEM_MINUS);
         module.HandleKey(keyDash, ctxNoModifiers);
 
-        // 숫자·기호는 유니코드로 전송되지만 단어 추적에 포함되지 않는다.
         Assert.Equal("", module.CurrentWord);
         Assert.Contains("1", input.SentUnicodes);
         Assert.Contains("-", input.SentUnicodes);
@@ -71,8 +70,6 @@ public class KoreanInputModuleQuietEnglishTests : KoreanInputModuleTestBase
         var module = CreateModule(out var input);
         module.ToggleSubmode();
 
-        // "1" 입력 후 Shift+5 → "%"가 전송되어야 하고(1.1.7 영어 버그),
-        // 숫자는 단어 추적에 포함되지 않아야 한다.
         var key1 = TestSlotFactory.Number("1", "%", VirtualKeyCode.VK_1);
         module.HandleKey(key1, ctxNoModifiers);
 
@@ -104,7 +101,6 @@ public class KoreanInputModuleQuietEnglishTests : KoreanInputModuleTestBase
 
         var (bs, word, prefix) = module.AcceptSuggestion("help");
 
-        // "hello"와 "help"의 공통 접두사는 "hel"(3자) — 지울 것은 2자, 쓸 것은 "p".
         Assert.Equal(2, bs);
         Assert.Equal("help ", word);
         Assert.Equal(3, prefix);

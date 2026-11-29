@@ -3,11 +3,9 @@ using AltKey.Models;
 
 namespace AltKey.Tests.AiLocal;
 
-// 로컬 AI 엔진·모델 설치 명세(ModelManifest)의 직렬화와 구성 요소 조회를 검증하는 테스트입니다.
 public class ModelManifestTests
 {
     [Fact]
-    // manifest를 JSON으로 왕복 직렬화해도 모든 필드가 그대로 유지되는지 확인합니다.
     public void Manifest_roundTrips_throughJson()
     {
         var manifest = new ModelManifest
@@ -32,7 +30,6 @@ public class ModelManifestTests
     }
 
     [Fact]
-    // GetEntry가 구성 종류(engine/model)에 맞는 항목을 반환하고, 없는 종류는 null인지 확인합니다.
     public void GetEntry_returnsMatchingComponent_OrNull()
     {
         var manifest = new ModelManifest

@@ -25,7 +25,6 @@ public partial class UserDictionaryEditorViewModel : ObservableObject
     [ObservableProperty]
     private string newWord = "";
 
-    // 접근성: 단어 추가 시 빈도도 함께 바로 지정할 수 있게 인라인 입력 상태를 분리합니다.
     [ObservableProperty]
     private int newWordFrequency = 1;
 
@@ -38,7 +37,6 @@ public partial class UserDictionaryEditorViewModel : ObservableObject
     [ObservableProperty]
     private BigramPairRow? selectedBigramRow;
 
-    // 접근성: 바이그램도 별도 창 없이 현재 패널에서 즉시 추가할 수 있도록 인라인 입력 상태를 제공합니다.
     [ObservableProperty]
     private string newBigramPrev = "";
 

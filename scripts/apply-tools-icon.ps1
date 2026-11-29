@@ -1,22 +1,13 @@
-<#
-.SYNOPSIS
-    AltKey.Tools 최종 아이콘 적용: V1(라벤더 슬라이더) 마스터에서 파생 에셋 생성.
-      - AltKey.Tools\Assets\tools-icon.png  (256)
-      - AltKey.Tools\Assets\tools-icon.ico  (PNG 엔트리 16/32/48/256)
-    기존 build-final-icon.ps1의 ICO 조립 로직을 재사용한다.
-#>
 Add-Type -AssemblyName System.Drawing
 
 $rootPath = Split-Path -Parent $PSScriptRoot
 $masterPath = Join-Path $rootPath "docs\assets\icon-concepts\altkey-tools-v1-lavender-slider.png"
 $toolsAssets = Join-Path $rootPath "AltKey.Tools\Assets"
 
-# --- 1. 256 마스터를 tools-icon.png로 복사. ---
 $pngOut = Join-Path $toolsAssets "tools-icon.png"
 Copy-Item -Path $masterPath -Destination $pngOut -Force
 Write-Host "tools-icon.png (256) -> $pngOut"
 
-# --- 2. 48/32/16 다운스케일. ---
 $master = [System.Drawing.Bitmap]::FromFile($masterPath)
 function Save-DownscaledPng {
     param([System.Drawing.Bitmap]$Master, [int]$Size, [string]$OutputPath)
@@ -40,7 +31,6 @@ foreach ($s in $smallSizes) {
 }
 $master.Dispose()
 
-# --- 3. 멀티사이즈 .ico 조립 (PNG 엔트리). ---
 $icoSizes = @(16, 32, 48, 256)
 $entries = @()
 foreach ($s in $icoSizes) {
@@ -49,9 +39,9 @@ foreach ($s in $icoSizes) {
 
 $ms = New-Object System.IO.MemoryStream
 $bw = New-Object System.IO.BinaryWriter($ms)
-$bw.Write([uint16]0)                # reserved
-$bw.Write([uint16]1)                # type (icon)
-$bw.Write([uint16]$entries.Count)   # image count
+$bw.Write([uint16]0)
+$bw.Write([uint16]1)
+$bw.Write([uint16]$entries.Count)
 
 $dataStart = 6 + ($entries.Count * 16)
 $offsets = @()
@@ -63,7 +53,7 @@ foreach ($e in $entries) {
 
 for ($i = 0; $i -lt $entries.Count; $i++) {
     $e = $entries[$i]
-    $dim = if ($e.Size -ge 256) { 0 } else { [byte]$e.Size }   # 0 means 256
+    $dim = if ($e.Size -ge 256) { 0 } else { [byte]$e.Size }
     $bw.Write([byte]$dim)
     $bw.Write([byte]$dim)
     $bw.Write([byte]0)

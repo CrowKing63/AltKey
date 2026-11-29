@@ -16,17 +16,13 @@
         Width="360" Height="400"
         PreviewKeyDown="Window_PreviewKeyDown">
 
-    <!-- [표준 패널 높이] H=400은 ScratchPadWindow와 같은 값으로 유지 — 함께 열면 상·하 끝이 모두 일치한다 (docs/feature-panel-size-consistency). -->
 
     <local:AnchoredPanelWindowBase.Resources>
-        <!-- bool/문자열 → Visibility 계열 (테마 공용 컨버터 재사용) -->
         <themes:BoolToVisibilityConverter x:Key="BoolToVis"/>
         <themes:InverseBoolToVisibilityConverter x:Key="InvBoolToVis"/>
         <themes:NullToCollapsedConverter x:Key="NonEmptyToVis"/>
-        <!-- 정렬 순서 → 버튼 라벨: 내림차순(최신순) → "최신순", 오름차순(오래된 순) → "오래순" (현재 순서를 표시) -->
         <local:SortOrderToLabelConverter x:Key="SortOrderToLabel"/>
 
-        <!-- [D3] 행 액션 버튼: 호버 없이 항상 보임(터치 탭만 사용), 호버는 색 피드백만. 타깃 ≥32px -->
         <Style x:Key="RowActionButtonStyle" TargetType="Button">
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="Foreground" Value="{DynamicResource SettingsFgSub}"/>
@@ -56,7 +52,6 @@
             </Setter>
         </Style>
 
-        <!-- 헤더 버튼(전체 삭제·✕): 키보드 상단바와 같은 호버 대비 -->
         <Style x:Key="HeaderButtonStyle" TargetType="Button">
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="Foreground" Value="{DynamicResource SettingsFgSub}"/>
@@ -83,12 +78,8 @@
             </Setter>
         </Style>
 
-        <!-- 항목 행: 전체면 = 붙여넣기 버튼, 우측 ★·✕는 그 위에 얹힌 별도 버튼 (클릭은 각자 처리) -->
         <DataTemplate x:Key="ClipboardItemRow">
-            <!-- [2줄 미리보기] 행 높이는 44px 고정 — 긴 미리보기는 최대 2줄까지 줄바꿈되고 그 이상은 ellipsis -->
             <Grid Height="44" Margin="0,1">
-                <!-- 붙여넣기 영역: 미리보기(최대 2줄 줄바꿈) + 상대 시간. 우측 70px는 ★·✕ 버튼 자리.
-                     행 클릭/Enter = 이 버튼의 커맨드 (DataContext = ClipboardItem) -->
                 <Button Focusable="False"
                         Command="{Binding DataContext.PasteItemCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                         CommandParameter="{Binding FullText}"
@@ -96,9 +87,6 @@
                     <Button.Template>
                         <ControlTemplate TargetType="Button">
                             <Border x:Name="RowBorder" Background="Transparent" CornerRadius="8" Padding="10,0,70,0">
-                                <!-- 미리보기는 남은 폭(시간 열 제외) 안에서 줄바꿈하고 최대 2줄까지 표시.
-                                     MaxHeight 35 = 라인 높이 17.29px × 2줄 ≈ 34.58 — 그 이상은 ellipsis.
-                                     세로 중앙 정렬로 고정 높이(44px) 행 안에서 균형을 맞춘다 (측정 확인). -->
                                 <Grid>
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*"/>
@@ -108,7 +96,6 @@
                                                Foreground="{DynamicResource SettingsFg}"
                                                TextWrapping="Wrap" TextTrimming="CharacterEllipsis" MaxHeight="35"
                                                VerticalAlignment="Center"/>
-                                    <!-- 상대 시간: 기록 없으면(구형 데이터) 빈 문자열이라 안 보임 -->
                                     <TextBlock Grid.Column="1" Text="{Binding TimeText}" FontSize="11"
                                                Foreground="{DynamicResource SettingsFgHint}"
                                                VerticalAlignment="Center" Margin="8,0,0,0"/>
@@ -123,7 +110,6 @@
                     </Button.Template>
                 </Button>
 
-                <!-- ★ 고정 토글: 항상 보임(호버 불필요). 라벤더 = 브랜드 액센트. ☆=미고정, ★=고정 -->
                 <Button Style="{StaticResource RowActionButtonStyle}"
                         Command="{Binding DataContext.ToggleFavoriteCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                         CommandParameter="{Binding FullText}"
@@ -132,7 +118,6 @@
                                Foreground="#FFC4B5FD"/>
                 </Button>
 
-                <!-- ✕ 삭제: 항상 보임 -->
                 <Button Style="{StaticResource RowActionButtonStyle}"
                         Command="{Binding DataContext.DeleteItemCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                         CommandParameter="{Binding FullText}"
@@ -141,15 +126,12 @@
                 </Button>
             </Grid>
         </DataTemplate>
-        <!-- [D4] 핀 칩: 탭 = 붙여넣기, ✕ = 핀 해제(항상 보임). 가변 폭(텍스트 최대 150px + ✕) —
-             핀이 많으면 스트립이 가로 스크롤된다 (오른쪽 끝에 반쯤 보이는 칩 = "더 있음" 신호). -->
         <DataTemplate x:Key="ClipboardChip">
             <Grid Height="28" Margin="0,0,8,0">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto"/>
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
-                <!-- 붙여넣기 영역: 라운딩 네모 + 미리보기(1줄 ellipsis) — 행(RowBorder)과 같은 코너 8 -->
                 <Button Grid.Column="0" Focusable="False"
                         Command="{Binding DataContext.PasteItemCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                         CommandParameter="{Binding FullText}"
@@ -170,7 +152,6 @@
                         </ControlTemplate>
                     </Button.Template>
                 </Button>
-                <!-- ✕ 핀 해제: 항상 보임(터치 탭만 사용) -->
                 <Button Grid.Column="1" Focusable="False"
                         Command="{Binding DataContext.RemoveFavoriteCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                         CommandParameter="{Binding FullText}"
@@ -194,28 +175,22 @@
         </DataTemplate>
     </local:AnchoredPanelWindowBase.Resources>
 
-    <!-- 접근성/미관: 메인 키보드 창과 같은 둥근 카드로 그려 바깥 직각 레이어를 숨긴다. -->
     <Border Background="{DynamicResource KeyboardBg}"
             CornerRadius="{StaticResource KeyboardRadius}"
             ClipToBounds="True">
         <Grid Margin="10,8">
             <Grid.RowDefinitions>
-                <!-- [헤더 균등] 스크래치패드의 헤더 행(30)과 동일 — 드래그 바 두께 인식이 달라 보였던 원인 -->
                 <RowDefinition Height="30"/>
-                <!-- 핀 칩 스트립: 비어 있으면 숨김(Collapsed → 높이 0) -->
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="*"/>
             </Grid.RowDefinitions>
 
-            <!-- 헤더: 드래그 핸들(좌) | 전체 삭제 · ✕ (우) — 빠른 메모 창과 같은 구조, 제목 라벨은 없앰 -->
             <Grid Grid.Row="0">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto"/>
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
-                <!-- 드래그 핸들: 누르면 창 이동, 더블클릭은 화면 수평 중앙으로 (빠른 메모와 동일).
-                     36×4 라운드 바 — 빠른 메모의 DragHandle과 치환 가능하게 같은 치수/색/투명도. -->
                 <Border x:Name="DragHandle" Grid.Column="0" Background="Transparent" Cursor="SizeAll"
                         Margin="2,0" Padding="6,12"
                         MouseLeftButtonDown="DragHandle_MouseLeftButtonDown"
@@ -230,7 +205,6 @@
                                IsHitTestVisible="False"/>
                 </Border>
                 <StackPanel Grid.Column="2" Orientation="Horizontal">
-                    <!-- 정렬 토글: 최신순(내림차순) ↔ 오래된 순(오름차순). 버튼 라벨이 현재 순서를 표시한다. -->
                     <Button Style="{StaticResource HeaderButtonStyle}" Click="ToggleSort_Click"
                             ToolTip="최근 항목 정렬 순서 전환 (최신순 ↔ 오래된 순)"
                             AutomationProperties.Name="정렬 순서 전환">
@@ -247,12 +221,9 @@
                 </StackPanel>
             </Grid>
 
-            <!-- 핀 칩 스트립: 헤더 아래 고정(목록 스크롤 영역 밖). 1줄 ≈38px — 핀 개수와 무관하게 높이가 일정하고,
-                 가로로 넘치면 스크롤바가 나타남. MRU 순서(최근에 붙여넣기한 핀이 첫 칩). -->
             <ScrollViewer x:Name="ChipStripScroll" Grid.Row="1" VerticalScrollBarVisibility="Disabled" HorizontalScrollBarVisibility="Auto"
                           Visibility="{Binding ShowFavoritesSection, Converter={StaticResource BoolToVis}}">
                 <ItemsControl ItemsSource="{Binding Favorites}" ItemTemplate="{StaticResource ClipboardChip}">
-                    <!-- ItemsPanel은 StackPanel 인스턴스가 아니라 ItemsPanelTemplate(팩토리)여야 한다 -->
                     <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate>
                             <StackPanel Orientation="Horizontal" Margin="10,6,10,4"/>
@@ -261,17 +232,10 @@
                 </ItemsControl>
             </ScrollViewer>
 
-            <!-- 최근 리스트: 단일 컬럼 (정렬 순서는 헤더 버튼으로 전환 — 최신순/오래된 순).
-                 [수평 폭 제약] 수평 스크롤바를 'Disabled'로 고정해야 한다. 'Hidden'으로 바꾸면 콘텐츠에
-                 무한 폭을 줘서 긴 미리보기 행이 창 너비(360px)보다 넓게 늘어난다 — 별표·삭제 버튼까지
-                 창 밖으로 밀려나고 TextTrimming ellipsis도 발동하지 않는다. 'Disabled'는 폭을 뷰포트에
-                 맞춰 제약해 줄임이 정상 동작한다 (WPF 레이아웃 측정으로 확인). -->
             <ScrollViewer x:Name="HistoryListScroll" Grid.Row="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                 <StackPanel>
-                    <!-- 최근: 고정(핀) 항목은 위 칩 스트립에서 표시되므로 여기선 뺀다 (중복 방지) -->
                     <ItemsControl ItemsSource="{Binding HistoryItems}" ItemTemplate="{StaticResource ClipboardItemRow}"/>
 
-                    <!-- 빈 상태 안내 -->
                     <StackPanel Margin="0,24" HorizontalAlignment="Center" VerticalAlignment="Top"
                                 Visibility="{Binding HasAnyItems, Converter={StaticResource InvBoolToVis}}">
                         <TextBlock Text="{Binding EmptyStateMessage}" FontSize="13" Opacity="0.6"

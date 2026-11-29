@@ -1,8 +1,5 @@
 namespace AltKey.Services;
 
-/// <summary>
-/// 한글/영어 사용자 사전 및 바이그램 저장소를 편집기 관점에서 단일 경계로 묶는 어댑터입니다.
-/// </summary>
 public sealed class UserDictionaryRepository : IUserDictionaryRepository
 {
     private readonly KoreanDictionary _koDict;

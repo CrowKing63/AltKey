@@ -6,8 +6,6 @@ using System.Timers;
 
 namespace AltKey.Services;
 
-/// (prev_word, next_word) → count 저장소. 언어별 인스턴스.
-/// WordFrequencyStore와 동일 규율: 1초 디바운스 + 원자적 쓰기 + UnsafeRelaxedJsonEscaping.
 public class BigramFrequencyStore
 {
     private const int MaxNextPerPrev = 50;
@@ -15,7 +13,6 @@ public class BigramFrequencyStore
 
     private readonly int _maxPairs;
     private Dictionary<string, Dictionary<string, int>> _bigrams = [];
-    // 캐시: _bigrams 전체 쌍 수. 모든 mutation 경로에서 함께 갱신되어 항상 실제와 일치한다 (O(1) 조회).
     private int _totalCount;
     private readonly string _filePath;
     private readonly JsonSerializerOptions _jsonOptions = new()
@@ -24,7 +21,6 @@ public class BigramFrequencyStore
         WriteIndented = false
     };
 
-    // 디바운스 저장용
     private readonly System.Timers.Timer _debounceTimer;
     private readonly object _saveLock = new();
     private bool _pending;
@@ -159,10 +155,6 @@ public class BigramFrequencyStore
         return removed;
     }
 
-    /// <summary>
-    /// [역할] 편집기에서 지정한 bigram 빈도를 직접 저장합니다.
-    /// [접근성] 별도 창 전환 없이 인라인 입력으로도 예측 데이터 보정이 가능하도록 지원합니다.
-    /// </summary>
     public void SetPairCount(string prev, string next, int count)
     {
         if (string.IsNullOrWhiteSpace(prev) || string.IsNullOrWhiteSpace(next)) return;
@@ -241,7 +233,6 @@ public class BigramFrequencyStore
         if (shouldSave) Save();
     }
 
-    /// 앱 종료 시 호출 — 파일 저장
     public void Flush()
     {
         _debounceTimer.Stop();
@@ -278,7 +269,6 @@ public class BigramFrequencyStore
         {
             if (!File.Exists(_filePath))
             {
-                // 파일이 없으면 빈 파일 생성 (설치 시 자동 생성)
                 Directory.CreateDirectory(Path.GetDirectoryName(_filePath)!);
                 File.WriteAllText(_filePath, "{}");
             }
@@ -293,10 +283,6 @@ public class BigramFrequencyStore
         catch { _bigrams = []; _totalCount = 0; }
     }
 
-    /// <summary>
-    /// [역할] 외부 프로세스(AltKey.Tools)에서 bigram 파일이 바뀐 뒤, 메모리 데이터를 파일 기준으로 다시 읽어옵니다.
-    /// [주의] 디바운스 대기 중인 변경사항을 먼저 Flush하여 데이터 충돌 가능성을 줄입니다.
-    /// </summary>
     public void ReloadFromDisk()
     {
         Flush();

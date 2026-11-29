@@ -11,14 +11,12 @@ using System.Windows.Threading;
 
 namespace AltKey.ViewModels;
 
-// ── 편집 가능한 키 슬롯 VM ──────────────────────────────────────────────────
 
 public partial class EditableKeySlotVm : ObservableObject
 {
     public const double DefaultHeightRatio = 1.0;
     public const double CompactHeightRatio = 2.0 / 3.0;
 
-    // 접근성/가시성: 기본 키와 살짝 다른 톤을 줄 때 사용하는 내부 style_key 값입니다.
     public const string SoftAccentStyleKey = "soft_accent";
 
     [ObservableProperty] private string  editLabel       = "";
@@ -43,19 +41,10 @@ public partial class EditableKeySlotVm : ObservableObject
     private string? functionEnglishLabel;
     [ObservableProperty] private string? functionEnglishShiftLabel;
 
-    /// <summary>
-    /// 접근성/가시성: 사용자가 자주 찾는 키를 모든 영역에서 같은 방식으로 식별할 수 있도록
-    /// 강조 색상 옵션은 문자 키를 포함한 모든 키에서 사용할 수 있게 엽니다.
-    /// </summary>
     public bool SupportsAccentStyle => true;
 
-    /// <summary>
-    /// Fn 키 자체는 Fn 레이어가 켜져 있어도 항상 Fn 동작만 해야 하므로,
-    /// Fn 전용 액션/라벨은 별도로 편집하지 않게 잠급니다.
-    /// </summary>
     public bool CanEditFunctionOverrides => EditAction is not ToggleFunctionLayerAction;
 
-    /// 편집 결과를 KeySlot 레코드로 변환
     public KeySlot ToKeySlot() =>
         new(EditLabel, EditShiftLabel, EditAction, EditWidth, EditHeight,
             UseSoftAccentStyle ? SoftAccentStyleKey : "", EditGapBefore, EnglishLabel, EnglishShiftLabel,
@@ -65,8 +54,6 @@ public partial class EditableKeySlotVm : ObservableObject
 
     partial void OnEditActionChanged(KeyAction? value)
     {
-        // Fn 키로 바뀌면 Fn 전용 값은 실제로 사용되지 않으므로 즉시 비워
-        // 숨은 값이 남아 편집기에서 혼동을 만들지 않게 합니다.
         if (value is ToggleFunctionLayerAction)
         {
             FunctionAction = null;
@@ -95,7 +82,6 @@ public partial class EditableKeySlotVm : ObservableObject
     }
 }
 
-// ── 편집 가능한 키 행 VM ────────────────────────────────────────────────────
 
 public partial class EditableKeyRowVm : ObservableObject
 {
@@ -105,10 +91,6 @@ public partial class EditableKeyRowVm : ObservableObject
     [ObservableProperty]
     private ObservableCollection<EditableKeySlotVm> keys = [];
 
-    /// <summary>
-    /// 행 높이는 첫 버전에서 기본/낮음 두 단계만 허용합니다.
-    /// 숫자열처럼 얇은 줄을 빠르게 만들 수 있게 하되, 자유 수치 편집은 나중 단계로 남겨 둡니다.
-    /// </summary>
     public string HeightPresetLabel =>
         Math.Abs(HeightRatio - EditableKeySlotVm.CompactHeightRatio) < 0.001 ? "낮음" : "기본";
 
@@ -123,7 +105,6 @@ public partial class EditableKeyRowVm : ObservableObject
     public KeyRow ToKeyRow() => new(Keys.Select(k => k.ToKeySlot()).ToList());
 }
 
-// ── 편집 가능한 열 VM ────────────────────────────────────────────────────────
 
 public partial class EditableKeyColumnVm : ObservableObject
 {
@@ -137,7 +118,6 @@ public partial class EditableKeyColumnVm : ObservableObject
 
 internal sealed record LayoutEditorSnapshot(string CurrentFileName, LayoutConfig Layout);
 
-// ── LayoutEditorViewModel ───────────────────────────────────────────────────
 
 public partial class LayoutEditorViewModel : ObservableObject
 {
@@ -155,7 +135,6 @@ public partial class LayoutEditorViewModel : ObservableObject
     private bool _isLoadingActionBuilder;
     private bool _isLoadingFunctionActionBuilder;
 
-    // ── VK → 한글 라벨 매핑 (QWERTY 한국어 표준 배열) ─────────────────────
     private static readonly Dictionary<string, (string Label, string? ShiftLabel, string? EnglishLabel)> VkLabelMap
         = new(StringComparer.OrdinalIgnoreCase)
     {
@@ -175,11 +154,6 @@ public partial class LayoutEditorViewModel : ObservableObject
         ["VK_M"] = ("ㅡ", null, "m"),
     };
 
-    // ── 현재 편집 중인 파일명 ────────────────────────────────────────────────
-    /// <summary>
-    /// 로드된 레이아웃에 "제거된 ToggleKoreanSubmode 키가 SendKey VK_HANGUL로 자동 교체됨" 경고입니다.
-    /// 편집기에서 메시지만 표시합니다 — 레이아웃 본문은 JSON 파싱 전 자동 마이그레이션으로 이미 교체되었습니다.
-    /// </summary>
     [ObservableProperty]
     private bool migrationWarning;
 
@@ -198,43 +172,28 @@ public partial class LayoutEditorViewModel : ObservableObject
 
     partial void OnLayoutNameChanged(string value) => HandleWorkingCopyMutated();
 
-    /// 기존 파일에서 불러온 상태인지 (저장/다른 이름 저장 분기용)
     public bool IsExistingLayout => !string.IsNullOrEmpty(CurrentFileName)
         && _layoutRepository.GetAvailableLayouts().Contains(CurrentFileName);
 
-    /// 기본 레이아웃이 아닐 때만 삭제 가능 (프리셋은 삭제 불가)
     public bool CanDeleteLayout => IsExistingLayout
         && !string.Equals(CurrentFileName, _layoutRepository.DefaultLayoutName,
             StringComparison.OrdinalIgnoreCase)
         && !_layoutRepository.IsBuiltin(CurrentFileName);
 
-    /// <summary>
-    /// 현재 편집 중인 파일이 기본 제공(프리셋) 레이아웃인지 표시합니다.
-    /// 프리셋은 덮어쓰기/삭제가 불가하며, 수정하려면 새 이름으로 저장해야 합니다.
-    /// </summary>
     public bool IsEditingBuiltin =>
         !string.IsNullOrWhiteSpace(CurrentFileName)
         && _layoutRepository.IsBuiltin(CurrentFileName);
 
-    /// <summary>
-    /// 메인 키보드가 현재 기본으로 읽는 레이아웃 이름입니다.
-    /// 편집기 저장 대상과 다르면 저장 후에도 메인 키보드에 변화가 없을 수 있습니다.
-    /// </summary>
     public string CurrentActiveLayoutName => _configService.Current.DefaultLayout;
 
-    /// <summary>
-    /// 현재 편집 중인 파일이 메인 키보드가 쓰는 기본 레이아웃과 같은지 표시합니다.
-    /// </summary>
     public bool IsEditingCurrentLayout =>
         !string.IsNullOrWhiteSpace(CurrentFileName)
         && string.Equals(CurrentFileName, CurrentActiveLayoutName, StringComparison.OrdinalIgnoreCase);
 
-    // ── 레이아웃 데이터 ────────────────────────────────────────────────────
     [ObservableProperty] private string layoutName = "";
 
     [ObservableProperty] private ObservableCollection<EditableKeyColumnVm> columns = [];
 
-    // ── 선택된 열/행/키 ─────────────────────────────────────────────────────
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasSelectedColumn))]
     private EditableKeyColumnVm? selectedColumn;
@@ -277,7 +236,6 @@ public partial class LayoutEditorViewModel : ObservableObject
         }
     }
 
-    // ── 저장 결과 알림 메시지 ─────────────────────────────────────────────
     [ObservableProperty] private string statusMessage = "";
 
     [ObservableProperty]
@@ -287,22 +245,18 @@ public partial class LayoutEditorViewModel : ObservableObject
 
     public bool CanUndo => _undoStack.Count > 0;
 
-    // ── 열 삭제 확인 다이얼로그 ──────────────────────────────────────────
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CanMoveColumnContents))]
     private bool showColumnDeleteDialog = false;
 
     private EditableKeyColumnVm? _pendingDeleteColumn;
 
-    /// 앞 열이 있을 때만 '앞 열로 이동' 가능
     public bool CanMoveColumnContents =>
         _pendingDeleteColumn is not null && Columns.IndexOf(_pendingDeleteColumn) > 0;
 
-    // ── 내장 ActionBuilder ────────────────────────────────────────────────
     public ActionBuilderViewModel ActionBuilder { get; } = new();
     public ActionBuilderViewModel FunctionActionBuilder { get; } = new();
 
-    // ── 사용 가능한 레이아웃 파일 목록 ────────────────────────────────────
     [ObservableProperty]
     private ObservableCollection<string> availableLayouts = [];
 
@@ -342,7 +296,6 @@ public partial class LayoutEditorViewModel : ObservableObject
         OnPropertyChanged(nameof(IsEditingCurrentLayout));
     }
 
-    // ── 레이아웃 로드 ──────────────────────────────────────────────────────
 
     [RelayCommand]
     public void LoadLayout(string fileName)
@@ -361,7 +314,6 @@ public partial class LayoutEditorViewModel : ObservableObject
             LoadLayout(SelectedLayoutToLoad);
     }
 
-    // ── 새 레이아웃 생성 ─────────────────────────────────────────────────
     [RelayCommand]
     private void NewLayout()
     {
@@ -369,7 +321,6 @@ public partial class LayoutEditorViewModel : ObservableObject
         StatusMessage  = "새 레이아웃 생성됨";
     }
 
-    // ── SelectedKey 변경 시 IsSelected 동기화 ────────────────────────────
     partial void OnSelectedKeyChanged(EditableKeySlotVm? oldValue, EditableKeySlotVm? newValue)
     {
         if (oldValue is not null) oldValue.IsSelected = false;
@@ -380,7 +331,6 @@ public partial class LayoutEditorViewModel : ObservableObject
         OnPropertyChanged(nameof(CanMoveKeyRight));
     }
 
-    // ── 키 선택 / 편집 ────────────────────────────────────────────────────
 
     [RelayCommand]
     public void SelectKey(EditableKeySlotVm slot)
@@ -388,7 +338,6 @@ public partial class LayoutEditorViewModel : ObservableObject
         SelectedKey = slot;
     }
 
-    /// 선택된 키의 기본 액션 VK 코드를 기반으로 기본 라벨을 자동 채웁니다.
     [RelayCommand]
     private void AutoFillBaseLabels()
     {
@@ -414,7 +363,6 @@ public partial class LayoutEditorViewModel : ObservableObject
             "기본 라벨");
     }
 
-    /// 선택된 키의 Fn 액션 VK 코드를 기반으로 Fn 라벨을 자동 채웁니다.
     [RelayCommand]
     private void AutoFillFunctionLabels()
     {
@@ -425,8 +373,6 @@ public partial class LayoutEditorViewModel : ObservableObject
             return;
         }
 
-        // ActionBuilder에서 편집 중인 값을 우선 사용한다. SelectedKey.FunctionAction은
-        // 편집기가 커밋한 뒤에만 갱신되므로, 방금 액션을 고르고 자동 채우기를 누르면 비어 있다.
         var action = SelectedKey.FunctionAction ?? FunctionActionBuilder.BuildAction();
         StatusMessage = TryApplyLabelsFromVk(
             action,
@@ -447,7 +393,6 @@ public partial class LayoutEditorViewModel : ObservableObject
             "Fn 라벨");
     }
 
-    // ── 열 추가/삭제 ─────────────────────────────────────────────────────
 
     [RelayCommand]
     private void AddColumn()
@@ -462,7 +407,6 @@ public partial class LayoutEditorViewModel : ObservableObject
     [RelayCommand]
     private void RequestRemoveColumn(EditableKeyColumnVm column)
     {
-        // 열에 내용물(행 또는 키)이 있으면 확인 다이얼로그 표시
         bool hasContent = column.Rows.Count > 0 && column.Rows.Any(r => r.Keys.Count > 0);
         if (hasContent)
         {
@@ -471,7 +415,6 @@ public partial class LayoutEditorViewModel : ObservableObject
         }
         else
         {
-            // 빈 열이면 바로 삭제
             ExecuteRemoveColumn(column);
         }
     }
@@ -496,25 +439,19 @@ public partial class LayoutEditorViewModel : ObservableObject
             if (idx > 0)
             {
                 var prevColumn = Columns[idx - 1];
-                // 삭제 대상 열의 행/키를 앞 열로 이동
-                // 같은 인덱스의 행이 있으면 그 행에 키를 추가하고,
-                // 없으면 새로운 행을 만들어서 추가
                 for (int i = 0; i < _pendingDeleteColumn.Rows.Count; i++)
                 {
                     if (i < prevColumn.Rows.Count)
                     {
-                        // 같은 인덱스의 행이 있으면, 그 행에 모든 키를 추가
                         foreach (var key in _pendingDeleteColumn.Rows[i].Keys)
                             prevColumn.Rows[i].Keys.Add(key);
                     }
                     else
                     {
-                        // 같은 인덱스의 행이 없으면, 새로운 행을 만들어서 추가
                         prevColumn.Rows.Add(_pendingDeleteColumn.Rows[i]);
                     }
                 }
             }
-            // 행을 이동한 후 열 제거
             ExecuteRemoveColumn(_pendingDeleteColumn, clearSelection: true);
             NormalizeSharedRowHeights();
             _pendingDeleteColumn = null;
@@ -554,13 +491,10 @@ public partial class LayoutEditorViewModel : ObservableObject
         StatusMessage = "열 삭제됨";
     }
 
-    // ── 행 추가/삭제 ─────────────────────────────────────────────────────
 
     [RelayCommand]
     private void AddRow(EditableKeyColumnVm? targetColumn = null)
     {
-        // CommandParameter로 전달된 열이 있으면 그것을 사용하고,
-        // 없으면 SelectedColumn을 사용하며, 그것도 없으면 첫 번째 열을 사용
         targetColumn ??= SelectedColumn ?? Columns.FirstOrDefault();
         if (targetColumn is null)
         {
@@ -612,7 +546,6 @@ public partial class LayoutEditorViewModel : ObservableObject
         StatusMessage = "행 높이를 낮게 조정함";
     }
 
-    // ── 키 추가/삭제/이동 ─────────────────────────────────────────────────
 
     [RelayCommand]
     private void MoveKeyLeft()
@@ -678,19 +611,16 @@ public partial class LayoutEditorViewModel : ObservableObject
             SelectedKey = null;
     }
 
-    // ── 레이아웃 삭제 확인 다이얼로그 ──────────────────────────────────────
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CanDeletePendingLayout))]
     private bool showDeleteLayoutDialog = false;
 
     private string? _pendingDeleteLayoutName;
 
-    /// 삭제할 레이아웃이 기본 레이아웃이 아닌지 확인
     public bool CanDeletePendingLayout =>
         _pendingDeleteLayoutName is not null && !string.Equals(_pendingDeleteLayoutName,
             _layoutRepository.DefaultLayoutName, StringComparison.OrdinalIgnoreCase);
 
-    // ── 레이아웃 삭제 요청 ───────────────────────────────────────────────────
     [RelayCommand]
     private void RequestDeleteLayout()
     {
@@ -699,7 +629,6 @@ public partial class LayoutEditorViewModel : ObservableObject
         ShowDeleteLayoutDialog = true;
     }
 
-    // ── 레이아웃 삭제 확인 ───────────────────────────────────────────────────
     [RelayCommand]
     private void ConfirmDeleteLayout()
     {
@@ -709,7 +638,6 @@ public partial class LayoutEditorViewModel : ObservableObject
         {
             if (_layoutRepository.Delete(_pendingDeleteLayoutName))
             {
-                // 삭제 후 메인 앱이 목록/캐시를 다시 읽도록 최소 재로드 알림을 보냅니다.
                 ToolsReloadSignalService.NotifyReloadLayouts();
                 StatusMessage = $"'{_pendingDeleteLayoutName}' 삭제됨";
                 ApplySnapshot(new LayoutEditorSnapshot("", new LayoutConfig("", null, [])), resetUndoHistory: true);
@@ -729,7 +657,6 @@ public partial class LayoutEditorViewModel : ObservableObject
         ShowDeleteLayoutDialog = false;
     }
 
-    // ── 레이아웃 삭제 취소 ───────────────────────────────────────────────────
     [RelayCommand]
     private void CancelDeleteLayout()
     {
@@ -737,7 +664,6 @@ public partial class LayoutEditorViewModel : ObservableObject
         ShowDeleteLayoutDialog = false;
     }
 
-    // ── 저장 / 다른 이름으로 저장 / 삭제 ────────────────────────────────
 
     [RelayCommand]
     private void Save()
@@ -760,7 +686,6 @@ public partial class LayoutEditorViewModel : ObservableObject
         {
             var layoutToSave = BuildLayoutConfig();
             _layoutRepository.Save(CurrentFileName, layoutToSave);
-            // 데이터 본문을 IPC로 보내지 않고, "다시 읽기" 신호만 전달합니다.
             ToolsReloadSignalService.NotifyReloadLayouts();
             RefreshAvailableLayouts();
             RefreshCurrentActiveLayoutInfo();
@@ -826,7 +751,6 @@ public partial class LayoutEditorViewModel : ObservableObject
         StatusMessage = "저장 이후 변경을 모두 취소함";
     }
 
-    // ── 내부 헬퍼 ─────────────────────────────────────────────────────────
 
     private void HookActionBuilderEvents()
     {
@@ -1304,10 +1228,6 @@ public partial class LayoutEditorViewModel : ObservableObject
     private LayoutConfig BuildLayoutConfig() =>
         new(LayoutName, null, Columns.Select(c => c.ToKeyColumn()).ToList());
 
-    /// <summary>
-    /// 같은 행 번호는 모든 열에서 같은 높이로 다루므로, 편집기 안에서도 행 인덱스를 다시 계산해
-    /// 공통 높이를 맞춰 둡니다. 새 열/행 추가나 삭제 뒤에 보조 열만 어긋나는 일을 막기 위한 정리 단계입니다.
-    /// </summary>
     private void NormalizeSharedRowHeights()
     {
         for (int columnIndex = 0; columnIndex < Columns.Count; columnIndex++)

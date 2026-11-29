@@ -6,7 +6,6 @@ using System.Timers;
 
 namespace AltKey.Services;
 
-/// T-9.3: 단어 빈도 저장소 — 언어별 인스턴스, 로컬 JSON 파일에 학습 데이터 유지
 public class WordFrequencyStore
 {
     private readonly int _maxWords;
@@ -19,20 +18,17 @@ public class WordFrequencyStore
         WriteIndented = false
     };
 
-    // 디바운스 저장용
     private readonly System.Timers.Timer _debounceTimer;
     private readonly object _saveLock = new();
     private bool _pending;
 
     public Exception? LastSaveError { get; private set; }
 
-    /// 테스트용: 현재 저장된 단어 수
     public int Count
     {
         get { lock (_saveLock) { return _freq.Count; } }
     }
 
-    /// 테스트용: 단어 존재 여부
     public virtual bool Contains(string word)
     {
         lock (_saveLock) { return _freq.ContainsKey(word); }
@@ -43,7 +39,6 @@ public class WordFrequencyStore
     {
     }
 
-    /// 테스트용: 커스텀 디렉토리 지정
     public WordFrequencyStore(string baseDir, string languageCode, int maxWords = 50000)
     {
         _maxWords = maxWords;
@@ -53,7 +48,6 @@ public class WordFrequencyStore
         _debounceTimer.Elapsed += (_, _) => FlushIfPending();
     }
 
-    /// 단어 빈도 1 증가 (최소 길이·대소문자 정규화는 호출자 책임)
     public virtual void RecordWord(string word)
     {
         if (string.IsNullOrWhiteSpace(word)) return;
@@ -67,8 +61,6 @@ public class WordFrequencyStore
         ScheduleSave();
     }
 
-    /// 단어 빈도를 명시적으로 설정. <=0 이면 제거.
-    /// 새 단어 추가 겸용.
     public void SetFrequency(string word, int frequency)
     {
         if (string.IsNullOrWhiteSpace(word)) return;
@@ -90,7 +82,6 @@ public class WordFrequencyStore
         ScheduleSave();
     }
 
-    /// 저장된 모든 단어의 스냅샷 반환. 빈도 내림차순, 같은 빈도는 단어 오름차순.
     public IReadOnlyList<(string Word, int Frequency)> GetAllWords()
     {
         lock (_saveLock)
@@ -103,15 +94,12 @@ public class WordFrequencyStore
         }
     }
 
-    /// 저장소를 완전히 비운다 (UI 측 확인 대화상자 뒤에서만 호출할 것).
     public void Clear()
     {
         lock (_saveLock) { _freq.Clear(); }
         ScheduleSave();
     }
 
-    /// 단어를 사용자 사전에서 제거. 존재하지 않으면 false.
-    /// 성공 시 디바운스 저장 예약.
     public virtual bool RemoveWord(string word)
     {
         if (string.IsNullOrWhiteSpace(word)) return false;
@@ -125,7 +113,6 @@ public class WordFrequencyStore
         return removed;
     }
 
-    /// prefix 로 시작하는 단어 제안 (빈도 내림차순)
     public virtual IReadOnlyList<string> GetSuggestions(string prefix, int count = 20)
     {
         if (string.IsNullOrEmpty(prefix)) return [];
@@ -141,9 +128,6 @@ public class WordFrequencyStore
         }
     }
 
-    /// <summary>
-    /// 여러 가능한 접두사 중 하나로 시작하는 단어를 빈도순으로 반환합니다.
-    /// </summary>
     public virtual IReadOnlyList<string> GetSuggestionsByPrefixes(
         IReadOnlyCollection<string> prefixes, int minimumLength, int count = 20)
     {
@@ -191,9 +175,6 @@ public class WordFrequencyStore
         }
     }
 
-    /// <summary>
-    /// 완성된 앞부분 뒤에서 특정 초성으로 시작하는 음절을 가진 단어를 빈도순으로 반환합니다.
-    /// </summary>
     public virtual IReadOnlyList<string> GetSuggestionsByChoseongAfterPrefix(
         string prefix, char choseong, int minimumLength, int count = 20)
     {
@@ -214,7 +195,6 @@ public class WordFrequencyStore
         }
     }
 
-    /// 초성(호환 자모)으로 시작하는 단어 제안 (첫 음절의 초성이 일치하는 단어)
     public virtual IReadOnlyList<string> GetSuggestionsByChoseong(char choseong, int count = 20)
     {
         lock (_saveLock)
@@ -251,7 +231,6 @@ public class WordFrequencyStore
         if (shouldSave) Save();
     }
 
-    /// 앱 종료 시 호출 — 파일 저장
     public void Flush()
     {
         _debounceTimer.Stop();
@@ -284,7 +263,6 @@ public class WordFrequencyStore
         {
             if (!File.Exists(_filePath))
             {
-                // 파일이 없으면 빈 파일 생성 (설치 시 자동 생성)
                 Directory.CreateDirectory(Path.GetDirectoryName(_filePath)!);
                 File.WriteAllText(_filePath, "{}");
             }
@@ -294,10 +272,6 @@ public class WordFrequencyStore
         catch { _freq = []; }
     }
 
-    /// <summary>
-    /// [역할] 외부 프로세스(AltKey.Tools)에서 파일이 바뀐 뒤, 메모리 캐시를 파일 기준으로 다시 읽어옵니다.
-    /// [주의] 저장 중인 변경사항이 있다면 먼저 Flush해서 데이터 유실 가능성을 줄입니다.
-    /// </summary>
     public void ReloadFromDisk()
     {
         Flush();

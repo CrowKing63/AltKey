@@ -2,9 +2,6 @@ using AltKey.Models;
 
 namespace AltKey.Services;
 
-/// <summary>
-/// 기존 LayoutService/ConfigService를 래핑해 편집기 전용 경계(ILayoutRepository)를 제공하는 어댑터입니다.
-/// </summary>
 public sealed class LayoutRepository : ILayoutRepository
 {
     private readonly LayoutService _layoutService;

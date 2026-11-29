@@ -2,10 +2,6 @@
 
 namespace AltKey.Tests.Services;
 
-/// <summary>
-/// ThemeService — 테마·재질 조합에 따라 로드할 리소스 파일 목록(ResolveResourceFiles)을 검증합니다.
-/// 순수 함수라 WPF 없이 실행됩니다.
-/// </summary>
 public class ThemeServiceTests
 {
     [Fact]

@@ -5,10 +5,6 @@ using Xunit;
 
 namespace AltKey.Tests.Services;
 
-/// <summary>
-/// ClipboardService — 저장 파일 로드/저장, 중복·상위 이동, 핀(MRU) 관리, 타임스탬프(상대 시간) 검증.
-/// DataDir을 임시 폴더로 바꿔 실제 사용자 데이터를 건드리지 않습니다 (순차 실행 전제).
-/// </summary>
 public class ClipboardServiceTests : IDisposable
 {
     private readonly string _tempDir;
@@ -16,7 +12,6 @@ public class ClipboardServiceTests : IDisposable
 
     public ClipboardServiceTests()
     {
-        // 현재 유효 DataDir을 기억해 Dispose에서 복원 — OverrideDataDir은 전역이라.
         _previousDataDir = PathResolver.DataDir;
         _tempDir = Directory.CreateTempSubdirectory("altkey-clip-test").FullName;
         PathResolver.OverrideDataDir(_tempDir);
@@ -25,7 +20,7 @@ public class ClipboardServiceTests : IDisposable
     public void Dispose()
     {
         PathResolver.OverrideDataDir(_previousDataDir);
-        try { Directory.Delete(_tempDir, true); } catch { /* 임시 폴더 정리 실패는 무시 */ }
+        try { Directory.Delete(_tempDir, true); } catch {  }
     }
 
     private static string SavePath => Path.Combine(PathResolver.DataDir, "clipboard_history.json");
@@ -36,7 +31,6 @@ public class ClipboardServiceTests : IDisposable
         return new ClipboardService();
     }
 
-    // ── 로드 ────────────────────────────────────────────────────────
 
     [Fact]
     public void 저장_파일에서_히스토리와_즐겨찾기_로드()
@@ -55,7 +49,6 @@ public class ClipboardServiceTests : IDisposable
     {
         using var svc = NewService("""{"History":["a"],"Favorites":[]}""");
 
-        // Timestamps 자체가 없는 구형 파일 — CopiedAt은 null (패널은 시간 라벨을 숨김).
         Assert.Null(svc.CopiedAt("a"));
     }
 
@@ -68,7 +61,6 @@ public class ClipboardServiceTests : IDisposable
         Assert.Empty(svc.Favorites);
     }
 
-    // ── 타임스탬프 (상대 시간) ────────────────────────────────────────
 
     [Fact]
     public void 복사_시각이_로드되고_갱신된다()
@@ -80,13 +72,11 @@ public class ClipboardServiceTests : IDisposable
         var aTime = svc.CopiedAt("a").Value;
         Assert.Equal(new DateTime(2026, 11, 17, 10, 0, 0, DateTimeKind.Unspecified), aTime);
 
-        // 상위 이동 시 "방금"으로 갱신된다.
         svc.PromoteItem("b");
         var bTime = svc.CopiedAt("b").Value;
         Assert.True(bTime > aTime, $"b({bTime})가 a({aTime})보다 늦어야 함");
     }
 
-    // ── 히스토리 조작 ────────────────────────────────────────────────
 
     [Fact]
     public void 상위_이동은_맨_앞으로_옮긴다()
@@ -114,7 +104,7 @@ public class ClipboardServiceTests : IDisposable
 
         svc.ClearHistory();
         Assert.Empty(svc.History);
-        Assert.Equal(["b"], svc.Favorites); // Win+V "히스토리 지우기" 시맨틱 — 고정 항목은 남음
+        Assert.Equal(["b"], svc.Favorites);
     }
 
     [Fact]
@@ -127,7 +117,6 @@ public class ClipboardServiceTests : IDisposable
         Assert.Empty(svc.Favorites);
     }
 
-    // ── 즐겨찾기 ─────────────────────────────────────────────────────
 
     [Fact]
     public void 즐겨찾기_토글_추가_제거()
@@ -144,7 +133,6 @@ public class ClipboardServiceTests : IDisposable
     [Fact]
     public void 히스토리_최대_200개만_로드된다()
     {
-        // [2026-11] 50→200 — 저장 파일이 상한보다 많으면 초과분(가장 오래된 항목)은 버린다.
         var items = string.Join(",", Enumerable.Range(1, 250).Select(i => $"\u0022h{i}\u0022"));
         using var svc = NewService($"{{\"History\":[{items}],\"Favorites\":[]}}");
 

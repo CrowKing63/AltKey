@@ -12,7 +12,6 @@
         KeyboardNavigation.TabNavigation="Cycle"
         AutomationProperties.Name="AI 프롬프트 편집기 창">
     <Window.Resources>
-        <!-- 접근성: 긴 텍스트 편집 시 포커스와 입력 영역 경계가 분명하게 보이도록 공용 스타일을 적용합니다. -->
         <Style TargetType="Button" BasedOn="{StaticResource FluentButtonStyle}"/>
         <Style TargetType="TextBox" BasedOn="{StaticResource FluentTextBoxStyle}"/>
     </Window.Resources>

@@ -10,7 +10,6 @@
     <UserControl.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVis"/>
 
-        <!-- 접근성: 추천 바도 키보드 카드와 같은 라운드 칩 구조로 맞춰 현재 조합과 추천 후보를 빠르게 구분합니다. -->
         <Style x:Key="SuggestionTextButtonStyle" TargetType="Button">
             <Setter Property="FontSize" Value="{DynamicResource ScaledKeyFontSize}"/>
             <Setter Property="Padding" Value="12,6"/>
@@ -71,7 +70,6 @@
         </Style>
     </UserControl.Resources>
 
-    <!-- 접근성: 추천 바 판 자체보다 각 후보 칩을 우선 인식하도록 배경 판은 투명하게 유지합니다. -->
     <Border Background="Transparent"
             BorderBrush="Transparent"
             BorderThickness="0"
@@ -79,7 +77,6 @@
             ClipToBounds="True">
         <StackPanel Orientation="Horizontal">
 
-                <!-- 첫 번째 슬롯: 현재 조합 중인 단어 -->
                 <Button Content="{Binding CurrentWord}"
                         Visibility="{Binding HasCurrentWord, Converter={StaticResource BoolToVis}}"
                         Command="{Binding CommitCurrentWordCommand}"
@@ -105,12 +102,10 @@
                     </Button.InputBindings>
                 </Button>
 
-                <!-- 현재 조합 슬롯과 추천 후보 사이를 느슨하게 분리해 오탭을 줄입니다. -->
                 <Separator Visibility="{Binding HasCurrentWord, Converter={StaticResource BoolToVis}}"
                            Margin="4,4"
                            Opacity="0.45"/>
 
-                <!-- 추천 후보 목록 -->
                 <ItemsControl ItemsSource="{Binding SuggestionScanTargets}">
                     <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate>

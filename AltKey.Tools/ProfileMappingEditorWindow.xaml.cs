@@ -10,10 +10,6 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace AltKey.Tools;
 
-/// <summary>
-/// [역할] 프로세스 이름 → 레이아웃 이름 매핑을 독립 도구 창에서 편집/저장합니다.
-/// [접근성] 첫 포커스, 선형 탭 순서, Esc 닫기를 제공해 키보드/스크린리더 사용성을 유지합니다.
-/// </summary>
 public partial class ProfileMappingEditorWindow : Window, INotifyPropertyChanged
 {
     private readonly ConfigService _configService;
@@ -50,9 +46,6 @@ public partial class ProfileMappingEditorWindow : Window, INotifyPropertyChanged
         LoadFromConfig();
     }
 
-    /// <summary>
-    /// 설정 파일과 레이아웃 목록을 다시 읽어 편집 상태를 초기화합니다.
-    /// </summary>
     private void LoadFromConfig()
     {
         AvailableLayouts.Clear();
@@ -107,9 +100,6 @@ public partial class ProfileMappingEditorWindow : Window, INotifyPropertyChanged
         UpdateRowStatuses();
     }
 
-    /// <summary>
-    /// 저장 전에 사용자가 즉시 문제를 알 수 있도록 행별 상태를 계산합니다.
-    /// </summary>
     private void UpdateRowStatuses()
     {
         var duplicated = Rows
@@ -187,9 +177,6 @@ public partial class ProfileMappingEditorWindow : Window, INotifyPropertyChanged
         UpdateRowStatuses();
     }
 
-    /// <summary>
-    /// 유효한 행만 설정 파일에 저장하고 메인 앱에 재로드 신호를 보냅니다.
-    /// </summary>
     private void OnSave(object sender, RoutedEventArgs e)
     {
         var validRows = Rows
@@ -206,7 +193,6 @@ public partial class ProfileMappingEditorWindow : Window, INotifyPropertyChanged
             c.Profiles = validRows.ToDictionary(x => x.ProcessName, x => x.LayoutName);
         });
 
-        // 프로필 매핑은 메인 앱 런타임에서 적용되므로 설정 파일 변경 후 즉시 재로드 신호를 보냅니다.
         ToolsReloadSignalService.NotifyReloadProfiles();
 
         MessageBox.Show(
@@ -240,9 +226,6 @@ public partial class ProfileMappingEditorWindow : Window, INotifyPropertyChanged
     }
 }
 
-/// <summary>
-/// [역할] 편집 가능한 프로필 매핑 한 줄을 표현합니다.
-/// </summary>
 public sealed class ProfileMappingEditorRow : INotifyPropertyChanged
 {
     private string _processName;

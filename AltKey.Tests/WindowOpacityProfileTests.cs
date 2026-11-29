@@ -230,7 +230,6 @@ public class WindowOpacityProfileTests
             new AiService(configService, localBackend),
             new ModelStore(),
             localBackend,
-            // 사용자 설정 백업·복원·초기화 관련 의존성 — 이 테스트들은 해당 기능을 쓰지 않아 기본 인스턴스만 넘깁니다.
             new SettingsBackupService(),
             new ClipboardService(),
             new ScratchPadService(),

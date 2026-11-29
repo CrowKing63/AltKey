@@ -9,11 +9,9 @@
              d:DataContext="{d:DesignInstance vm:ActionBuilderViewModel}">
     <UserControl.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVis"/>
-        <!-- 접근성: 액션 빌더도 편집기와 같은 입력 대비를 공유해 테마별 판독성을 유지한다. -->
         <Style x:Key="InputBox" TargetType="TextBox" BasedOn="{StaticResource FluentEditorInputBoxStyle}">
             <Setter Property="Margin" Value="0,0,0,6"/>
         </Style>
-        <!-- 접근성: 액션 빌더의 콤보박스는 닫힌 상태 선택값과 편집형 입력값을 모두 검은 글자로 고정한다. -->
         <Style x:Key="InputCombo" TargetType="ComboBox" BasedOn="{StaticResource FluentComboBoxStyle}">
             <Setter Property="Margin" Value="0,0,0,6"/>
             <Setter Property="Height" Value="26"/>

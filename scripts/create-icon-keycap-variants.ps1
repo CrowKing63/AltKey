@@ -1,17 +1,3 @@
-<#
-.SYNOPSIS
-    AltKey Alt 키캡 아이콘 변형 렌더링.
-
-.DESCRIPTION
-    정사각형 시릴루엣 수정(기존 베이스 스트립이 아래로 튀어나와 높이가 너비보다
-    컸던 문제)과 상단바 "Al"(=AI) 강조 효과를 본뜬 라벨 변형을 2x2 매트릭스로 만든다:
-      - 잉크 / 틸 배경
-      - 일반 "Alt" / "Al" 액센트 강조
-    PNG는 docs/assets/icon-concepts에만 쓴다. 기존 아이콘 자산은 건드리지 않는다.
-
-.EXAMPLE
-    .\scripts\create-icon-keycap-variants.ps1
-#>
 Add-Type -AssemblyName System.Drawing
 
 $rootPath = Split-Path -Parent $PSScriptRoot
@@ -19,23 +5,18 @@ $outputDir = Join-Path $rootPath "docs\assets\icon-concepts"
 
 New-Item -ItemType Directory -Force -Path $outputDir | Out-Null
 
-# Palette: ink (minimal), teal (brand continuity), white label, AI accent mint.
-# NOTE: this line must end in ASCII - PS 5.1 reads BOM-less UTF-8 as cp949 and a
-# Hangul byte right before the newline can swallow the newline itself.
-$ink      = [System.Drawing.Color]::FromArgb(255, 28, 25, 23)     # #1C1917
-$inkDeep  = [System.Drawing.Color]::FromArgb(255, 12, 10, 9)      # #0C0A09
-$teal     = [System.Drawing.Color]::FromArgb(255, 15, 118, 110)   # #0F766E
-$tealDeep = [System.Drawing.Color]::FromArgb(255, 12, 84, 78)     # #0C544E
+$ink      = [System.Drawing.Color]::FromArgb(255, 28, 25, 23)
+$inkDeep  = [System.Drawing.Color]::FromArgb(255, 12, 10, 9)
+$teal     = [System.Drawing.Color]::FromArgb(255, 15, 118, 110)
+$tealDeep = [System.Drawing.Color]::FromArgb(255, 12, 84, 78)
 $white    = [System.Drawing.Color]::FromArgb(255, 255, 255, 255)
-$accent       = [System.Drawing.Color]::FromArgb(255, 94, 234, 212)  # #5EEAD4 (AI accent mint)
-# Pastel accent series for the Al highlight (tailwind-300 level, all readable on ink).
-$pastelSky    = [System.Drawing.Color]::FromArgb(255, 125, 211, 252) # #7DD3FC
-$pastelLavender = [System.Drawing.Color]::FromArgb(255, 196, 181, 253) # #C4B5FD
-$pastelPink   = [System.Drawing.Color]::FromArgb(255, 249, 168, 212) # #F9A8D4
-$pastelButter = [System.Drawing.Color]::FromArgb(255, 253, 230, 138) # #FDE68A
-$pastelSage   = [System.Drawing.Color]::FromArgb(255, 134, 239, 172) # #86EFAC
+$accent       = [System.Drawing.Color]::FromArgb(255, 94, 234, 212)
+$pastelSky    = [System.Drawing.Color]::FromArgb(255, 125, 211, 252)
+$pastelLavender = [System.Drawing.Color]::FromArgb(255, 196, 181, 253)
+$pastelPink   = [System.Drawing.Color]::FromArgb(255, 249, 168, 212)
+$pastelButter = [System.Drawing.Color]::FromArgb(255, 253, 230, 138)
+$pastelSage   = [System.Drawing.Color]::FromArgb(255, 134, 239, 172)
 
-# 둥근 사각형(squircle) 경로를 만든다.
 function New-RoundedRectPath {
     param(
         [System.Drawing.RectangleF]$Rect,
@@ -51,7 +32,6 @@ function New-RoundedRectPath {
     return $path
 }
 
-# 투명 배경 캔버스와 그래픽 컨텍스트를 준비한다.
 function Initialize-Canvas {
     param([int]$Size)
     $bitmap = [System.Drawing.Bitmap]::new($Size, $Size, [System.Drawing.Imaging.PixelFormat]::Format32bppArgb)
@@ -64,10 +44,6 @@ function Initialize-Canvas {
     return @{ Bitmap = $bitmap; Graphics = $graphics }
 }
 
-# 정사각형 시릴루엣 키캡을 그린다.
-# 베이스(진한 색, 전체 시릴루엣)를 먼저 깔고, 키 본체는 아래쪽 0.06 정도 짧게 덮어
-# 하단 스트립만 보이게 한다. 이전 버전은 베이스가 시릴루엣 밖으로 튀어나와
-# 높이가 너비보다 커 정사각형이 아니었다 — 이번엔 바운딩 박스가 정확히 정사각.
 function Add-Keycap {
     param(
         [System.Drawing.Graphics]$Graphics,
@@ -92,9 +68,6 @@ function Add-Keycap {
     return $keyRect
 }
 
-# "Alt" 라벨을 "Al" + "t" 두 조각으로 나눠 그린다.
-# 상단바 타이틀의 AI 강조(Al = AI)를 아이콘에 반영하려면 "Al"만 따로 색칠해야 해서
-# 이렇게 분리한다. GenericTypographic로 여백 없는 실측 폭을 받아 중앙 정렬한다.
 function Add-AltLabel {
     param(
         [System.Drawing.Graphics]$Graphics,
@@ -110,9 +83,6 @@ function Add-AltLabel {
     $font = [System.Drawing.Font]::new($FontFamily, $fontSize, $FontStyle, [System.Drawing.GraphicsUnit]::Pixel)
     $format = [System.Drawing.StringFormat]::new([System.Drawing.StringFormatFlags]::GenericTypographic)
 
-    # Draw the full "Alt" in ColorT first so native l-t kerning keeps "t" tight.
-    # Then overdraw "Al" in ColorAl from the same start point: A and l occupy the
-    # identical positions, so the accent overlays cleanly with no gap.
     $wFull = $Graphics.MeasureString("Alt", $font, $format).Width
     $startX = ($Size - $wFull) / 2
     $cellH = $font.GetHeight($Graphics)
@@ -129,7 +99,6 @@ function Add-AltLabel {
     $font.Dispose()
 }
 
-# --- 변형 1: 잉크 키캡, 일반 "Alt" (정사각형 수정 베이스라인) ---
 function Save-KcInk {
     param([string]$OutputPath)
     $size = 256
@@ -141,7 +110,6 @@ function Save-KcInk {
     $canvas.Bitmap.Dispose()
 }
 
-# --- 변형 2: 틸 키캡, 일반 "Alt" ---
 function Save-KcTeal {
     param([string]$OutputPath)
     $size = 256
@@ -153,8 +121,6 @@ function Save-KcTeal {
     $canvas.Bitmap.Dispose()
 }
 
-# --- Ink keycap with Al accent (AI feature echo). The accent color is a parameter
-# so one function serves the whole pastel series.
 function Save-InkAccent {
     param(
         [string]$OutputPath,
@@ -173,7 +139,6 @@ function Save-InkAccent {
     $canvas.Bitmap.Dispose()
 }
 
-# --- 변형 4: 틸 키캡, "Al" 액센트 강조 (AI 기능 반영) ---
 function Save-KcTealAi {
     param([string]$OutputPath)
     $size = 256
@@ -185,7 +150,6 @@ function Save-KcTealAi {
     $canvas.Bitmap.Dispose()
 }
 
-# 보드용 타일: 160px 시안 + 32/16px 밝은·어두운 배경 샘플 + 제목.
 function Add-PreviewTile {
     param(
         [System.Drawing.Graphics]$Graphics,
@@ -203,10 +167,8 @@ function Add-PreviewTile {
     $Graphics.FillPath($cardBrush, $cardPath)
     $Graphics.DrawPath($borderPen, $cardPath)
 
-    # 160px 메인 시안.
     $Graphics.DrawImage($Image, [System.Drawing.RectangleF]::new($X + ($Width - 160) / 2, $Y + 20, 160, 160))
 
-    # 32/16px 샘플: 밝은 배경 / 어두운 배경 순서.
     $samples = @(
         @{ Size = 32; Back = [System.Drawing.Color]::FromArgb(255, 241, 245, 249); CX = $X + $Width * 0.125 },
         @{ Size = 32; Back = [System.Drawing.Color]::FromArgb(255, 31, 41, 55);  CX = $X + $Width * 0.375 },
@@ -237,7 +199,6 @@ function Add-PreviewTile {
     $cardPath.Dispose()
 }
 
-# 4개 변형을 한 화면에 나열한 비교 보드를 만든다.
 function Save-ConceptBoard {
     param(
         [string]$OutputPath,
@@ -338,7 +299,6 @@ Write-Host "Saved: $v8"
 Write-Host "Saved: $v9"
 Write-Host "Saved: $board"
 
-# Lavender label font A/B: bigger + bolder for small-size legibility.
 $v6a = Join-Path $outputDir "altkey-keycap-v6a-lavender-bold34.png"
 $v6b = Join-Path $outputDir "altkey-keycap-v6b-lavender-black32.png"
 $boardFont = Join-Path $outputDir "altkey-keycap-board-lavender-font.png"

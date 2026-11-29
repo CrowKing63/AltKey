@@ -1,14 +1,3 @@
-<#
-.SYNOPSIS
-    Generate three AltKey icon redesign concepts and a comparison board.
-
-.DESCRIPTION
-    Keeps the original app icon intact and writes preview PNG files only under
-    docs/assets/icon-concepts.
-
-.EXAMPLE
-    .\scripts\create-icon-concepts.ps1
-#>
 
 Add-Type -AssemblyName System.Drawing
 
@@ -84,7 +73,6 @@ function Add-RoundedGradientTile {
     )
     $Graphics.FillPath($brush, $tilePath)
 
-    # Add a soft top highlight so the tile keeps some depth.
     $highlightRect = [System.Drawing.RectangleF]::new($tileRect.Left + 8, $tileRect.Top + 8, $tileRect.Width - 16, $tileRect.Height * 0.36)
     $highlightPath = New-RoundedRectPath -Rect $highlightRect -Radius ($Size * 0.13)
     $highlightBrush = [System.Drawing.Drawing2D.LinearGradientBrush]::new(
@@ -233,7 +221,6 @@ function Add-LargePencilOverlay {
     $Graphics.TranslateTransform($Size * 0.50, $Size * 0.54)
     $Graphics.RotateTransform(-36)
 
-    # Keep the shape simple so it still reads as a pencil at 16px and 32px.
     $bodyRect = [System.Drawing.RectangleF]::new(-$Size * 0.27, -$Size * 0.035, $Size * 0.44, $Size * 0.07)
     $bodyBrush = [System.Drawing.SolidBrush]::new([System.Drawing.Color]::FromArgb(248, 251, 191, 36))
     $bodyPen = [System.Drawing.Pen]::new([System.Drawing.Color]::FromArgb(220, 15, 23, 42), [float]($Size * 0.01))
@@ -408,7 +395,6 @@ function Save-ConceptA {
     $source = [System.Drawing.Image]::FromFile($sourceIconPath)
     $graphics.DrawImage($source, [System.Drawing.Rectangle]::new(0, 0, $size, $size))
 
-    # Add a pencil badge so this concept reads as an editor/tool app.
     Add-PencilBadge -Graphics $graphics -Size $size
 
     $source.Dispose()
@@ -460,7 +446,6 @@ function Save-ConceptFluent {
         -EndColor ([System.Drawing.Color]::FromArgb(255, 14, 165, 233)) `
         -OutlineColor ([System.Drawing.Color]::FromArgb(125, 196, 244, 255)) | Out-Null
 
-    # Use simple cards to suggest tool windows and panel layout.
     $panelBrush = [System.Drawing.SolidBrush]::new([System.Drawing.Color]::FromArgb(210, 255, 255, 255))
     $panelShadow = [System.Drawing.SolidBrush]::new([System.Drawing.Color]::FromArgb(40, 15, 23, 42))
     foreach ($panel in @(
@@ -519,7 +504,6 @@ function Save-ConceptMono {
     $source = [System.Drawing.Image]::FromFile($sourceIconPath)
     DrawGrayscaleImage -Graphics $graphics -Image $source -Destination ([System.Drawing.Rectangle]::new(0, 0, $size, $size))
 
-    # Add a dark translucent wash so the icon reads as a separate tools variant.
     $washPath = New-RoundedRectPath -Rect ([System.Drawing.RectangleF]::new($size * 0.045, $size * 0.03, $size * 0.89, $size * 0.89)) -Radius ($size * 0.16)
     $washBrush = [System.Drawing.SolidBrush]::new([System.Drawing.Color]::FromArgb(26, 17, 24, 39))
     $graphics.FillPath($washBrush, $washPath)

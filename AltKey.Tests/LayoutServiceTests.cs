@@ -71,7 +71,6 @@ public class LayoutServiceTests
         var target = CreateTempLayoutsDir();
         try
         {
-            // 소스 폴더에 내장 레이아웃 두 개를 준비한다.
             File.WriteAllText(Path.Combine(source, "Basic.json"),
                 JsonSerializer.Serialize(new LayoutConfig("Basic", null, []), JsonOptions.Default));
             File.WriteAllText(Path.Combine(source, "Basic Plus.json"),
@@ -79,7 +78,6 @@ public class LayoutServiceTests
 
             var service = new LayoutService(target, source);
 
-            // 빈 데이터 폴더에 내장 레이아웃이 복사되어야 한다.
             Assert.Contains("Basic", service.GetAvailableLayouts());
             Assert.Contains("Basic Plus", service.GetAvailableLayouts());
         }
@@ -99,7 +97,6 @@ public class LayoutServiceTests
         {
             var sourceJson = JsonSerializer.Serialize(new LayoutConfig("Basic", null, []), JsonOptions.Default);
             File.WriteAllText(Path.Combine(source, "Basic.json"), sourceJson);
-            // 데이터 폴더에 이미 있는 프리셋은 새 버전으로 덮어쓴다.
             File.WriteAllText(Path.Combine(target, "Basic.json"), "{\"existing\":true}");
 
             new LayoutService(target, source);
@@ -119,7 +116,6 @@ public class LayoutServiceTests
         var target = CreateTempLayoutsDir();
         try
         {
-            // 소스 폴더가 없어도 생성자는 정상 동작한다.
             var service = new LayoutService(target, Path.Combine(target, "no-such-dir"));
             Assert.Empty(service.GetAvailableLayouts());
         }
@@ -162,7 +158,7 @@ public class LayoutServiceTests
             var key = layout.Columns!.Single().Rows!.Single().Keys!.Single();
             var action = Assert.IsType<SendKeyAction>(key.Action);
             Assert.Equal("VK_HANGUL", action.Vk);
-            Assert.Equal("가/A", key.Label); // 라벨/그리드 등 나머지는 유지
+            Assert.Equal("가/A", key.Label);
             Assert.True(service.IsLayoutMigrated("My"));
         }
         finally
@@ -194,8 +190,6 @@ public class LayoutServiceTests
         }
     }
 
-    /// 세션 기록이 지워져도 파일에 옛 액션이 남아 있으면 편집기 경고가 유지되는지 확인합니다.
-    /// 저장 후에는 파일이 정리되므로 경고가 사라지는지도 함께 확인합니다.
     [Fact]
     public void migration_warning_uses_file_marker_after_cache_invalidation()
     {
@@ -238,7 +232,6 @@ public class LayoutServiceTests
         }
     }
 
-    /// type 값이 문자열이 아닌 노드가 있어도 예외 없이 로드되는지 확인합니다.
     [Fact]
     public void Load_does_not_throw_on_non_string_type_node()
     {

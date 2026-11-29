@@ -16,13 +16,11 @@
         FontSize="{DynamicResource ScaledSettingsBaseFontSize}"
         d:DataContext="{d:DesignInstance vm:LayoutEditorViewModel}">
     <Window.InputBindings>
-        <!-- 접근성/편집 효율: 키 단위 저장 버튼을 줄인 대신, 일반 편집기처럼 Ctrl+Z 되돌리기를 바로 제공합니다. -->
         <KeyBinding Modifiers="Control"
                     Key="Z"
                     Command="{Binding UndoCommand}"/>
     </Window.InputBindings>
     <Window.Resources>
-        <!-- 접근성: 포커스 이동이 잦은 편집기이므로 공용 Fluent 스타일로 입력/버튼 식별성을 통일합니다. -->
         <Style TargetType="Button" BasedOn="{StaticResource FluentButtonStyle}"/>
         <Style TargetType="TextBox" BasedOn="{StaticResource FluentTextBoxStyle}"/>
         <Style TargetType="ComboBox" BasedOn="{StaticResource FluentComboBoxStyle}"/>
@@ -32,7 +30,6 @@
         <conv:WidthToPixelConverter       x:Key="WidthToPx"/>
         <conv:NullToCollapsedConverter    x:Key="NullToCollapsed"/>
 
-        <!-- 접근성 유지보수: 공용 Fluent 키를 재사용해 창 간 버튼/입력 상태 표현을 일관화합니다. -->
         <Style x:Key="DarkBtn" TargetType="Button" BasedOn="{StaticResource FluentSecondaryButtonStyle}"/>
         <Style x:Key="AccentBtn" TargetType="Button" BasedOn="{StaticResource FluentPrimaryButtonStyle}"/>
         <Style x:Key="DangerBtn" TargetType="Button" BasedOn="{StaticResource FluentDangerButtonStyle}"/>
@@ -40,7 +37,6 @@
         <Style x:Key="InputBox" TargetType="TextBox" BasedOn="{StaticResource FluentEditorInputBoxStyle}">
             <Setter Property="Margin" Value="0,0,0,8"/>
         </Style>
-        <!-- 접근성: 키 삭제 버튼은 호버 전에도 존재를 알아볼 수 있어야 하므로 전경색과 호버 상태를 명시한다. -->
         <Style x:Key="KeyDeleteButtonStyle" TargetType="Button" BasedOn="{StaticResource FluentButtonStyle}">
             <Setter Property="Width" Value="14"/>
             <Setter Property="Height" Value="14"/>
@@ -78,7 +74,6 @@
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
-        <!-- ── 상단 툴바 ── -->
         <Border Grid.Row="0" Style="{StaticResource FluentCardBorderStyle}" Margin="0,0,0,8" Padding="12,8">
             <Grid>
                 <Grid.RowDefinitions>
@@ -86,7 +81,6 @@
                     <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
 
-                <!-- 1행: 레이아웃 선택 + 불러오기 / 새 레이아웃 -->
                 <StackPanel Grid.Row="0" Orientation="Horizontal" VerticalAlignment="Center"
                             Margin="0,0,0,6">
                     <TextBlock Text="레이아웃:" Foreground="{DynamicResource SettingsFgSub}"
@@ -118,7 +112,6 @@
                     </TextBlock>
                 </Border>
 
-                <!-- 2행: 파일명 + 표시이름 + 저장/다른이름저장/삭제 -->
                 <Grid Grid.Row="1">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto"/>
@@ -152,7 +145,6 @@
                             <Run Text="편집 중 파일: "/>
                             <Run Text="{Binding CurrentFileName, TargetNullValue=''}"/>
                         </TextBlock>
-                        <!-- 마이그레이션 안내: 제거된 ToggleKoreanSubmode 키가 SendKey(VK_HANGUL)로 자동 교체됨 -->
                         <TextBlock Foreground="{DynamicResource ElevatedWarningFg}"
                                    FontSize="{DynamicResource ScaledSettingsSubFontSize}"
                                    TextWrapping="Wrap"
@@ -160,7 +152,6 @@
                                        Converter={StaticResource BoolToVis}}">
                             <Run Text="이 레이아웃은 제거된 ToggleKoreanSubmode 키를 SendKey(VK_HANGUL)로 자동 교체했습니다."/>
                         </TextBlock>
-                        <!-- 프리셋 레이아웃 안내: 덮어쓰기/삭제 불가, 새 이름으로 저장 유도 -->
                         <TextBlock Foreground="{DynamicResource ElevatedWarningFg}"
                                    FontSize="{DynamicResource ScaledSettingsSubFontSize}"
                                    TextWrapping="Wrap"
@@ -186,7 +177,6 @@
                         </StackPanel>
                     </StackPanel>
 
-                    <!-- 편집 제어 + 저장 버튼들 -->
                     <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center">
                         <Button Content="되돌리기"
                                 Command="{Binding UndoCommand}"
@@ -214,14 +204,12 @@
             </Grid>
         </Border>
 
-        <!-- ── 본문 ── -->
         <Grid Grid.Row="1">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*"/>
                 <ColumnDefinition Width="270"/>
             </Grid.ColumnDefinitions>
 
-            <!-- 좌측: 키 편집 영역 -->
             <Grid Grid.Column="0">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
@@ -253,7 +241,6 @@
                                 <Border Margin="0,0,4,0" Background="{DynamicResource SettingsHighlight}"
                                         CornerRadius="4" Padding="6,4">
                                     <StackPanel>
-                                        <!-- 열 헤더 -->
                                         <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
                                             <TextBlock Text="열" Foreground="{DynamicResource SettingsFgSub}"
                                                        VerticalAlignment="Center" Margin="0,0,6,0"/>
@@ -277,14 +264,12 @@
                                                     Margin="4,0" FontSize="{DynamicResource ScaledSettingsSubFontSize}" Cursor="Hand"/>
                                         </StackPanel>
 
-                                        <!-- 행 목록 -->
                                         <ItemsControl ItemsSource="{Binding Rows}">
                                             <ItemsControl.ItemTemplate>
                                                 <DataTemplate DataType="{x:Type vm:EditableKeyRowVm}">
                                                     <Border Margin="0,0,0,4" Background="{DynamicResource SettingsHighlight}"
                                                             CornerRadius="3" Padding="4,3">
                                                         <StackPanel>
-                                                            <!-- 행 헤더 -->
                                                             <StackPanel Orientation="Horizontal" Margin="0,0,0,2">
                                                                 <TextBlock Text="높이:" Foreground="{DynamicResource SettingsFgHint}"
                                                                            FontSize="{DynamicResource ScaledSettingsSubFontSize}" VerticalAlignment="Center"
@@ -318,7 +303,6 @@
                                                                         Margin="2,0" FontSize="{DynamicResource ScaledSettingsSubFontSize}" Cursor="Hand"/>
                                                             </StackPanel>
 
-                                                            <!-- 키 버튼 목록 -->
                                                             <ItemsControl ItemsSource="{Binding Keys}">
                                                                 <ItemsControl.ItemsPanel>
                                                                     <ItemsPanelTemplate>
@@ -338,7 +322,6 @@
                                                                                     <Setter Property="BorderBrush"  Value="{DynamicResource SettingsBorder}"/>
                                                                                     <Setter Property="BorderThickness" Value="1"/>
                                                                                     <Style.Triggers>
-                                                                                        <!-- 접근성 미리보기: 저장 전에도 강조 키 톤 차이를 확인할 수 있게 편집기 타일에 바로 반영합니다. -->
                                                                                         <DataTrigger Binding="{Binding EditStyleKey}" Value="soft_accent">
                                                                                             <Setter Property="Background"  Value="{DynamicResource KeyBgAccent}"/>
                                                                                             <Setter Property="BorderBrush" Value="{DynamicResource KeyBorderAccent}"/>
@@ -366,7 +349,6 @@
                                                                                                HorizontalAlignment="Center"
                                                                                                TextTrimming="CharacterEllipsis"
                                                                                                Margin="1,0"/>
-                                                                                    <!-- 서브라벨 (영어/한글) -->
                                                                                     <TextBlock Text="{Binding EnglishLabel}"
                                                                                                Foreground="{DynamicResource SettingsFgHint}"
                                                                                                FontSize="8"
@@ -408,21 +390,18 @@
                 </ScrollViewer>
             </Grid>
 
-            <!-- 우측: 속성 패널 -->
             <Border Grid.Column="1"
                     Style="{StaticResource FluentCardBorderStyle}"
                     Margin="8,8,8,8">
                 <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="12,10">
                     <StackPanel>
 
-                        <!-- 안내 (키 미선택 시) -->
                         <TextBlock Text="왼쪽 키를 클릭해&#10;속성을 편집하세요."
                                    Foreground="{DynamicResource SettingsFgHint}" FontSize="{DynamicResource ScaledSettingsBaseFontSize}"
                                    TextWrapping="Wrap"
                                    Visibility="{Binding HasSelectedKey,
                                        Converter={StaticResource InvBoolToVis}}"/>
 
-                        <!-- 선택된 키 편집 -->
                         <StackPanel Visibility="{Binding HasSelectedKey,
                                         Converter={StaticResource BoolToVis}}">
 
@@ -500,7 +479,6 @@
                                                   Minimum="0.0" Maximum="4.0" Step="0.1" DecimalPlaces="1"
                                                   Margin="0,0,0,12"/>
 
-                            <!-- 접근성: 자주 찾는 키를 종류와 무관하게 같은 톤으로 표시할 수 있도록 모든 키에 강조 옵션을 제공합니다. -->
                             <CheckBox Content="이 키를 기본 키보다 살짝 강조"
                                       IsChecked="{Binding SelectedKey.UseSoftAccentStyle}"
                                       Margin="0,0,0,12"
@@ -535,13 +513,11 @@
             </Border>
         </Grid>
 
-        <!-- ── 하단 상태바 ── -->
         <Border Grid.Row="2" Style="{StaticResource FluentCardBorderStyle}" Padding="12,5">
             <TextBlock Text="{Binding StatusMessage}"
                        Foreground="{DynamicResource SettingsFgHint}" FontSize="{DynamicResource ScaledSettingsSubFontSize}"/>
         </Border>
 
-        <!-- ── 열 삭제 확인 오버레이 ── -->
         <Border Grid.RowSpan="3"
                 Background="#99000000"
                 Visibility="{Binding ShowColumnDeleteDialog,
@@ -574,7 +550,6 @@
             </Border>
         </Border>
 
-        <!-- ── 레이아웃 삭제 확인 오버레이 ── -->
         <Border Grid.RowSpan="3"
                 Background="#99000000"
                 Visibility="{Binding ShowDeleteLayoutDialog,

@@ -2,23 +2,13 @@
 
 namespace AltKey.Services;
 
-/// <summary>
-/// 설정/편집기 같은 보조 창의 시작 위치를 접근성 관점에서 일관되게 배치하기 위한 유틸리티입니다.
-/// </summary>
 public static class AuxiliaryWindowPlacement
 {
-    /// <summary>
-    /// 설정 창처럼 입력 창과 겹치면 불편한 보조 창을 화면 정중앙에 띄웁니다.
-    /// </summary>
     public static void CenterOnScreen(Window window)
     {
-        // 작업 영역 기준 중앙 배치를 사용해 창 시작 위치를 예측 가능하게 고정합니다.
         window.WindowStartupLocation = WindowStartupLocation.CenterScreen;
     }
 
-    /// <summary>
-    /// 기준 창이 보이면 그 창 중심 근처에 배치하고, 기준 창이 없거나 최소화 상태면 화면 중앙에 띄웁니다.
-    /// </summary>
     public static void CenterNear(Window window, Window? reference)
     {
         window.WindowStartupLocation = WindowStartupLocation.Manual;

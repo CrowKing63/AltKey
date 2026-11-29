@@ -38,8 +38,6 @@
                                FontWeight="SemiBold"
                                Text="{Binding WindowTitle}"
                                AutomationProperties.Name="상단바 단축키 편집기 제목"/>
-                    <!-- 모드 상태: 추가 모드인지, 어떤 버튼을 편집 중인지가 한 줄로 보이면
-                         창 재사용으로 저장 대상이 바뀌는 혼동을 막습니다. -->
                     <TextBlock Text="{Binding ModeStatusText}"
                                Margin="0,4,0,0"
                                Foreground="{DynamicResource SettingsFgSub}"

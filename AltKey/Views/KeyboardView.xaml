@@ -12,8 +12,6 @@
              d:DesignWidth="900" d:DesignHeight="320">
 
     <UserControl.Resources>
-        <!-- 접근성/시각 일관성: 상단바 버튼에 동일한 호버 대비를 적용해
-             버튼 위치가 달라도 반응을 예측하기 쉽게 맞춥니다. -->
         <Style x:Key="HeaderBarButtonStyle" TargetType="Button">
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="Foreground" Value="{DynamicResource TitleFg}"/>
@@ -49,8 +47,6 @@
             </Setter>
         </Style>
 
-        <!-- 접근성/상태 구분: 자동완성 토글은 켜짐 상태를 유지하되, 호버 시에는
-             다른 상단바 버튼과 같은 색으로 반응해 일관된 피드백을 제공합니다. -->
         <Style x:Key="HeaderBarToggleButtonStyle" TargetType="ToggleButton">
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="Foreground" Value="{DynamicResource TitleFg}"/>
@@ -91,8 +87,6 @@
             </Setter>
         </Style>
 
-        <!-- 접근성/시각 일관성: 닫기 버튼은 같은 호버색을 쓰되 오른쪽 모서리만
-             둥글게 처리해 접힌 상태의 외곽 라운드와 자연스럽게 이어집니다. -->
         <Style x:Key="HeaderCloseButtonStyle" TargetType="Button" BasedOn="{StaticResource HeaderBarButtonStyle}">
             <Setter Property="Template">
                 <Setter.Value>
@@ -126,17 +120,12 @@
     </UserControl.Resources>
 
     <Grid>
-        <!-- 전체 창 배경 -->
-        <!-- 접근성/미관: 메인 창 전체를 하나의 둥근 카드로 그려 바깥 직각 레이어를 숨긴다. -->
         <Border Background="{DynamicResource KeyboardBg}"
                 CornerRadius="{StaticResource KeyboardRadius}"
                 ClipToBounds="True">
 
-        <!-- 메인 레이아웃: DockPanel (패널 영역 → 키보드 순으로 위에서 아래로) -->
         <DockPanel LastChildFill="True">
 
-            <!-- 상단 헤더 바: 동적 버튼 + 드래그 핸들 + 고정 버튼 -->
-            <!-- 접근성: 상단 바를 키 영역과 시각적으로 분리해 제목/이동 버튼 인지성을 높인다. -->
             <Border DockPanel.Dock="Top"
                     Background="Transparent"
                     CornerRadius="16,16,0,0"
@@ -148,7 +137,6 @@
                     <ColumnDefinition Width="*"/>
                 </Grid.ColumnDefinitions>
 
-                <!-- 앱 타이틀 + 업데이트 인디케이터 + 좌측 구성 버튼 (좌측 고정) -->
                 <Border Grid.Column="0"
                         Margin="12,0,8,0"
                         ClipToBounds="True"
@@ -156,9 +144,6 @@
                         MouseLeftButtonDown="HeaderBlankArea_MouseLeftButtonDown">
                 <StackPanel Orientation="Horizontal"
                             HorizontalAlignment="Left" VerticalAlignment="Center">
-                    <!-- "AltKey" 타이틀: AI 처리 중에는 "Al"(≈AI) 부분을 깜빡여 표시.
-                         (철자는 다르지만 시각적으로 "AI"와 같아 — 처리 중임을 암시)
-                         클릭하면 효과음 + 짧은 깜빡임이 재생됩니다(TitleLabel_MouseLeftButtonDown). -->
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center"
                                  Cursor="Hand"
                                  MouseLeftButtonDown="TitleLabel_MouseLeftButtonDown"
@@ -169,7 +154,6 @@
                         <TextBlock Text="tKey" Foreground="{DynamicResource TitleFg}"
                                    FontSize="11" FontWeight="SemiBold"/>
                     </StackPanel>
-                    <!-- 업데이트 있을 때만 표시되는 미니 인디케이터 버튼 -->
                     <Button Width="14" Height="14" Margin="5,0,0,1"
                             Style="{StaticResource HeaderBarButtonStyle}"
                             Cursor="Hand" IsHitTestVisible="True"
@@ -177,16 +161,13 @@
                             Visibility="{Binding HasUpdate, Converter={StaticResource BoolToVis}}"
                             ToolTip="{Binding UpdateIndicatorTooltip}">
                         <Grid>
-                            <!-- 업데이트 대기 중: 주황 점 -->
                             <Ellipse Width="8" Height="8" Fill="#FFF97316"
                                      Visibility="{Binding IsDownloading, Converter={StaticResource BoolToVis}, ConverterParameter=Inverse}"/>
-                            <!-- 다운로드 중: 파란 점 -->
                             <Ellipse Width="8" Height="8" Fill="#FF2563EB"
                                      Visibility="{Binding IsDownloading, Converter={StaticResource BoolToVis}}"/>
                         </Grid>
                     </Button>
 
-                    <!-- 좌측 구성 가능 버튼 영역 -->
                     <ItemsControl ItemsSource="{Binding HeaderButtonsLeft}"
                                   Margin="8,0,0,0" VerticalAlignment="Center">
                         <ItemsControl.ItemsPanel>
@@ -196,9 +177,7 @@
                         </ItemsControl.ItemsPanel>
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
-                                <!-- IsToggle에 따라 일반 Button / ToggleButton 분기 -->
                                 <Grid>
-                                    <!-- 일반 버튼 (IsToggle=false일 때 표시) -->
                                     <Button Width="{Binding Width}" Height="28"
                                             Style="{StaticResource HeaderBarButtonStyle}"
                                             Foreground="{DynamicResource TitleFg}"
@@ -210,7 +189,6 @@
                                             Visibility="{Binding IsToggle, Converter={StaticResource InvBoolToVis}}">
                                         <TextBlock Text="{Binding Icon}" FontSize="{Binding FontSize}"/>
                                     </Button>
-                                    <!-- 토글 버튼 (AutoComplete 전용, IsToggle=true일 때 표시) -->
                                     <ToggleButton Width="{Binding Width}" Height="28"
                                                   Style="{StaticResource HeaderBarToggleButtonStyle}"
                                                   Foreground="{DynamicResource TitleFg}"
@@ -230,7 +208,6 @@
                 </StackPanel>
                 </Border>
 
-                <!-- 중앙: 위치 이동 버튼 + 드래그 핸들 -->
                 <StackPanel Orientation="Horizontal"
                             Grid.Column="1"
                             HorizontalAlignment="Center" VerticalAlignment="Center"
@@ -248,7 +225,6 @@
                             Click="EdgeUpBtn_Click"
                             AutomationProperties.Name="위쪽으로 이동"/>
 
-                    <!-- 드래그 가능한 영역 (DragPill) -->
                     <Border x:Name="DragHandle"
                             Background="Transparent"
                             Cursor="SizeAll"
@@ -282,7 +258,6 @@
                             AutomationProperties.Name="오른쪽으로 이동"/>
                 </StackPanel>
 
-                <!-- 우측 영역: 구성 가능 버튼 + 고정 버튼 -->
                 <Border Grid.Column="2"
                         Margin="8,0,0,0"
                         ClipToBounds="True"
@@ -291,7 +266,6 @@
                 <StackPanel Orientation="Horizontal"
                             HorizontalAlignment="Right" VerticalAlignment="Center">
 
-                    <!-- 구성 가능 우측 버튼들 (ItemsControl) -->
                     <ItemsControl ItemsSource="{Binding HeaderButtonsRight}">
                         <ItemsControl.ItemsPanel>
                             <ItemsPanelTemplate>
@@ -300,9 +274,7 @@
                         </ItemsControl.ItemsPanel>
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
-                                <!-- IsToggle에 따라 일반 Button / ToggleButton 분기 -->
                                 <Grid>
-                                    <!-- 일반 버튼 (IsToggle=false일 때 표시) -->
                                     <Button Width="{Binding Width}" Height="28"
                                             Style="{StaticResource HeaderBarButtonStyle}"
                                             Foreground="{DynamicResource TitleFg}"
@@ -314,7 +286,6 @@
                                             Visibility="{Binding IsToggle, Converter={StaticResource InvBoolToVis}}">
                                         <TextBlock Text="{Binding Icon}" FontSize="{Binding FontSize}"/>
                                     </Button>
-                                    <!-- 토글 버튼 (AutoComplete 전용, IsToggle=true일 때 표시) -->
                                     <ToggleButton Width="{Binding Width}" Height="28"
                                                   Style="{StaticResource HeaderBarToggleButtonStyle}"
                                                   Foreground="{DynamicResource TitleFg}"
@@ -332,7 +303,6 @@
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
 
-                    <!-- 고정 버튼: 화면 맨 오른쪽에는 닫기와 접기만 남겨 실수로 창이 사라질 위험을 줄입니다. -->
                     <Button x:Name="CollapseButton" Width="32" Height="28"
                             Style="{StaticResource HeaderBarButtonStyle}" Foreground="{DynamicResource TitleFg}"
                             BorderThickness="0" Cursor="Hand" Focusable="False"
@@ -353,7 +323,6 @@
             </Grid>
             </Border>
 
-            <!-- T-9.3: 자동 완성 제안 바 (제안이 있을 때만 표시) -->
             <views:SuggestionBar
                 x:Name="AutoCompleteBar"
                 DockPanel.Dock="Top"
@@ -361,7 +330,6 @@
                 Visibility="{Binding IsVisible, Converter={StaticResource BoolToVis}}"
                 Height="{Binding DataContext.Keyboard.SuggestionBarHeight, RelativeSource={RelativeSource AncestorType=UserControl}}"/>
 
-            <!-- 08: LiveRegion 공지 (Narrator용) -->
             <TextBlock x:Name="ModeAnnouncer"
                        Text="{Binding Keyboard.ModeAnnouncement}"
                        Opacity="0"
@@ -369,7 +337,6 @@
                        AutomationProperties.LiveSetting="Polite"
                        Width="0" Height="0"/>
 
-            <!-- T-2.10: UAC 권한 경고 배너 (Auto 높이, 숨김 시 공간 없음) -->
             <Border DockPanel.Dock="Top"
                     Background="{DynamicResource ElevatedWarningBg}" CornerRadius="4"
                     Padding="12,6"
@@ -378,7 +345,6 @@
                            Text="키보드 보안 프로그램이나 관리자 권한 앱에서 입력이 차단되었습니다. AltKey를 관리자 권한으로 실행해 보세요."/>
             </Border>
 
-            <!-- T-3.7 / T-4.10: 키보드 렌더링 (나머지 공간 채우기) -->
             <Border x:Name="KeyboardBorder"
                     Background="Transparent"
                     CornerRadius="0" Padding="6,4"

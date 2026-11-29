@@ -42,7 +42,6 @@ public class BigramIntegrationTests : IDisposable
     {
         var (module, koDict, _) = Build();
 
-        // 한 문장 타이핑 시뮬레이션
         TestSlotFactory.FeedSyllables(module, "안녕", ctxNoModifiers);
         module.OnSeparator();
         TestSlotFactory.FeedSyllables(module, "하세요", ctxNoModifiers);
@@ -50,11 +49,9 @@ public class BigramIntegrationTests : IDisposable
 
         koDict.Flush();
 
-        // 두번째 인스턴스로 재시작 시뮬레이션
         var koBigram2 = new BigramFrequencyStore(_tempDir, "ko");
         Assert.True(koBigram2.Contains("안녕", "하세요"));
 
-        // 빈도가 정확히 1 — 이중 기록이 없어야 함
         var nexts = koBigram2.GetNexts("안녕", "");
         Assert.Single(nexts);
         Assert.Equal(1, nexts[0].Count);
@@ -82,7 +79,7 @@ public class BigramIntegrationTests : IDisposable
 
         TestSlotFactory.FeedSyllables(module, "안녕", ctxNoModifiers);
         module.OnSeparator();
-        module.ToggleSubmode();       // 영어로 전환
+        module.ToggleSubmode();
         TestSlotFactory.FeedEnglish(module, "hello", ctxEnglish);
         module.OnSeparator();
 
