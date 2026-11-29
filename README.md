@@ -75,6 +75,7 @@ AltKey는 마우스, 터치, 외부 스위치만으로도 물리 키보드를 �
 - **따옴표 보존 실행 인수 처리**: `RunApp`, `ShellCommand` 액션에서 사용자가 입력한 명령 문자열을 그대로 전달
 - **자동 투명도 / 화면 가장자리 정렬** 지원
 - **앵커 패널 배치**: 클립보드 히스토리와 빠른 메모는 키보드 창에 앵커되는 별도 창으로 열리며, 키보드가 화면 상반부에 있으면 아래로, 하반부면 위로 배치됩니다
+- **재질 마감**: 플라스틱·매탈·우드 중 키보드 표면 재질을 고를 수 있습니다 (고대비 테마에서는 적용되지 않음)
 - **사용자 설정 백업·복원·초기화**: 설정·레이아웃·단어·메모·클립보드 데이터를 하나의 zip으로 백업하고 복원하거나 처음 상태로 초기화
 
 ---
@@ -85,6 +86,14 @@ AltKey는 마우스, 터치, 외부 스위치만으로도 물리 키보드를 �
   <img src="docs/assets/AltKey_BasicPlus_Light.png" alt="AltKey Screenshot" width="800">
   <br>
   <em>Basic Plus 레이아웃</em>
+</p>
+
+<p align="center">
+  <img src="docs/assets/AltKey_Clipboard.png" alt="클립보드 히스토리 패널" height="320" width="288">
+  &nbsp;&nbsp;
+  <img src="docs/assets/AltKey_Scratchpad.png" alt="빠른 메모 패널" height="320" width="480">
+  <br>
+  <em>클립보드 히스토리 · 빠른 메모</em>
 </p>
 
 ---
@@ -108,8 +117,6 @@ AltKey는 마우스, 터치, 외부 스위치만으로도 물리 키보드를 �
 2. 원하는 위치에 압축 해제
 3. `AltKey.exe`를 실행하면 같은 폴더 구조 안의 `Tools` 하위 편집 도구를 함께 사용할 수 있습니다
 
-> **참고**: 릴리스에 포함된 `.msix` 파일은 Microsoft Store 제출용 아티팩트로 서명이 없어 일반 PC에서 직접 설치할 수 없습니다. 설치는 위 설치 프로그램이나 포터블 버전을 사용하세요.
-
 ---
 
 ## 커스터마이징
@@ -126,45 +133,18 @@ AltKey는 마우스, 터치, 외부 스위치만으로도 물리 키보드를 �
 
 편집기에서 저장하면 메인 앱이 재시작 없이 다시 읽어 반영하도록 설계되어 있습니다.
 
+<p align="center">
+  <img src="docs/assets/AltKey_Tools_01_레이아웃편집기.png" alt="AltKey 레이아웃 편집기" width="800">
+  <br>
+  <em>레이아웃 편집기</em>
+</p>
+
 ### 레이아웃 편집에서 새로 다룰 수 있는 것
 
 - **Fn 액션과 Fn 라벨**: 일반 입력과 별개로 `Fn` 상태에서 실행할 동작과 표시 라벨을 지정할 수 있습니다.
 - **행 높이 프리셋**: 각 행을 `기본` 또는 `낮음`으로 맞춰 숫자줄, 기능줄, 보조줄을 더 효율적으로 배치할 수 있습니다.
 - **소프트 액센트 강조**: 어떤 키든 살짝 강조된 톤으로 표시해 시각적 식별을 돕습니다.
 
-### 레이아웃 예시
-
-레이아웃은 `layouts/` 폴더의 JSON 파일로 정의됩니다.
-
-```jsonc
-{
-  "name": "나만의 레이아웃",
-  "columns": [
-    {
-      "rows": [
-        {
-          "keys": [
-            {
-              "label": "📋 상용구",
-              "action": { "type": "ClipboardPaste", "text": "자주 쓰는 문구" },
-              "width": 2.0
-            },
-            {
-              "label": "AI 요약",
-              "action": { "type": "Ai", "prompt": "다음 문장을 짧고 공손한 한국어로 정리해줘." },
-              "width": 2.0
-            }
-          ]
-        }
-      ]
-    }
-  ]
-}
-```
-
-- **`width`**: 표준 키 대비 상대 너비
-- **`label` / `shift_label`**: 기본 및 Shift 표시 텍스트
-- **`english_label` / `english_shift_label`**: QuietEnglish 모드에서 보일 텍스트
 
 ---
 
