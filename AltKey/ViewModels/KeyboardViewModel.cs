@@ -366,11 +366,11 @@ public partial class KeyboardViewModel : ObservableObject, IDisposable
     private readonly DispatcherTimer _capsLockTimer;
 
     // OS IME 상태 폴링 — 포커스 이동 같은 이벤트 놓침을 보완하는 백업 경로다.
-    // 한/영 전환·포그라운드 변경은 아래 WinEvent hook이 즉시 처리한다.
+    // 한/영 전환·포그라운드 변경은 아래 이벤트가 즉시 처리한다.
     private readonly ImeStateService _imeState;
+    private readonly ProfileService _profileService;
     private readonly DispatcherTimer _imePollTimer;
     private IntPtr _imeEventHookLang;
-    private IntPtr _imeEventHookForeground;
     private Win32.WinEventDelegate? _imeEventProc;
 
     // L3: 스위치 스캔 입력 모드 타이머
@@ -484,7 +484,7 @@ public partial class KeyboardViewModel : ObservableObject, IDisposable
     public KeyboardViewModel(InputService inputService, SoundService soundService,
         AutoCompleteService autoComplete, ConfigService configService, LiveRegionService liveRegion,
         AccessibilityService accessibilityService, SuggestionBarViewModel suggestionBar,
-        ImeStateService imeState)
+        ImeStateService imeState, ProfileService profileService)
     {
         _inputService = inputService;
         _soundService = soundService;
@@ -494,6 +494,7 @@ public partial class KeyboardViewModel : ObservableObject, IDisposable
         _accessibilityService = accessibilityService;
         _suggestionBar = suggestionBar;
         _imeState = imeState;
+        _profileService = profileService;
         _inputService.StickyStateChanged += UpdateModifierState;
         _inputService.ElevatedAppDetected += OnElevatedAppDetected;
         _configService.ConfigChanged += OnConfigChanged;
@@ -512,20 +513,20 @@ public partial class KeyboardViewModel : ObservableObject, IDisposable
         _capsLockTimer.Tick += OnTimerTick;
         _capsLockTimer.Start();
 
-        // OS IME 상태를 주기적으로 확인하는 백업 폴링.
+        // OS IME 상태를 주기적으로 확인하는 백업 폴링 — 가상키 모드에서만 필요하다.
         _imePollTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(400) };
-        _imePollTimer.Tick += (_, _) => _imeState.Refresh();
+        _imePollTimer.Tick += (_, _) => RefreshImeIfVirtualKey();
         _imePollTimer.Start();
 
-        // 한/영 전환·포그라운드 변경은 이벤트로 즉시 반영한다 (400ms 대기 없이).
-        // 콜백은 임의 스레드에서 오므로 Dispatcher로 UI 스레드에 넘겨 Refresh한다.
+        // 포그라운드 변경은 ProfileService의 WinEvent 하나를 공유한다 (중복 훅 제거).
+        _profileService.ForegroundChanged += OnForegroundChangedForIme;
+
+        // 한/영 입력 언어 변경은 별도 WinEvent로 즉시 반영한다.
+        // 콜백은 임의 스레드에서 오므로 Dispatcher로 UI 스레드에 넘긴다.
         _imeEventProc = (_, _, _, _, _, _, _) =>
-            System.Windows.Application.Current?.Dispatcher.BeginInvoke(_imeState.Refresh);
+            System.Windows.Application.Current?.Dispatcher.BeginInvoke(RefreshImeIfVirtualKey);
         _imeEventHookLang = Win32.SetWinEventHook(
             Win32.EVENT_INPUTLANGCHANGE, Win32.EVENT_INPUTLANGCHANGE,
-            IntPtr.Zero, _imeEventProc, 0, 0, Win32.WINEVENT_OUTOFCONTEXT);
-        _imeEventHookForeground = Win32.SetWinEventHook(
-            Win32.EVENT_SYSTEM_FOREGROUND, Win32.EVENT_SYSTEM_FOREGROUND,
             IntPtr.Zero, _imeEventProc, 0, 0, Win32.WINEVENT_OUTOFCONTEXT);
     }
 
@@ -534,7 +535,7 @@ public partial class KeyboardViewModel : ObservableObject, IDisposable
         _imePollTimer.Stop();
         _capsLockTimer.Stop();
         if (_imeEventHookLang != IntPtr.Zero) Win32.UnhookWinEvent(_imeEventHookLang);
-        if (_imeEventHookForeground != IntPtr.Zero) Win32.UnhookWinEvent(_imeEventHookForeground);
+        _profileService.ForegroundChanged -= OnForegroundChangedForIme;
         _imeState.StateChanged -= OnImeStateChanged;
         GC.SuppressFinalize(this);
     }
@@ -1194,6 +1195,28 @@ public partial class KeyboardViewModel : ObservableObject, IDisposable
         _liveRegion.Announce(submode == InputSubmode.HangulJamo
             ? "한국어 입력 상태"
             : "영어 입력 상태");
+    }
+
+    /// <summary>IME 조회는 가상키 모드에서만 의미가 있다 — Unicode 모드에서는 OS 상태를 우회한다.</summary>
+    private void RefreshImeIfVirtualKey()
+    {
+        if (_inputService.Mode == InputMode.VirtualKey)
+            _imeState.Refresh();
+    }
+
+    private void OnForegroundChangedForIme()
+    {
+        System.Windows.Application.Current?.Dispatcher.BeginInvoke(() =>
+        {
+            if (_inputService.Mode != InputMode.VirtualKey) return;
+
+            // 자기 창(패드)에서 외부로 돌아오면 StateChanged가 안 날 수 있다 — 캐시 상태로 내부를 맞춘다.
+            bool wasOwn = _imeState.LastRefreshWasOwnProcess;
+            _imeState.ForceRefresh();
+            if (wasOwn && !_imeState.LastRefreshWasOwnProcess &&
+                ScratchPadForegroundBox?.Invoke() is null)
+                _autoComplete.SyncFromImeStateWhenVirtualKey(_imeState.CurrentState);
+        });
     }
 
     /// <summary>

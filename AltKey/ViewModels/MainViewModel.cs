@@ -129,7 +129,11 @@ public partial class MainViewModel : ObservableObject
                 if (Keyboard.ScratchPadForegroundBox?.Invoke() is not null)
                     _autoCompleteService.ApplyScratchPadSubmode();
                 else
+                {
+                    // 모드가 바뀌었으니 throttle을 우회해 외부 IME 상태를 새로 읽는다.
+                    _imeState.ForceRefresh();
                     _autoCompleteService.SyncFromImeState(_imeState.CurrentState);
+                }
             }
             AutoComplete.IsVisible = _configService.Current.AutoCompleteEnabled;
 

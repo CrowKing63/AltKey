@@ -1,6 +1,7 @@
 using System;
 using System.Runtime.InteropServices;
 using System.Threading;
+using System.Windows.Threading;
 using AltKey.Platform;
 
 namespace AltKey.Services;
@@ -25,7 +26,7 @@ public enum ImeState
 /// <summary>
 /// OS IME 판별 서비스. 순서대로 후보 창을 노리고, 단일 DeriveState 진리원으로 결론을 낸다.
 /// </summary>
-public class ImeStateService
+public class ImeStateService : IDisposable
 {
     // 외부 조회 상한 — IME가 응답하지 않아도 AltKey는 걸리지 않는다.
     private const uint QueryTimeoutMs = 50;
@@ -45,6 +46,9 @@ public class ImeStateService
 
     private ImeState _currentState = ImeState.Unknown;
 
+    /// <summary>마지막 Refresh가 자기 창 포그라운드였는지 — 패드 복귀 시 재동기화 판단에 쓴다.</summary>
+    public bool LastRefreshWasOwnProcess { get; private set; }
+
     /// <summary>마지막 Refresh에서 확인한 OS IME 상태.</summary>
     public ImeState CurrentState => _currentState;
 
@@ -56,6 +60,7 @@ public class ImeStateService
     // 값을 키우면 OS 조회는 줄지만 라벨 반영이 그만큼 늦어진다.
     private const int RefreshThrottleMs = 100;
     private DateTime _lastRefreshUtc = DateTime.MinValue;
+    private DispatcherTimer? _trailingRefreshTimer;
 
     /// <summary>테스트처럼 즉시 갱신이 필요하면 0으로 재정의한다.</summary>
     protected virtual int RefreshThrottleMilliseconds => RefreshThrottleMs;
@@ -76,13 +81,29 @@ public class ImeStateService
     /// 현재 OS IME 상태를 다시 조회하고, 이후 상태가 충분히 안정될 때만 StateChanged를 발화한다.
     /// 주기적 폴링에서 호출한다. Unknown은 즉시 반영한다 — 상태가 바뀐 것이 아니라 아직 못 읽은 것이라
     /// 수신자가 Unknown이면 내부 상태를 바꾸지 않는다. 한글/영문은 연속된 동일 결과가 쌓여야 인정한다.
-    /// 같은 순간의 중복 호출은 위 간격 안에서 한 번만 실제 조회한다.
+    /// 같은 순간의 중복 호출은 throttle 뒤 한 번으로 합친다 (버리지 않고 trailing 실행).
     /// </summary>
-    public void Refresh()
+    public void Refresh() => RefreshCore(force: false);
+
+    /// <summary>모드 전환처럼 즉시 재조회가 필요할 때 throttle을 우회한다.</summary>
+    public void ForceRefresh() => RefreshCore(force: true);
+
+    private void RefreshCore(bool force)
     {
         var now = DateTime.UtcNow;
-        if ((now - _lastRefreshUtc).TotalMilliseconds < RefreshThrottleMilliseconds) return;
+        var elapsed = (now - _lastRefreshUtc).TotalMilliseconds;
+        if (!force && elapsed < RefreshThrottleMilliseconds)
+        {
+            ScheduleTrailingRefresh(RefreshThrottleMilliseconds - elapsed);
+            return;
+        }
         _lastRefreshUtc = now;
+        _trailingRefreshTimer?.Stop();
+
+        // 자기 창이 포그라운드면 외부 IME를 읽을 수 없다 — 마지막 상태를 유지하고 이벤트도 발화하지 않는다.
+        var own = IsOwnProcessForeground();
+        LastRefreshWasOwnProcess = own;
+        if (own) return;
 
         var next = QueryForegroundImeState();
 
@@ -118,6 +139,44 @@ public class ImeStateService
         _currentState = next;
         _consecutivePending = 0;
         StateChanged?.Invoke(next);
+    }
+
+    /// <summary>
+    /// throttle 구간에 들어온 갱신을 버리지 않고 직후 한 번 더 실행한다 (trailing edge).
+    /// UI 스레드에서만 타이머를 만들어 StateChanged가 UI 스레드로 발화되는 계약을 유지한다.
+    /// </summary>
+    private void ScheduleTrailingRefresh(double delayMs)
+    {
+        var dispatcher = System.Windows.Application.Current?.Dispatcher;
+        if (dispatcher is null || !dispatcher.CheckAccess()) return;
+
+        _trailingRefreshTimer ??= new DispatcherTimer();
+        _trailingRefreshTimer.Tick -= OnTrailingRefreshTick;
+        _trailingRefreshTimer.Tick += OnTrailingRefreshTick;
+        _trailingRefreshTimer.Interval = TimeSpan.FromMilliseconds(Math.Max(1, delayMs));
+        _trailingRefreshTimer.Stop();
+        _trailingRefreshTimer.Start();
+    }
+
+    private void OnTrailingRefreshTick(object? sender, EventArgs e)
+    {
+        _trailingRefreshTimer?.Stop();
+        Refresh();
+    }
+
+    /// <summary>현재 포그라운드가 AltKey 자기 창인지 — 외부 IME를 읽을 수 없는 상태.</summary>
+    protected virtual bool IsOwnProcessForeground()
+    {
+        var hwnd = Win32.GetForegroundWindow();
+        if (hwnd == IntPtr.Zero) return false;
+        Win32.GetWindowThreadProcessId(hwnd, out var pid);
+        return pid == (uint)Environment.ProcessId;
+    }
+
+    public void Dispose()
+    {
+        _trailingRefreshTimer?.Stop();
+        _trailingRefreshTimer = null;
     }
 
     /// <summary>
@@ -165,7 +224,7 @@ public class ImeStateService
         var threadId = Win32.GetWindowThreadProcessId(hwnd, out var pid);
         if (pid == (uint)Environment.ProcessId) return ImeState.Unknown;
 
-        foreach (var candidate in BuildCandidates(hwnd, threadId))
+        foreach (var candidate in EnumerateCandidates(hwnd, threadId))
         {
             var state = QueryCandidate(candidate);
             if (state != ImeState.Unknown) return state;
@@ -176,61 +235,54 @@ public class ImeStateService
     // ── 후보 창 구성 ──────────────────────────────────────────────────────
 
     /// <summary>
-    /// "지금 텍스트 입력이 일어나는 창"을 여러 방식으로 노리는 후보 목록을 만든다(중복 제거, 신뢰도 순).
+    /// "지금 텍스트 입력이 일어나는 창"을 신뢰도 순으로 하나씩 만든다.
+    /// 앞선 후보가 답하면 자식 창 열거를 하지 않는다.
     /// </summary>
-    internal IReadOnlyList<IntPtr> BuildCandidates(IntPtr foregroundHwnd, uint? knownThreadId = null)
+    internal IEnumerable<IntPtr> EnumerateCandidates(IntPtr foregroundHwnd, uint? knownThreadId = null)
     {
         var set = new HashSet<IntPtr>();
-        var list = new List<IntPtr>();
-
-        void Add(IntPtr h)
-        {
-            if (h == IntPtr.Zero) return;
-            if (set.Add(h)) list.Add(h);
-        }
-
-        // 1) GUITHREADINFO — 스레드의 포커스/캐럿/활성 창
         var threadId = knownThreadId ?? Win32.GetWindowThreadProcessId(foregroundHwnd, out _);
         var info = new Win32.GUITHREADINFO { cbSize = (uint)Marshal.SizeOf<Win32.GUITHREADINFO>() };
         if (Win32.GetGUIThreadInfo(threadId, ref info))
         {
-            Add(info.hwndFocus);
-            Add(info.hwndCaret);
-            Add(info.hwndActive);
+            if (info.hwndFocus != IntPtr.Zero && set.Add(info.hwndFocus)) yield return info.hwndFocus;
+            if (info.hwndCaret != IntPtr.Zero && set.Add(info.hwndCaret)) yield return info.hwndCaret;
+            if (info.hwndActive != IntPtr.Zero && set.Add(info.hwndActive)) yield return info.hwndActive;
         }
 
-        // 1.5) 포커스/캐럿/활성/포그라운드의 자손 중 "기본 IME 윈도우를 가진 창"을 후보로 — 실제 텍스트
-        //      입력이 일어나는 Edit 컨트롤은 보통 fg의 자식이라, 위로만 오르는 후보(2·3번)로는 못 찾는다.
-        //      GetGUIThreadInfo가 편집 컨트롤을 안 돌려주는 앱(Notepad 등)에서 Unknown/잘못된 상태가
-        //      나던 원인을 여기서 해결한다. 자식은 동기 열거라 한 번의 전환당 비용만 든다.
+        // 포커스/캐럿/활성/포그라운드의 자손 중 기본 IME 윈도우를 가진 창을 앵커별로 모은다.
         foreach (var anchor in new[] { info.hwndFocus, info.hwndCaret, info.hwndActive, foregroundHwnd })
         {
             if (anchor == IntPtr.Zero) continue;
+            var children = new List<IntPtr>();
             Win32.EnumChildWindows(anchor, (child, _) =>
             {
-                if (child != IntPtr.Zero && Win32.ImmGetDefaultIMEWnd(child) != IntPtr.Zero)
-                    Add(child);
+                if (child != IntPtr.Zero && Win32.ImmGetDefaultIMEWnd(child) != IntPtr.Zero && set.Add(child))
+                    children.Add(child);
                 return true;
             }, IntPtr.Zero);
+            foreach (var child in children) yield return child;
         }
 
-        // 2) 포그라운드 창 자체
-        Add(foregroundHwnd);
+        // 포그라운드 창 자체
+        if (foregroundHwnd != IntPtr.Zero && set.Add(foregroundHwnd)) yield return foregroundHwnd;
 
-        // 3) 부모 체인 (상위 3단계 + 루트/소유자)
+        // 부모 체인 (상위 3단계 + 루트/소유자)
         var cur = foregroundHwnd;
         for (var depth = 0; depth < 3 && cur != IntPtr.Zero; depth++)
         {
             cur = Win32.GetParent(cur);
-            Add(cur);
+            if (cur != IntPtr.Zero && set.Add(cur)) yield return cur;
         }
         var root = Win32.GetAncestor(foregroundHwnd, Win32.GA_ROOT);
-        Add(root);
+        if (root != IntPtr.Zero && set.Add(root)) yield return root;
         var owner = Win32.GetAncestor(foregroundHwnd, Win32.GA_ROOTOWNER);
-        Add(owner);
-
-        return list;
+        if (owner != IntPtr.Zero && set.Add(owner)) yield return owner;
     }
+
+    /// <summary>후보 목록이 필요한 호출부를 위해 지연 열거 결과를 리스트로 고정한다.</summary>
+    internal IReadOnlyList<IntPtr> BuildCandidates(IntPtr foregroundHwnd, uint? knownThreadId = null)
+        => EnumerateCandidates(foregroundHwnd, knownThreadId).ToList();
 
     // ── 개별 창 상태 읽기 ──────────────────────────────────────────────────
 

@@ -376,6 +376,9 @@ public sealed class StubImeStateService : ImeStateService
     // 첫 폴링에서 즉시 인정하도록 안정화 임계값도 1로 둔다.
     protected override int StabilityMatchesRequired => 1;
 
+    // 테스트에서는 실제 포그라운드 창을 보지 않는다.
+    protected override bool IsOwnProcessForeground() => false;
+
     public override ImeState QueryForegroundImeState() => StubbedState;
 }
 
@@ -392,6 +395,10 @@ public sealed class SequenceImeStateService : ImeStateService
     {
         _states = new List<ImeState>(states);
     }
+
+    protected override int RefreshThrottleMilliseconds => 0;
+
+    protected override bool IsOwnProcessForeground() => false;
 
     public override ImeState QueryForegroundImeState() =>
         _i < _states.Count ? _states[_i++] : _states[^1];

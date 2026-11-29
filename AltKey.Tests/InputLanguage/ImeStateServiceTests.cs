@@ -45,6 +45,52 @@ public class ImeStateServiceTests
         Assert.Equal(ImeState.Korean, ImeStateService.DeriveState(true, 0x00000001, 0x0409));
     }
 
+    /// 자기 창이 포그라운드이면 외부 IME를 읽을 수 없으므로 마지막 상태를 유지한다.
+    [Fact]
+    public void refresh_keeps_last_state_when_own_window_is_foreground()
+    {
+        var stub = new OwnProcessStubImeStateService();
+        stub.ObserveState(ImeState.Korean);
+        var seen = new List<ImeState>();
+        stub.StateChanged += seen.Add;
+
+        stub.Refresh();
+
+        Assert.Equal(ImeState.Korean, stub.CurrentState);
+        Assert.Empty(seen);
+    }
+
+    private sealed class OwnProcessStubImeStateService : ImeStateService
+    {
+        protected override int RefreshThrottleMilliseconds => 0;
+        protected override int StabilityMatchesRequired => 1;
+        protected override bool IsOwnProcessForeground() => true;
+        public override ImeState QueryForegroundImeState() => ImeState.English;
+    }
+
+    /// 자기 창→외부 전환을 감지할 수 있도록 마지막 Refresh의 자기 창 여부를 기록한다.
+    [Fact]
+    public void last_refresh_flag_tracks_own_process_transition()
+    {
+        var stub = new ToggleOwnStubImeStateService { Own = true };
+
+        stub.Refresh();
+        Assert.True(stub.LastRefreshWasOwnProcess);
+
+        stub.Own = false;
+        stub.Refresh();
+        Assert.False(stub.LastRefreshWasOwnProcess);
+    }
+
+    private sealed class ToggleOwnStubImeStateService : ImeStateService
+    {
+        public bool Own { get; set; }
+        protected override int RefreshThrottleMilliseconds => 0;
+        protected override int StabilityMatchesRequired => 1;
+        protected override bool IsOwnProcessForeground() => Own;
+        public override ImeState QueryForegroundImeState() => ImeState.English;
+    }
+
     [Fact]
     public void refresh_fires_state_changed_only_when_state_changes()
     {
@@ -111,6 +157,7 @@ public class ImeStateServiceStabilizationTests
         public ImeState StubbedState { get; set; } = ImeState.Unknown;
         protected override int RefreshThrottleMilliseconds => 0;
         protected override int StabilityMatchesRequired => 2;
+        protected override bool IsOwnProcessForeground() => false;
         public override ImeState QueryForegroundImeState() => StubbedState;
     }
 

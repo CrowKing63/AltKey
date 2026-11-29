@@ -17,6 +17,9 @@ public class ProfileService : IDisposable
 
     public event Action<string>? ForegroundAppChanged;
 
+    /// <summary>포그라운드 창이 바뀔 때마다 발화 — IME 감지 갱신 트리거로 쓴다.</summary>
+    public event Action? ForegroundChanged;
+
     /// <summary>
     /// AltKey가 아닌 마지막 포그라운드 창 핸들입니다.
     /// [용도] 상단바 버튼 클릭 후 포커스가 AltKey로 옮겨진 경우, Ctrl+C 대상 앱으로 되돌릴 때 사용합니다.
@@ -45,6 +48,7 @@ public class ProfileService : IDisposable
         int idObj, int idChild, uint thread, uint time)
     {
         if (hwnd == IntPtr.Zero) return;
+        ForegroundChanged?.Invoke();
         Win32.GetWindowThreadProcessId(hwnd, out var pid);
         try
         {
