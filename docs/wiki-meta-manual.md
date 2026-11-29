@@ -176,7 +176,7 @@ Wiki/AltKey.wiki/
 | W16 | 시스템-트레이 | `Services/TrayService.cs`, `Services/StartupService.cs` (자동 실행), `Services/HotkeyService.cs` |
 | W17 | 업데이트 | `Services/UpdateService.cs`, `Services/DownloadService.cs`, `Services/InstallerService.cs` |
 | W18 | 관리자-권한 | `Services/InputService.cs` (IsElevated, Mode), `Platform/Win32.cs`, `ViewModels/SettingsViewModel.cs` |
-| W19 | 문제해결 | `Platform/Win32.cs` (제약), `docs/BLUEPRINT.md`, `docs/ime-korean-detection-problem.md` |
+| W19 | 문제해결 | `Platform/Win32.cs` (제약), `docs/archive/BLUEPRINT/BLUEPRINT.md`, `docs/archive/ime-korean-detection-problem.md` |
 | W20 | 단축키-모음 | `Services/HotkeyService.cs`, `layouts/Basic.json` |
 | W22 | 접근성-탐색 | `Services/AccessibilityNavigationService.cs`, `ViewModels/KeyboardViewModel.cs` (MoveA11yFocus, ActivateA11yFocused), `Models/AppConfig.cs` (KeyboardA11yNavigationEnabled) |
 

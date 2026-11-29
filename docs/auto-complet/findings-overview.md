@@ -52,7 +52,7 @@ Accept 후 즉시 재입력, ToggleSubmode 중 학습, BS 분기, OnSeparator �
 ## 관찰만 한 사항 (당장 작업 대상 아님)
 
 - **동시성**: 현재 키 이벤트는 WPF Dispatcher 하나에서만 처리되므로 `HangulComposer`/`WordFrequencyStore` 모두 안전. 향후 백그라운드 학습·자동 저장 타이머 도입 시 락 필요. (F-5의 디바운스 저장에서는 `_saveLock` 도입으로 일부 대응됨.)
-- **Bigram/문맥 제안**: 2026-04-18 릴리스에서 구현 완료 — `docs/ac-bigram/` 참조. `KoreanInputModule`이 마지막 확정 단어를 추적하여 `KoreanDictionary.GetSuggestions(prefix, prevWord)` 경로로 문맥 가산을 적용한다.
+- **Bigram/문맥 제안**: 2026-04-18 릴리스에서 구현 완료 — `docs/archive/ac-bigram/` 참조. `KoreanInputModule`이 마지막 확정 단어를 추적하여 `KoreanDictionary.GetSuggestions(prefix, prevWord)` 경로로 문맥 가산을 적용한다.
 - **`KeyboardViewModel`의 `UpdateModifierState`에서 `IsSeparatorKey`가 구두점을 포함하지 않는다는 사실**: 구두점은 모듈 내부에서 `IsSeparator`로 처리됨. 현재 동작은 정상.
 
 ---
