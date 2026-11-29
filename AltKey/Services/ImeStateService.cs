@@ -162,10 +162,10 @@ public class ImeStateService
     {
         var hwnd = Win32.GetForegroundWindow();
         if (hwnd == IntPtr.Zero) return ImeState.Unknown;
-        Win32.GetWindowThreadProcessId(hwnd, out var pid);
+        var threadId = Win32.GetWindowThreadProcessId(hwnd, out var pid);
         if (pid == (uint)Environment.ProcessId) return ImeState.Unknown;
 
-        foreach (var candidate in BuildCandidates(hwnd))
+        foreach (var candidate in BuildCandidates(hwnd, threadId))
         {
             var state = QueryCandidate(candidate);
             if (state != ImeState.Unknown) return state;
@@ -178,7 +178,7 @@ public class ImeStateService
     /// <summary>
     /// "지금 텍스트 입력이 일어나는 창"을 여러 방식으로 노리는 후보 목록을 만든다(중복 제거, 신뢰도 순).
     /// </summary>
-    internal IReadOnlyList<IntPtr> BuildCandidates(IntPtr foregroundHwnd)
+    internal IReadOnlyList<IntPtr> BuildCandidates(IntPtr foregroundHwnd, uint? knownThreadId = null)
     {
         var set = new HashSet<IntPtr>();
         var list = new List<IntPtr>();
@@ -190,7 +190,7 @@ public class ImeStateService
         }
 
         // 1) GUITHREADINFO — 스레드의 포커스/캐럿/활성 창
-        var threadId = Win32.GetWindowThreadProcessId(foregroundHwnd, out _);
+        var threadId = knownThreadId ?? Win32.GetWindowThreadProcessId(foregroundHwnd, out _);
         var info = new Win32.GUITHREADINFO { cbSize = (uint)Marshal.SizeOf<Win32.GUITHREADINFO>() };
         if (Win32.GetGUIThreadInfo(threadId, ref info))
         {
@@ -288,7 +288,8 @@ public class ImeStateService
             int sentence = 0;
             bool convRead = Win32.ImmGetConversionStatus(context, out conv, out sentence);
             int? conversion = convRead ? (int?)conv : null;
-            var langId = Win32.ImmGetLanguageID(context);
+            // 변환 모드를 못 읽었을 때만 언어가 필요하다 — 읽혔으면 DeriveState가 언어를 무시한다.
+            int? langId = convRead ? null : (int?)Win32.ImmGetLanguageID(context);
             return DeriveState(true, conversion, langId);
         }
         finally

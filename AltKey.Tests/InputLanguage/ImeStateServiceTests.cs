@@ -37,6 +37,14 @@ public class ImeStateServiceTests
         Assert.Equal(ImeState.English, ImeStateService.DeriveState(true, 0x00000008, null));
     }
 
+    /// 변환 모드를 읽을 수 있으면 언어 ID는 결론에 영향을 주지 않는다 (불필요한 조회 생략의 근거).
+    [Fact]
+    public void derive_conversion_wins_over_language_id()
+    {
+        Assert.Equal(ImeState.English, ImeStateService.DeriveState(true, 0x00000000, 0x0412));
+        Assert.Equal(ImeState.Korean, ImeStateService.DeriveState(true, 0x00000001, 0x0409));
+    }
+
     [Fact]
     public void refresh_fires_state_changed_only_when_state_changes()
     {
