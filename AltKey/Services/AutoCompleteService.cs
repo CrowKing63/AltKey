@@ -17,6 +17,11 @@ public sealed class AutoCompleteService
     private readonly ImeStateService _imeState; // OS IME 판별 (가상키 모드 동기화용)
     private readonly LiveRegionService? _liveRegion; // 접근성 안내 (판별 실패 시)
 
+    // 빠른 메모 전용 한/영 상태 — 패드가 포그라운드일 때 외부 OS IME가 덮어쓰지 않는다.
+    private InputSubmode _scratchPadSubmode = InputSubmode.HangulJamo;
+    private bool _scratchPadSessionActive;
+    private long _padFocusSequence = -1; // 패드 메모 박스가 포커스를 받은 시점의 외부 포그라운드 시퀀스
+
     public AutoCompleteService(IInputLanguageModule module, KoreanDictionary koDict, EnglishDictionary enDict, ConfigService config,
         InputService inputService, ImeStateService imeState, LiveRegionService? liveRegion = null)
     {
@@ -127,7 +132,43 @@ public sealed class AutoCompleteService
     private void FlushEngineState() => _module.OnSeparator();
 
     /// 레이아웃이 바뀌거나 리셋이 필요할 때 호출합니다.
-    public void ResetState() => _module.Reset();
+    public void ResetState()
+    {
+        _module.Reset();
+        // Reset()은 항상 한글 서브모드로 되돌린다 — 패드 전용 상태도 같은 값으로 맞춘다.
+        if (_scratchPadSessionActive)
+            _scratchPadSubmode = InputSubmode.HangulJamo;
+    }
+
+    /// <summary>빠른 메모를 열 때 호출 — 항상 한글로 시작하고 패드 전용 상태를 새로 만든다.</summary>
+    public void BeginScratchPadSession()
+    {
+        _scratchPadSessionActive = true;
+        _scratchPadSubmode = InputSubmode.HangulJamo;
+        if (_module.ActiveSubmode != _scratchPadSubmode)
+            _module.SetInputLanguage(_scratchPadSubmode);
+    }
+
+    /// <summary>빠른 메모를 닫을 때 호출 — 다음 열기에서는 다시 한글로 시작한다.</summary>
+    public void EndScratchPadSession()
+    {
+        _scratchPadSessionActive = false;
+        _padFocusSequence = -1;
+    }
+
+    /// <summary>패드 메모 박스가 포커스를 받았음을 기록한다 — 이후 외부 창이 포커스를 가져가면 패드 대상이 아니다.</summary>
+    public void MarkScratchPadFocused(long externalForegroundSequence) => _padFocusSequence = externalForegroundSequence;
+
+    /// <summary>키보드 클릭으로 자기 창이 포그라운드가 된 상황에서도 실제 입력 대상이 패드인지 판별한다.</summary>
+    public bool IsScratchPadTarget(long currentExternalForegroundSequence) =>
+        _padFocusSequence >= 0 && _padFocusSequence == currentExternalForegroundSequence;
+
+    /// <summary>패드로 돌아왔을 때 저장된 서브모드를 복원한다 — 라벨도 SubmodeChanged로 함께 갱신된다.</summary>
+    public void ApplyScratchPadSubmode()
+    {
+        if (_scratchPadSessionActive && _module.ActiveSubmode != _scratchPadSubmode)
+            _module.SetInputLanguage(_scratchPadSubmode);
+    }
 
     /// <summary>
     /// 가/A·한/영 통합 키의 전환 처리입니다 (docs/feature-input-toggle-unification/plan.md).
@@ -144,6 +185,8 @@ public sealed class AutoCompleteService
         if (effectiveMode == InputMode.Unicode)
         {
             _module.ToggleSubmode();
+            // 패드 포커스에서 누른 전환은 패드 전용 상태로 저장해 포커스 왕복 후에도 유지한다.
+            if (forceUnicode) _scratchPadSubmode = _module.ActiveSubmode;
             return;
         }
 

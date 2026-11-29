@@ -124,7 +124,13 @@ public partial class MainViewModel : ObservableObject
             // 한국어 자동완성이 핵심이므로 켤 때는 항상 한글 모드로 시작한다.
             // 끌 때는 가상키 모드 라벨이 OS IME와 맞도록 현재 상태를 반영한다.
             if (!value)
-                _autoCompleteService.SyncFromImeState(_imeState.CurrentState);
+            {
+                // 패드가 입력 대상이면 OS IME 대신 패드의 저장 상태를 유지한다.
+                if (Keyboard.ScratchPadForegroundBox?.Invoke() is not null)
+                    _autoCompleteService.ApplyScratchPadSubmode();
+                else
+                    _autoCompleteService.SyncFromImeState(_imeState.CurrentState);
+            }
             AutoComplete.IsVisible = _configService.Current.AutoCompleteEnabled;
 
             _liveRegion.Announce(value ? "자동완성 켜짐" : "자동완성 꺼짐");
@@ -261,13 +267,12 @@ public partial class MainViewModel : ObservableObject
             var fg = Win32.GetForegroundWindow();
             if (fg == IntPtr.Zero) return null;
 
-            // "패드를 여고 AltKey 안에 있다"면 메모 박스가 입력 대상이다.
-            // 키보드 창에서 버튼을 클릭하면 WPF가 같은 프로세스의 키보드 창을 활성화해 포그라운드가
-            // 키보드(메인) 창으로 쏠리거나, 클립보드 패널 탭 시 그 창으로 쏠릴 수 있다 — 둘 다 "AltKey 내부"이므로
-            // 패드로 라우팅한다. 외부 앱은 백그라운드에서 활성화가 차단되어 포그라운드가 그대로 유지되므로
-            // 여전히 외부 경로로 간다. (2026-11: 클립보드 붙여넣기 시 복원 로직이 패드 포커스를 빼앗는 문제를
-            //  대비해 판별 기준을 "메인/패드만"에서 "자기 프로세스 창이면 모두"로 넓혔다.)
-            return AnchoredPanelWindowBase.IsOwnProcessWindow(fg) ? pad.InputBox : null;
+            // 패드 메모 박스가 마지막으로 포커스를 받은 뒤 외부 창이 포커스를 가져가지 않았다면 패드가 입력 대상이다.
+            // 키보드 버튼 클릭은 자기 창을 포그라운드로 만들므로 프로세스만으로는 패드/외부를 구분할 수 없다.
+            // 패드 포커스 시점의 외부 포그라운드 시퀀스를 비교해 실제 입력 대상을 판별한다.
+            return AnchoredPanelWindowBase.IsOwnProcessWindow(fg) &&
+                   _autoCompleteService.IsScratchPadTarget(_profileService.ExternalForegroundSequence)
+                   ? pad.InputBox : null;
         };
 
         // [스크래치패드] 전송 전 입력 대상(패드의 메모 박스)을 확보한다.
@@ -326,11 +331,15 @@ public partial class MainViewModel : ObservableObject
             {
                 var w = _scratchPadWindow ??= new ScratchPadWindow(_scratchPadVm);
                 w.OnCloseRequested += () => _anchoredPanels.Hide("scratchpad"); // ✕ → 숨김(종료 아님)
+                w.OnInputBoxFocused += () => _autoCompleteService.MarkScratchPadFocused(_profileService.ExternalForegroundSequence);
                 return w;
             },
             onShow: () =>
             {
                 if (_scratchPadWindow is not { } pad) return;
+
+                // 패드는 외부 OS IME 상태와 무관하게 항상 한글로 시작한다 (자동완성 ON과 동일).
+                _autoCompleteService.BeginScratchPadSession();
 
                 // [열자마자 타이핑] 패드 창을 OS 포그라운드로 올린다. 메인 창은 ShowActivated="False"라
                 // 버튼 클릭으로 포그라운드가 바뀌지 않고, ShowPanel도 공용이라 Activate()를 하지 않는다
@@ -342,7 +351,7 @@ public partial class MainViewModel : ObservableObject
                 ScratchPadImePolicy.ConfigureTextBox(pad.InputBox, _inputService.Mode);
                 pad.FocusTextBox();
             },
-            onHide: () => _scratchPadVm.SaveNow()); // 500ms 디바운스 넘어 안 저장된 내용이 없도록 즉시 저장
+            onHide: () => { _scratchPadVm.SaveNow(); _autoCompleteService.EndScratchPadSession(); }); // 500ms 디바운스 넘어 안 저장된 내용이 없도록 즉시 저장
 
         _profileService.ForegroundAppChanged += OnForegroundAppChanged;
         _configService.ConfigChanged += OnConfigChanged;

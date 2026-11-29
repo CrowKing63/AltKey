@@ -1,9 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using System.Windows;
-using System.Windows.Automation;
 using System.Windows.Input;
 using AltKey.Services;
-using AltKey.Services.InputLanguage;
 using AltKey.ViewModels;
 using WpfPoint = System.Windows.Point;
 
@@ -12,32 +10,25 @@ namespace AltKey.Views;
 /// <summary>
 /// [역할] 스크래치패드의 독립 창입니다 (D3 — 키보드 창과 같은 차원의 외부 확장, 격리된 top-level 윈도우).
 /// [기능] 상단 드래그 핸들로 이동하고, 편집 숏컷 버튼(모두 선택/잘라내기/복사/붙여넣기)과 메모 TextBox를 제공합니다.
+/// [한/영] 별도 토글 버튼은 두지 않는다 — 메인 키보드의 '한/영' 키가 패드 포커스 시 내부 서브모드를 토글한다.
 /// [참고] ✕는 창을 닫지 않고 숨김만 시킵니다 — Show/Hide는 MainViewModel이 관리합니다 (클립보드 패널 토글과 같은 패턴).
 /// 드래그 핸들·포그라운드 Win32는 공용 기반 클래스(AnchoredPanelWindowBase)에서 제공합니다.
 /// </summary>
 public partial class ScratchPadWindow : AnchoredPanelWindowBase
 {
     private readonly ScratchPadViewModel _viewModel;
-    // 메인 키보드의 가/A 키와 같은 모듈을 쓰기 위해 자동완성 서비스를 공유한다.
-    private readonly AutoCompleteService? _autoComplete;
 
     /// <summary>✕ 버튼 클릭 시 호출됩니다 (숨김 요청).</summary>
     public event Action? OnCloseRequested;
+
+    /// <summary>메모 박스가 포커스를 받았을 때 발생 — 실제 입력 대상이 패드임을 기록하는 데 쓴다.</summary>
+    public event Action? OnInputBoxFocused;
 
     public ScratchPadWindow(ScratchPadViewModel viewModel)
     {
         _viewModel = viewModel;
         DataContext = viewModel;
         InitializeComponent();
-
-        // 서브모드가 바뀌면 메인 키보드와 같은 시점에 헤더 버튼 라벨도 갱신한다.
-        _autoComplete = App.Services?.GetService<AutoCompleteService>();
-        if (_autoComplete is not null)
-        {
-            UpdateKoreanSubmodeLabel(_autoComplete.ActiveSubmode);
-            _autoComplete.SubmodeChanged += OnSubmodeChanged;
-            Closed += (_, _) => _autoComplete.SubmodeChanged -= OnSubmodeChanged;
-        }
 
         // 앱 종료(창 Closing) 시 아직 저장되지 않은 타이핑을 즉시 파일에 씁니다.
         Closing += (_, _) => _viewModel.SaveNow();
@@ -69,8 +60,16 @@ public partial class ScratchPadWindow : AnchoredPanelWindowBase
         Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Input,
             new Action(() =>
             {
-                if (IsVisible && Owner is MainWindow host && host.IsVisible)
-                    FocusTextBox();
+                if (!IsVisible || Owner is not MainWindow host || !host.IsVisible) return;
+
+                // 외부 앱이 포커스를 가져간 뒤라면 키보드 클릭으로 메모 칸을 다시 포커스하지 않는다.
+                // (그렇게 하면 외부 입력 중인데 패드 상태가 복원돼 문자 키 라벨이 뒤집힌다.)
+                var autoComplete = App.Services?.GetService<AutoCompleteService>();
+                var profile = App.Services?.GetService<ProfileService>();
+                if (autoComplete is null || profile is null ||
+                    !autoComplete.IsScratchPadTarget(profile.ExternalForegroundSequence)) return;
+
+                FocusTextBox();
             }));
     }
 
@@ -82,6 +81,13 @@ public partial class ScratchPadWindow : AnchoredPanelWindowBase
 
     /// <summary>메모 입력 박스 — 키 입력 경로(KeyboardViewModel)가 포그라운드 판별·포커스에 씁니다.</summary>
     public System.Windows.Controls.TextBox InputBox => NoteTextBox;
+
+    /// <summary>패드로 돌아오면 저장된 한/영 상태를 복원한다 — 문자 키 라벨도 SubmodeChanged로 함께 바뀐다.</summary>
+    private void NoteTextBox_GotKeyboardFocus(object sender, KeyboardFocusChangedEventArgs e)
+    {
+        OnInputBoxFocused?.Invoke();
+        App.Services?.GetService<AutoCompleteService>()?.ApplyScratchPadSubmode();
+    }
 
     // ── 드래그 핸들 — 공용 기반 클래스(AnchoredPanelWindowBase)에서 제공합니다:
     //    더블클릭 = 수평 중앙, 누르면 이동. XAML의 DragHandle_* 이벤트가 그대로 베이스 메서드에 바인딩됩니다.
@@ -123,25 +129,6 @@ public partial class ScratchPadWindow : AnchoredPanelWindowBase
     {
         PlayButtonSound();
         _viewModel.Paste(NoteTextBox);
-    }
-
-    /// <summary>헤더의 가/A 버튼 — 메인 키보드 토글 키와 같은 서브모드를 전환합니다.</summary>
-    private void KoreanSubmodeButton_Click(object sender, RoutedEventArgs e)
-    {
-        PlayButtonSound();
-        // 패드는 항상 유니코드(내부 조합) 경로 — 자기 창 모드 추측과 무관하게 강제 유니코드 분기로 진입한다.
-        _autoComplete?.ToggleInputLanguage(forceUnicode: true);
-    }
-
-    private void OnSubmodeChanged(InputSubmode submode) => UpdateKoreanSubmodeLabel(submode);
-
-    /// <summary>라벨·툴팁·스크린리더 이름을 현재 입력 상태에 맞춰 바꿉니다.</summary>
-    private void UpdateKoreanSubmodeLabel(InputSubmode submode)
-    {
-        bool isKorean = submode == InputSubmode.HangulJamo;
-        KoreanSubmodeLabel.Text = isKorean ? "가" : "A";
-        KoreanSubmodeButton.ToolTip = isKorean ? "영어 입력으로 전환" : "한국어 입력으로 전환";
-        AutomationProperties.SetName(KoreanSubmodeButton, isKorean ? "영어로 전환" : "한국어로 전환");
     }
 
     /// <summary>빠른 메모의 버튼 입력에 키보드와 같은 효과음을 재생합니다.</summary>

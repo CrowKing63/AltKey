@@ -49,19 +49,6 @@
                 </Setter.Value>
             </Setter>
         </Style>
-
-        <!-- 가/A 버튼: 테마 강조색을 유지하면서 호버·누름 반응은 opacity로 준다.
-             PadButtonStyle의 배경 색trigger는 로컬 배경값에 가려지므로 이 방식으로 피드백을 보존한다. -->
-        <Style x:Key="AccentPadButtonStyle" TargetType="Button" BasedOn="{StaticResource PadButtonStyle}">
-            <Style.Triggers>
-                <Trigger Property="IsMouseOver" Value="True">
-                    <Setter Property="Opacity" Value="0.85"/>
-                </Trigger>
-                <Trigger Property="IsPressed" Value="True">
-                    <Setter Property="Opacity" Value="0.7"/>
-                </Trigger>
-            </Style.Triggers>
-        </Style>
     </local:AnchoredPanelWindowBase.Resources>
 
     <!-- 접근성/미관: 메인 키보드 창과 같은 둥근 카드로 그려 바깥 직각 레이어를 숨긴다. -->
@@ -138,20 +125,8 @@
                             AutomationProperties.Name="붙여넣기">
                         <TextBlock Text="붙여넣기"/>
                     </Button>
-                    <!-- 가/A: 메인 키보드 토글과 같은 서브모드 — 붙여넣기 오른쪽, 닫기 왼쪽.
-                         강조색은 메인 키보드 가/A 키와 같은 AccentBrush를 써서 테마 간 일관성을 유지합니다.
-                         '가'와 'A'의 글자 폭이 달라 왼쪽 버튼들이 흔들리지 않도록 너비는 고정합니다. -->
-                    <Button x:Name="KoreanSubmodeButton"
-                            Style="{StaticResource AccentPadButtonStyle}"
-                            Width="32"
-                            Background="{DynamicResource AccentBrush}"
-                            Foreground="{DynamicResource AccentForegroundBrush}"
-                            FontSize="{DynamicResource ScaledSettingsBaseFontSize}"
-                            Click="KoreanSubmodeButton_Click"
-                            ToolTip="영어 입력으로 전환"
-                            AutomationProperties.Name="영어로 전환">
-                        <TextBlock x:Name="KoreanSubmodeLabel" Text="가"/>
-                    </Button>
+                    <!-- 한/영 전환은 메인 키보드의 '한/영' 키 하나로 한다 —
+                         이 패드가 포그라운드이면 그 키가 내부 서브모드를 토글한다. -->
                 </StackPanel>
 
                 <!-- 닫기: 숨김(종료 아님) — MainViewModel이 Show/Hide를 관리 -->
@@ -178,6 +153,7 @@
                      SelectionBrush="{DynamicResource MemoSelectionBg}"
                      FontSize="{DynamicResource ScaledSettingsBodyLargeFontSize}"
                      AcceptsReturn="True"
+                     GotKeyboardFocus="NoteTextBox_GotKeyboardFocus"
                      TextWrapping="Wrap"
                      VerticalScrollBarVisibility="Auto"
                      VerticalContentAlignment="Top"

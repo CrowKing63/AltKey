@@ -22,6 +22,9 @@ public class ProfileService : IDisposable
     /// [용도] 상단바 버튼 클릭 후 포커스가 AltKey로 옮겨진 경우, Ctrl+C 대상 앱으로 되돌릴 때 사용합니다.
     /// </summary>
     public IntPtr LastExternalForegroundHwnd { get; private set; }
+
+    /// <summary>외부 창이 포그라운드가 된 횟수 — 패드가 실제 입력 대상인지 판별할 때 쓴다.</summary>
+    public long ExternalForegroundSequence { get; private set; }
     
     /// T-2.10b: 포그라운드 앱이 관리자 권한(고 무결성 수준)일 때 발생
     public event Action? ElevatedAppDetected;
@@ -46,7 +49,10 @@ public class ProfileService : IDisposable
         try
         {
             if (pid != OwnProcessId)
+            {
                 LastExternalForegroundHwnd = hwnd;
+                ExternalForegroundSequence++;
+            }
 
             using var proc = Process.GetProcessById((int)pid);
             ForegroundAppChanged?.Invoke(proc.ProcessName.ToLower() + ".exe");

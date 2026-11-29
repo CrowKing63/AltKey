@@ -134,7 +134,7 @@ public void SetInputLanguage(InputSubmode submode)
 | `AltKey/ViewModels/KeyboardViewModel.cs` | `ToggleKoreanSubmodeAction` 분기를 제거하고 `SendKey VK_HANGUL` → `ToggleInputLanguage()` 경로로 교체 (`scratchPadBox` 계산 후 호출). 기존 `IsKoreanSubmodeToggle`/`GetLabel`/`GetSubLabel`의 토글 전용 분기는 제거 — 문자 키의 한글/영문 라벨·서브라벨·AccessibleHelp는 `ActiveSubmode`(내부 서브모드)만으로 표시. `SetInputLanguage`가 `SubmodeChanged`를 발화하면 기존 `OnSubmodeChanged` → `RefreshKeyLabels` 경로로 라벨 동적 전환 + 안내가 발생. 통합 키의 정적/동적 표시와 강조 여부는 레이아웃 수동 작업에 맡긴다 |
 | `AltKey/Controls/KeyButton.xaml` | `IsKoreanSubmodeToggle` 트리거 제거 — 액션이 사라지면 항상 false가 되므로 죽는 브랜치다 |
 | `AltKey/ViewModels/MainViewModel.cs` | `SendOsImeHangul` 명령 제거; `CreateBuiltInHeaderButtonVm`의 `IdOsIme` 케이스 제거; `ExecuteHeaderButtonAction`의 `VK_HANGUL` 경로를 `ToggleInputLanguage()` 호출로 교체; `BuildHeaderActionHelp`의 OsIme 케이스 제거 |
-| `AltKey/Views/ScratchPadWindow.xaml.cs` | `KoreanSubmodeButton_Click`을 `ToggleInputLanguage(forceUnicode: true)`로 교체 |
+| `AltKey/Views/ScratchPadWindow.xaml.cs` | (2026-11-29) 패드 자체 한/영 토글 제거 — 메인 키보드의 통합 한/영 키가 패드 포커스 시 같은 경로를 호출하므로 중복 버튼 삭제 |
 | `AltKey/Models/HeaderButtonConfig.cs` | `IdOsIme` 제거, `EnsureAllBuiltIns`에 `LegacyIdOsIme` RemoveAll 추가, `CreateDefaults`에서 항목 삭제, `IsBuiltInId`/`Get*` switch에서 제거 |
 | `AltKey.Tools/HeaderShortcutEditorWindow.xaml.cs` | OsIme / ToggleKoreanSubmode 관련 분기 정리 |
 | `AltKey/ViewModels/ActionBuilderViewModel.cs` | `ToggleKoreanSubmode` 액션 타입 제거 — 액션 타입 목록·`IsToggleKoreanSubmode`·분기 정리 |
@@ -181,7 +181,12 @@ public void SetInputLanguage(InputSubmode submode)
 - [ ] 자동완성 OFF + 외부 앱 → 한/영 키 → OS IME 한/영 상태 전환, 내부 서브모드 동기화, 라벨(가↔A) 스위치
 - [ ] 빠른 메모 패드(포커스) → 한/영 키 → 항상 유니코드 분기(내부 토글만, OS IME 무관)
 - [ ] 헤더 상단바 — "한/영" 버튼이 없다 (마이그레이션)
-- [ ] 패드 한/영 버튼 — 항상 internal 서브모드 토글
+- [ ] ~~패드 한/영 버튼~~ → 버튼 제거 (2026-11-29); 위 패드 한/영 키 항목으로 통합
+- [ ] 외부 창이 영어일 때 빠른 메모를 열면 한글(`가`)로 시작한다
+- [ ] 패드에서 `한/영` 키로 영어로 바꾼 뒤 외부 창에 갔다 오면 영어(`A`) 상태와 라벨이 그대로 유지된다
+- [ ] 패드를 열어 둔 채 외부 창에 포커스를 둔 상태에서 `한/영` 키 → OS IME가 토글되고 라벨이 외부 상태로 유지된다 (패드 상태로 되돌아가지 않음)
+- [ ] 외부 창에서 문자를 입력해 라벨이 바뀌어도 패드 내부 상태는 그대로 — 다시 패드를 클릭하면 패드에서 정한 상태로 복원된다
+- [ ] 패드(한)/외부(영)에서 외부 포커스 후 문자 키를 눌러도 라벨이 다시 한글로 뒤집히지 않는다
 - [ ] 자동완성 ON → 한글 모드로 시작 / OFF → OS IME 상태 반영 확인
 - [ ] AltKey.Tools — 헤더 버튼 편집기에서 OsIme 항목이 없는지 확인
 - [ ] 자동완성 ON 상태에서 외부 앱의 OS IME를 바꿔도 내부 조합 상태(문자 키 라벨)가 그대로인지 확인

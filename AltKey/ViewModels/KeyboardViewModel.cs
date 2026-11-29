@@ -655,6 +655,10 @@ public partial class KeyboardViewModel : ObservableObject, IDisposable
         // 통합 한/영 키 — OS IME 전환과 내부 서브모드 동기화는 한 곳으로 묶는다.
         // 스크래치패드가 포그라운드면 패드 경로이므로 반드시 유니코드(내부 토글) 분기로 들어간다.
         var scratchPadBox = ScratchPadForegroundBox?.Invoke();
+        // 패드가 입력 대상이면 외부 IME가 바꿔 둔 내부 상태를 패드 상태로 되돌린 뒤 키를 처리한다.
+        if (scratchPadBox is not null)
+            _autoComplete.ApplyScratchPadSubmode();
+
         if (effectiveAction is SendKeyAction { Vk: "VK_HANGUL" })
         {
             _autoComplete.ToggleInputLanguage(forceUnicode: scratchPadBox is not null);
@@ -1201,6 +1205,8 @@ public partial class KeyboardViewModel : ObservableObject, IDisposable
     private void OnImeStateChanged(ImeState state)
     {
         if (state == ImeState.Unknown) return;
+        // 패드가 입력 대상이면 외부 OS IME 상태가 패드의 한/영 상태를 덮어쓰지 않는다.
+        if (ScratchPadForegroundBox?.Invoke() is not null) return;
         _autoComplete.SyncFromImeStateWhenVirtualKey(state);
     }
 
