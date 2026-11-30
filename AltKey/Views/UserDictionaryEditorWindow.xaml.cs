@@ -7,7 +7,7 @@ using WpfKeyEventArgs = System.Windows.Input.KeyEventArgs;
 
 namespace AltKey.Views;
 
-public partial class UserDictionaryEditorWindow : Window
+public partial class UserDictionaryEditorWindow : ToolEditorWindow
 {
     private readonly UserDictionaryEditorViewModel _vm;
 
@@ -19,8 +19,6 @@ public partial class UserDictionaryEditorWindow : Window
         _vm.OnLoaded();
         FocusTracker.Register(this);
     }
-
-    private void CloseButton_Click(object sender, RoutedEventArgs e) => Close();
 
     protected override void OnKeyDown(WpfKeyEventArgs e)
     {

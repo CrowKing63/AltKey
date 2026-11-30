@@ -4,7 +4,7 @@ using AltKey.ViewModels;
 
 namespace AltKey.Views;
 
-public partial class LayoutEditorWindow : Window
+public partial class LayoutEditorWindow : ToolEditorWindow
 {
     public LayoutEditorWindow(LayoutEditorViewModel vm)
     {

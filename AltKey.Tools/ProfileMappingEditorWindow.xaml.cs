@@ -6,11 +6,12 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using AltKey.Services;
+using AltKey.Views;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace AltKey.Tools;
 
-public partial class ProfileMappingEditorWindow : Window, INotifyPropertyChanged
+public partial class ProfileMappingEditorWindow : ToolEditorWindow, INotifyPropertyChanged
 {
     private readonly ConfigService _configService;
     private readonly LayoutService _layoutService;
@@ -200,11 +201,6 @@ public partial class ProfileMappingEditorWindow : Window, INotifyPropertyChanged
             "프로필 매핑 저장",
             MessageBoxButton.OK,
             MessageBoxImage.Information);
-    }
-
-    private void OnClose(object sender, RoutedEventArgs e)
-    {
-        Close();
     }
 
     private void OnPreviewKeyDown(object sender, KeyEventArgs e)

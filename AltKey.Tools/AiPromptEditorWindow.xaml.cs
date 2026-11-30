@@ -2,11 +2,12 @@ using System.ComponentModel;
 using System.Windows;
 using System.Windows.Input;
 using AltKey.Services;
+using AltKey.Views;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace AltKey.Tools;
 
-public partial class AiPromptEditorWindow : Window, INotifyPropertyChanged
+public partial class AiPromptEditorWindow : ToolEditorWindow, INotifyPropertyChanged
 {
     private readonly ConfigService _configService;
     private string _promptText = string.Empty;
@@ -56,11 +57,6 @@ public partial class AiPromptEditorWindow : Window, INotifyPropertyChanged
             "AI 프롬프트 저장",
             MessageBoxButton.OK,
             MessageBoxImage.Information);
-    }
-
-    private void OnClose(object sender, RoutedEventArgs e)
-    {
-        Close();
     }
 
     private void OnPreviewKeyDown(object sender, KeyEventArgs e)

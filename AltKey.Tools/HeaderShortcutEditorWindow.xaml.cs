@@ -4,12 +4,13 @@ using System.Windows;
 using System.Windows.Input;
 using AltKey.Models;
 using AltKey.Services;
+using AltKey.Views;
 using AltKey.ViewModels;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace AltKey.Tools;
 
-public partial class HeaderShortcutEditorWindow : Window, INotifyPropertyChanged
+public partial class HeaderShortcutEditorWindow : ToolEditorWindow, INotifyPropertyChanged
 {
     private readonly ConfigService _configService;
     private readonly string? _requestedHeaderButtonId;
@@ -302,11 +303,6 @@ public partial class HeaderShortcutEditorWindow : Window, INotifyPropertyChanged
         AiAction ai => new AiAction(ai.Prompt),
         _ => null
     };
-
-    private void OnClose(object sender, RoutedEventArgs e)
-    {
-        Close();
-    }
 
     private void OnPreviewKeyDown(object sender, KeyEventArgs e)
     {
