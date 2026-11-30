@@ -7,7 +7,7 @@ public class ToolEditorWindow : Window
 {
     public ToolEditorWindow()
     {
-        WindowStartupLocation = WindowStartupLocation.CenterOwner;
+        WindowStartupLocation = WindowStartupLocation.CenterScreen;
         KeyboardNavigation.SetTabNavigation(this, KeyboardNavigationMode.Cycle);
     }
 }

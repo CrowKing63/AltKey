@@ -66,6 +66,11 @@ internal static class ToolWindowRegistry
         if (owner is not null)
         {
             window.Owner = owner;
+            window.WindowStartupLocation = WindowStartupLocation.CenterOwner;
+        }
+        else
+        {
+            window.WindowStartupLocation = WindowStartupLocation.CenterScreen;
         }
 
         return window;
