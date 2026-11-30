@@ -74,6 +74,38 @@ public class KeyboardViewModelTests
         Assert.True(fnToggleKey.HasFunctionLayerAccent);
     }
 
+    [Fact]
+    public void KeySlotVm_shows_shift_label_in_sublabel_for_digit_key()
+    {
+        var digitSlot = CreateSlotVm(new KeySlot(
+            "2", "@", new SendKeyAction("VK_2"), 1.0, 1.0, "", 0.0, null, null));
+
+        digitSlot.ActiveSubmode = InputSubmode.HangulJamo;
+        digitSlot.SetModifierDisplayState(showShiftLabels: false, isCapsLockOn: false);
+
+        Assert.Equal("@", digitSlot.SubLabelText);
+
+        digitSlot.SetModifierDisplayState(showShiftLabels: true, isCapsLockOn: false);
+
+        Assert.Equal("2", digitSlot.SubLabelText);
+    }
+
+    [Fact]
+    public void KeySlotVm_shows_shift_label_in_sublabel_for_punctuation_key()
+    {
+        var punctSlot = CreateSlotVm(new KeySlot(
+            "/", "?", new SendKeyAction("VK_OEM_2"), 1.0, 1.0, "", 0.0, null, null));
+
+        punctSlot.ActiveSubmode = InputSubmode.HangulJamo;
+        punctSlot.SetModifierDisplayState(showShiftLabels: false, isCapsLockOn: false);
+
+        Assert.Equal("?", punctSlot.SubLabelText);
+
+        punctSlot.SetModifierDisplayState(showShiftLabels: true, isCapsLockOn: false);
+
+        Assert.Equal("/", punctSlot.SubLabelText);
+    }
+
     private static KeySlotVm CreateSlotVm(KeySlot slot)
     {
         var autoComplete = new AutoCompleteService(new FakeInputLanguageModule(), new KoreanDictionaryTestable(), new EnglishDictionaryTestable(), new ConfigService(), new FakeInputService(), new StubImeStateService());

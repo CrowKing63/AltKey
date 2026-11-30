@@ -177,6 +177,10 @@ public class KeySlotVm(KeySlot slot, AutoCompleteService autoComplete) : Observa
                     : Slot.Label;
             }
         }
+        else if (Slot.ShiftLabel is { Length: > 0 } shift)
+        {
+            return _showShiftLabels && Slot.Label is { Length: > 0 } ? Slot.Label : shift;
+        }
         return "";
     }
 

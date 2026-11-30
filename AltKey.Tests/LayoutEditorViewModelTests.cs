@@ -330,6 +330,66 @@ public class LayoutEditorViewModelTests
         });
     }
 
+    [Fact]
+    public void AutoFillBaseLabels_on_digit_key_fills_shift_label()
+    {
+        RunSta(() =>
+        {
+            var repo = new FakeLayoutRepository();
+            repo.Seed("digit-autofill", new LayoutConfig("digit-autofill", null,
+            [
+                new KeyColumn(0,
+                [
+                    new KeyRow([
+                        new KeySlot("", null, new SendKeyAction("VK_1"), 1.0, 1.0, "", 0.0)
+                    ])
+                ])
+            ]));
+
+            var vm = new LayoutEditorViewModel(repo, new ConfigService());
+            vm.LoadLayout("digit-autofill");
+            vm.SelectedKey = vm.Columns[0].Rows[0].Keys[0];
+            vm.ActionBuilder.LoadFromAction(new SendKeyAction("VK_1"));
+
+            vm.AutoFillBaseLabelsCommand.Execute(null);
+
+            Assert.NotNull(vm.SelectedKey);
+            Assert.Equal("1", vm.SelectedKey!.EditLabel);
+            Assert.Equal("!", vm.SelectedKey.EditShiftLabel);
+            Assert.Null(vm.SelectedKey.EnglishLabel);
+            Assert.Null(vm.SelectedKey.EnglishShiftLabel);
+        });
+    }
+
+    [Fact]
+    public void AutoFillBaseLabels_on_punctuation_key_fills_shift_label()
+    {
+        RunSta(() =>
+        {
+            var repo = new FakeLayoutRepository();
+            repo.Seed("punct-autofill", new LayoutConfig("punct-autofill", null,
+            [
+                new KeyColumn(0,
+                [
+                    new KeyRow([
+                        new KeySlot("", null, new SendKeyAction("VK_OEM_2"), 1.0, 1.0, "", 0.0)
+                    ])
+                ])
+            ]));
+
+            var vm = new LayoutEditorViewModel(repo, new ConfigService());
+            vm.LoadLayout("punct-autofill");
+            vm.SelectedKey = vm.Columns[0].Rows[0].Keys[0];
+            vm.ActionBuilder.LoadFromAction(new SendKeyAction("VK_OEM_2"));
+
+            vm.AutoFillBaseLabelsCommand.Execute(null);
+
+            Assert.NotNull(vm.SelectedKey);
+            Assert.Equal("/", vm.SelectedKey!.EditLabel);
+            Assert.Equal("?", vm.SelectedKey.EditShiftLabel);
+        });
+    }
+
     private sealed class FakeLayoutRepository : ILayoutRepository
     {
         private readonly Dictionary<string, LayoutConfig> _layouts = new(StringComparer.OrdinalIgnoreCase);

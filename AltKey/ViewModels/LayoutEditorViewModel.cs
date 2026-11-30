@@ -152,6 +152,17 @@ public partial class LayoutEditorViewModel : ObservableObject
         ["VK_C"] = ("ㅊ", null, "c"), ["VK_V"] = ("ㅍ", null, "v"),
         ["VK_B"] = ("ㅠ", null, "b"), ["VK_N"] = ("ㅜ", null, "n"),
         ["VK_M"] = ("ㅡ", null, "m"),
+        ["VK_0"] = ("0", ")", null), ["VK_1"] = ("1", "!", null),
+        ["VK_2"] = ("2", "@", null), ["VK_3"] = ("3", "#", null),
+        ["VK_4"] = ("4", "$", null), ["VK_5"] = ("5", "%", null),
+        ["VK_6"] = ("6", "^", null), ["VK_7"] = ("7", "&", null),
+        ["VK_8"] = ("8", "*", null), ["VK_9"] = ("9", "(", null),
+        ["VK_OEM_3"] = ("`", "~", null), ["VK_OEM_MINUS"] = ("-", "_", null),
+        ["VK_OEM_PLUS"] = ("=", "+", null), ["VK_OEM_4"] = ("[", "{", null),
+        ["VK_OEM_6"] = ("]", "}", null), ["VK_OEM_5"] = ("\\", "|", null),
+        ["VK_OEM_1"] = (";", ":", null), ["VK_OEM_7"] = ("'", "\"", null),
+        ["VK_OEM_COMMA"] = (",", "<", null), ["VK_OEM_PERIOD"] = (".", ">", null),
+        ["VK_OEM_2"] = ("/", "?", null),
     };
 
     [ObservableProperty]
