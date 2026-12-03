@@ -71,6 +71,11 @@ public class KeyButton : System.Windows.Controls.Button
             nameof(IsFunctionLocked), typeof(bool), typeof(KeyButton),
             new PropertyMetadata(false));
 
+    public static readonly DependencyProperty IsToggleHeldProperty =
+        DependencyProperty.Register(
+            nameof(IsToggleHeld), typeof(bool), typeof(KeyButton),
+            new PropertyMetadata(false));
+
     public static readonly DependencyProperty HasFunctionLayerAccentProperty =
         DependencyProperty.Register(
             nameof(HasFunctionLayerAccent), typeof(bool), typeof(KeyButton),
@@ -184,6 +189,12 @@ public class KeyButton : System.Windows.Controls.Button
     {
         get => (bool)GetValue(IsFunctionLockedProperty);
         set => SetValue(IsFunctionLockedProperty, value);
+    }
+
+    public bool IsToggleHeld
+    {
+        get => (bool)GetValue(IsToggleHeldProperty);
+        set => SetValue(IsToggleHeldProperty, value);
     }
 
     public bool HasFunctionLayerAccent
@@ -587,6 +598,9 @@ public class KeyButton : System.Windows.Controls.Button
     private bool CanStartRepeat()
     {
         if (!KeyRepeatEnabled)
+            return false;
+
+        if (Slot?.IsToggleHoldKey == true)
             return false;
 
         return GetRepeatPolicy() != RepeatPolicy.Disabled;

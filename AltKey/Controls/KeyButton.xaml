@@ -78,6 +78,17 @@
                                            Visibility="Collapsed"
                                            IsHitTestVisible="False"
                                            AutomationProperties.Name=""/>
+                                <TextBlock x:Name="HoldBadge"
+                                           Text="H"
+                                           FontSize="9"
+                                           FontWeight="Bold"
+                                           HorizontalAlignment="Right"
+                                           VerticalAlignment="Bottom"
+                                           Margin="0,0,4,2"
+                                           Foreground="{DynamicResource KeyFgHold}"
+                                           Visibility="Collapsed"
+                                           IsHitTestVisible="False"
+                                           AutomationProperties.Name=""/>
                                 <TextBlock x:Name="FunctionBadge"
                                            Text="Fn"
                                            FontSize="8"
@@ -103,6 +114,16 @@
 
                         <Rectangle x:Name="StickyDashBorder"
                                    Stroke="{DynamicResource KeyFgSticky}"
+                                   StrokeDashArray="2,2"
+                                   StrokeThickness="1.5"
+                                   Fill="Transparent"
+                                   RadiusX="8"
+                                   RadiusY="8"
+                                   Visibility="Collapsed"
+                                   IsHitTestVisible="False"
+                                   SnapsToDevicePixels="True"/>
+                        <Rectangle x:Name="HoldDashBorder"
+                                   Stroke="{DynamicResource KeyFgHold}"
                                    StrokeDashArray="2,2"
                                    StrokeThickness="1.5"
                                    Fill="Transparent"
@@ -272,6 +293,19 @@
                                     Value="Visible"/>
                             <Setter TargetName="StickyBadge" Property="Visibility"
                                     Value="Collapsed"/>
+                        </Trigger>
+
+                        <Trigger Property="controls:KeyButton.IsToggleHeld" Value="True">
+                            <Setter TargetName="Root" Property="Background"
+                                    Value="{DynamicResource KeyBgHold}"/>
+                            <Setter Property="Foreground"
+                                    Value="{DynamicResource KeyFgHold}"/>
+                            <Setter TargetName="HoldDashBorder" Property="Visibility"
+                                    Value="Visible"/>
+                            <Setter TargetName="StickyBadge" Property="Visibility"
+                                    Value="Collapsed"/>
+                            <Setter TargetName="HoldBadge" Property="Visibility"
+                                    Value="Visible"/>
                         </Trigger>
 
                         <MultiTrigger>

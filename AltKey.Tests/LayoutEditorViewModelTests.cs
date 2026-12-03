@@ -278,7 +278,7 @@ public class LayoutEditorViewModelTests
     private static KeySlot CreateKey(string label, double height) =>
         new(label, null, new SendKeyAction("VK_A"), 1.0, height, "", 0.0, null, null);
 
-    private static void RunSta(Action action)
+    public static void RunSta(Action action)
     {
         Exception? captured = null;
 
@@ -390,7 +390,7 @@ public class LayoutEditorViewModelTests
         });
     }
 
-    private sealed class FakeLayoutRepository : ILayoutRepository
+    public sealed class FakeLayoutRepository : ILayoutRepository
     {
         private readonly Dictionary<string, LayoutConfig> _layouts = new(StringComparer.OrdinalIgnoreCase);
 

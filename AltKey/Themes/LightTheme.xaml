@@ -9,9 +9,11 @@
     <SolidColorBrush x:Key="KeyBgAccentHover"   Color="#FFE8E8ED"/>
     <SolidColorBrush x:Key="KeyBgAccentPressed" Color="#FFDCDCE3"/>
     <SolidColorBrush x:Key="KeyBgSticky"  Color="#404A8FDE"/>
+    <SolidColorBrush x:Key="KeyBgHold"    Color="#408B7FD9"/>
     <SolidColorBrush x:Key="KeyFg"        Color="#FF1A1A1A"/>
     <SolidColorBrush x:Key="KeyFgAccent"  Color="#FF22242A"/>
     <SolidColorBrush x:Key="KeyFgSticky"  Color="#FF1A4FC4"/>
+    <SolidColorBrush x:Key="KeyFgHold"    Color="#FF4C1D95"/>
     <SolidColorBrush x:Key="KeyBorder"    Color="#1E000000"/>
     <SolidColorBrush x:Key="KeyBorderAccent" Color="#4A787C86"/>
     <SolidColorBrush x:Key="KeyShadow"    Color="#1E000000"/>

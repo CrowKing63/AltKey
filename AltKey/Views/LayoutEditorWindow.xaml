@@ -484,6 +484,11 @@
                                       Margin="0,0,0,12"
                                       Foreground="{DynamicResource SettingsFg}"/>
 
+                            <CheckBox Content="이 키를 토글(누르며 유지) 키로 사용"
+                                      IsChecked="{Binding SelectedKey.UseToggleHold}"
+                                      Margin="0,0,0,12"
+                                      Foreground="{DynamicResource SettingsFg}"/>
+
                             <Separator Background="{DynamicResource SettingsHighlight}" Margin="0,0,0,10"/>
 
                             <TextBlock Text="기본 액션" Foreground="{DynamicResource SettingsFg}"

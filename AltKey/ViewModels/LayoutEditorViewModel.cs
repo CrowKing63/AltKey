@@ -26,7 +26,8 @@ public partial class EditableKeySlotVm : ObservableObject
     [ObservableProperty] private double  editGapBefore   = 0.0;
     [ObservableProperty] private KeyAction? editAction;
     [ObservableProperty] private string  editStyleKey    = "";
-    [ObservableProperty] private bool    useSoftAccentStyle;
+    [ObservableProperty] private bool useSoftAccentStyle;
+    [ObservableProperty] private bool useToggleHold;
     [ObservableProperty] private bool    isSelected      = false;
 
     [ObservableProperty] private string? englishLabel;
@@ -48,7 +49,8 @@ public partial class EditableKeySlotVm : ObservableObject
     public KeySlot ToKeySlot() =>
         new(EditLabel, EditShiftLabel, EditAction, EditWidth, EditHeight,
             UseSoftAccentStyle ? SoftAccentStyleKey : "", EditGapBefore, EnglishLabel, EnglishShiftLabel,
-            FunctionAction, FunctionLabel, FunctionShiftLabel, FunctionEnglishLabel, FunctionEnglishShiftLabel);
+            FunctionAction, FunctionLabel, FunctionShiftLabel, FunctionEnglishLabel, FunctionEnglishShiftLabel,
+            UseToggleHold);
 
     public string? FunctionPreviewLabel => FunctionLabel ?? FunctionEnglishLabel;
 
@@ -1188,6 +1190,7 @@ public partial class LayoutEditorViewModel : ObservableObject
                                 EditGapBefore = k.GapBefore,
                                 EditStyleKey = k.StyleKey,
                                 UseSoftAccentStyle = string.Equals(k.StyleKey, EditableKeySlotVm.SoftAccentStyleKey, StringComparison.Ordinal),
+                                UseToggleHold = k.ToggleHold,
                                 EditAction = CloneAction(k.Action),
                                 EnglishLabel = k.EnglishLabel,
                                 EnglishShiftLabel = k.EnglishShiftLabel,
@@ -1210,7 +1213,7 @@ public partial class LayoutEditorViewModel : ObservableObject
                             new KeySlot(slot.Label, slot.ShiftLabel, CloneAction(slot.Action), slot.Width,
                                 slot.Height, slot.StyleKey, slot.GapBefore, slot.EnglishLabel, slot.EnglishShiftLabel,
                                 CloneAction(slot.FunctionAction), slot.FunctionLabel, slot.FunctionShiftLabel,
-                                slot.FunctionEnglishLabel, slot.FunctionEnglishShiftLabel)).ToList()
+                                slot.FunctionEnglishLabel, slot.FunctionEnglishShiftLabel, slot.ToggleHold)).ToList()
                         )).ToList() ?? []
                 )).ToList() ?? []);
 

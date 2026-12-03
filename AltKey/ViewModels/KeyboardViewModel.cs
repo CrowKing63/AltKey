@@ -40,12 +40,14 @@ public class KeySlotVm(KeySlot slot, AutoCompleteService autoComplete) : Observa
     private bool _isSticky;
     private bool _isLocked;
     private bool _isA11yFocused;
+    private bool _isToggleHeld;
     private FunctionLayerState _functionLayerState;
     private bool _showShiftLabels;
     private bool _isCapsLockOn;
     public bool IsSticky { get => _isSticky; set => SetProperty(ref _isSticky, value); }
     public bool IsLocked { get => _isLocked; set => SetProperty(ref _isLocked, value); }
     public bool IsA11yFocused { get => _isA11yFocused; set => SetProperty(ref _isA11yFocused, value); }
+    public bool IsToggleHeld { get => _isToggleHeld; set => SetProperty(ref _isToggleHeld, value); }
     public bool IsFunctionOneShot => _functionLayerState == FunctionLayerState.OneShot;
     public bool IsFunctionLocked => _functionLayerState == FunctionLayerState.Locked;
     public bool HasFunctionLayerAccent => IsFunctionLayerToggle || Slot.FunctionAction is not null;
@@ -53,6 +55,13 @@ public class KeySlotVm(KeySlot slot, AutoCompleteService autoComplete) : Observa
     public VirtualKeyCode? StickyVk =>
         Slot.Action is ToggleStickyAction ta &&
         Enum.TryParse<VirtualKeyCode>(ta.Vk, ignoreCase: true, out var vk)
+            ? vk : null;
+
+    public bool IsToggleHoldKey => Slot.ToggleHold && Slot.Action is SendKeyAction;
+
+    public VirtualKeyCode? ToggleHoldVk =>
+        Slot.ToggleHold && Slot.Action is SendKeyAction { Vk: var vkText } &&
+        Enum.TryParse<VirtualKeyCode>(vkText, ignoreCase: true, out var vk)
             ? vk : null;
 
     public bool IsFunctionLayerToggle => Slot.Action is ToggleFunctionLayerAction;
@@ -259,6 +268,7 @@ public class KeySlotVm(KeySlot slot, AutoCompleteService autoComplete) : Observa
             };
         }
 
+        if (IsToggleHeld) return "키를 누르고 있는 상태, 다시 누르면 해제";
         if (IsSticky) return "일회성 고정 상태";
         if (IsLocked) return "영구 고정 상태";
         return "";
@@ -350,6 +360,7 @@ public partial class KeyboardViewModel : ObservableObject, IDisposable
     private Win32.WinEventDelegate? _imeEventProc;
 
     private DispatcherTimer? _scanTimer;
+    private readonly Dictionary<VirtualKeyCode, ToggleHoldRepeatState> _toggleHoldRepeatTimers = [];
     private readonly List<ScanTargetVm> _scanTargets = [];
     private int _scanFocusIndex = -1;
     private bool _isRowSelectionPhase = true;
@@ -491,6 +502,7 @@ public partial class KeyboardViewModel : ObservableObject, IDisposable
     {
         _imePollTimer.Stop();
         _capsLockTimer.Stop();
+        StopAllToggleHoldRepeats();
         if (_imeEventHookLang != IntPtr.Zero) Win32.UnhookWinEvent(_imeEventHookLang);
         _profileService.ForegroundChanged -= OnForegroundChangedForIme;
         _imeState.StateChanged -= OnImeStateChanged;
@@ -531,6 +543,8 @@ public partial class KeyboardViewModel : ObservableObject, IDisposable
 
         _autoComplete.ResetState();
         _inputService.ResetFunctionLayer();
+        _inputService.ReleaseAllHeldKeys("layout-change");
+        StopAllToggleHoldRepeats();
         RefreshKeyLabels(_autoComplete.ActiveSubmode);
         ResetA11yNavigationState();
 
@@ -599,6 +613,26 @@ public partial class KeyboardViewModel : ObservableObject, IDisposable
         KeyAction? effectiveAction = ResolveEffectiveAction(slot);
         bool isFunctionToggleKey = slot.Action is ToggleFunctionLayerAction;
         bool shouldConsumeFunctionLayer = false;
+
+        if (slot.ToggleHold && slot.Action is SendKeyAction { Vk: var toggleVkText }
+            && Enum.TryParse<VirtualKeyCode>(toggleVkText, out var toggleVk))
+        {
+            if (_inputService.IsHeldKey(toggleVk))
+            {
+                _inputService.EndHeldKey(toggleVk);
+                StopToggleHoldRepeat(toggleVk);
+            }
+            else
+            {
+                _inputService.BeginHeldKey(toggleVk);
+                StartToggleHoldRepeat(toggleVk);
+            }
+
+            _inputService.ReleaseTransientModifiers("ToggleHoldSendKey");
+            UpdateModifierState();
+            KeyTapped?.Invoke();
+            return;
+        }
 
         var scratchPadBox = ScratchPadForegroundBox?.Invoke();
         if (scratchPadBox is not null)
@@ -1180,6 +1214,9 @@ public partial class KeyboardViewModel : ObservableObject, IDisposable
                 slotVm.IsLocked = _inputService.IsCapsLockOn;
             }
 
+            if (slotVm.ToggleHoldVk is { } toggleVk)
+                slotVm.IsToggleHeld = _inputService.IsHeldKey(toggleVk);
+
             slotVm.SetFunctionLayerState(_inputService.FunctionLayerState);
             slotVm.SetModifierDisplayState(showShiftLabels, _inputService.IsCapsLockOn);
         }
@@ -1199,5 +1236,54 @@ public partial class KeyboardViewModel : ObservableObject, IDisposable
             dismissTimer.Stop();
         };
         dismissTimer.Start();
+    }
+
+    private void StartToggleHoldRepeat(VirtualKeyCode vk)
+    {
+        StopToggleHoldRepeat(vk);
+
+        int delayMs = Math.Max(1, _configService.Current.KeyRepeatDelayMs);
+        int intervalMs = Math.Max(1, _configService.Current.KeyRepeatIntervalMs);
+
+        var state = new ToggleHoldRepeatState
+        {
+            Delay = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(delayMs) }
+        };
+        state.Delay.Tick += (_, _) =>
+        {
+            state.Delay.Stop();
+            state.Interval = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(intervalMs) };
+            state.Interval.Tick += (_, __) => ToggleHoldTick(vk);
+            state.Interval.Start();
+        };
+        state.Delay.Start();
+        _toggleHoldRepeatTimers[vk] = state;
+    }
+
+    private void StopToggleHoldRepeat(VirtualKeyCode vk)
+    {
+        if (_toggleHoldRepeatTimers.Remove(vk, out var state))
+        {
+            state.Delay.Stop();
+            state.Interval?.Stop();
+        }
+    }
+
+    private void StopAllToggleHoldRepeats()
+    {
+        foreach (var vk in _toggleHoldRepeatTimers.Keys.ToList())
+            StopToggleHoldRepeat(vk);
+    }
+
+    internal void ToggleHoldTick(VirtualKeyCode vk)
+    {
+        if (_toggleHoldRepeatTimers.ContainsKey(vk))
+            _inputService.PulseHeldKey(vk);
+    }
+
+    private sealed class ToggleHoldRepeatState
+    {
+        public required DispatcherTimer Delay { get; set; }
+        public DispatcherTimer? Interval { get; set; }
     }
 }

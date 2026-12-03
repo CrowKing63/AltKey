@@ -114,6 +114,174 @@ public class KeyboardViewModelTests
         return vm;
     }
 
+    [Fact]
+    public void KeySlotVm_reports_toggle_held_accessibility_help()
+    {
+        var slotVm = CreateSlotVm(new KeySlot(
+            "⇧", null, new SendKeyAction("VK_SHIFT"), 1.0, 1.0, "", 0.0,
+            null, null, null, null, null, null, null, true));
+
+        slotVm.IsToggleHeld = true;
+        Assert.Equal("키를 누르고 있는 상태, 다시 누르면 해제", slotVm.AccessibleHelp);
+
+        slotVm.IsToggleHeld = false;
+        Assert.Equal("", slotVm.AccessibleHelp);
+    }
+
+    [Fact]
+    public void KeyPressed_toggle_hold_key_holds_virtual_key_until_next_press()
+    {
+        RunSta(() =>
+        {
+            var (vm, input, _) = CreateKeyboardVm();
+            vm.LoadLayout(CreateToggleHoldLayout());
+
+            var slot = vm.Columns[0].Rows[0].Keys[0].Slot;
+
+            vm.KeyPressedCommand.Execute(slot);
+            Assert.True(input.IsHeldKey(VirtualKeyCode.VK_SHIFT));
+            Assert.Contains(VirtualKeyCode.VK_SHIFT, input.KeyDowns);
+            Assert.DoesNotContain(VirtualKeyCode.VK_SHIFT, input.KeyPresses);
+            Assert.True(vm.Columns[0].Rows[0].Keys[0].IsToggleHeld);
+
+            vm.KeyPressedCommand.Execute(slot);
+            Assert.False(input.IsHeldKey(VirtualKeyCode.VK_SHIFT));
+            Assert.Contains(VirtualKeyCode.VK_SHIFT, input.KeyUps);
+            Assert.False(vm.Columns[0].Rows[0].Keys[0].IsToggleHeld);
+
+            vm.Dispose();
+        });
+    }
+
+    [Fact]
+    public void KeyPressed_non_toggle_send_key_sends_discrete_press_not_hold()
+    {
+        RunSta(() =>
+        {
+            var (vm, input, _) = CreateKeyboardVm();
+            vm.LoadLayout(CreatePlainLayout());
+
+            var slot = vm.Columns[0].Rows[0].Keys[0].Slot;
+
+            vm.KeyPressedCommand.Execute(slot);
+
+            Assert.Contains(VirtualKeyCode.VK_A, input.KeyPresses);
+            Assert.False(input.IsHeldKey(VirtualKeyCode.VK_A));
+            Assert.DoesNotContain(VirtualKeyCode.VK_A, input.KeyDowns);
+
+            vm.Dispose();
+        });
+    }
+
+    [Fact]
+    public void LoadLayout_releases_held_toggle_key()
+    {
+        RunSta(() =>
+        {
+            var (vm, input, _) = CreateKeyboardVm();
+            vm.LoadLayout(CreateToggleHoldLayout());
+
+            var slot = vm.Columns[0].Rows[0].Keys[0].Slot;
+            vm.KeyPressedCommand.Execute(slot);
+            Assert.True(input.IsHeldKey(VirtualKeyCode.VK_SHIFT));
+
+            vm.LoadLayout(CreatePlainLayout());
+            Assert.False(input.IsHeldKey(VirtualKeyCode.VK_SHIFT));
+
+            vm.Dispose();
+        });
+    }
+
+    private static (KeyboardViewModel vm, TestSlotFactory.TrackingInputService input, ConfigService config) CreateKeyboardVm()
+    {
+        var input = new TestSlotFactory.TrackingInputService();
+        var config = new ConfigService();
+        var koDict = new KoreanDictionaryTestable();
+        var enDict = new EnglishDictionaryTestable();
+        var autoComplete = new AutoCompleteService(new FakeInputLanguageModule(), koDict, enDict, config, input, new StubImeStateService());
+        var suggestionBar = new SuggestionBarViewModel(autoComplete, input, config, koDict, enDict, new SoundService());
+        var imeState = new StubImeStateService();
+        var vm = new KeyboardViewModel(input, new SoundService(), autoComplete, config,
+            new LiveRegionService(), new AccessibilityService(config), suggestionBar, imeState, new ProfileService());
+        return (vm, input, config);
+    }
+
+    [Fact]
+    public void KeyPressed_toggle_hold_key_repeats_while_active_without_repeat_setting()
+    {
+        RunSta(() =>
+        {
+            var (vm, input, _) = CreateKeyboardVm();
+            vm.LoadLayout(CreateToggleHoldLayout());
+
+            var slot = vm.Columns[0].Rows[0].Keys[0].Slot;
+            vm.KeyPressedCommand.Execute(slot);
+            Assert.True(input.IsHeldKey(VirtualKeyCode.VK_SHIFT));
+
+            for (int i = 0; i < 5; i++)
+                vm.ToggleHoldTick(VirtualKeyCode.VK_SHIFT);
+
+            Assert.Equal(1 + 5, input.KeyDowns.Count(k => k == VirtualKeyCode.VK_SHIFT));
+            Assert.DoesNotContain(VirtualKeyCode.VK_SHIFT, input.KeyPresses);
+
+            vm.KeyPressedCommand.Execute(slot);
+            Assert.False(input.IsHeldKey(VirtualKeyCode.VK_SHIFT));
+            Assert.Contains(VirtualKeyCode.VK_SHIFT, input.KeyUps);
+
+            vm.ToggleHoldTick(VirtualKeyCode.VK_SHIFT);
+            Assert.Equal(1 + 5, input.KeyDowns.Count(k => k == VirtualKeyCode.VK_SHIFT));
+
+            vm.Dispose();
+        });
+    }
+
+    private static LayoutConfig CreateToggleHoldLayout() =>
+        new("toggle-hold-test", null,
+        [
+            new KeyColumn(0,
+            [
+                new KeyRow([
+                    new KeySlot("⇧", null, new SendKeyAction("VK_SHIFT"), 1.0, 1.0, "", 0.0,
+                        null, null, null, null, null, null, null, true)
+                ])
+            ])
+        ]);
+
+    private static LayoutConfig CreatePlainLayout() =>
+        new("plain-test", null,
+        [
+            new KeyColumn(0,
+            [
+                new KeyRow([
+                    new KeySlot("ㅁ", null, new SendKeyAction("VK_A"), 1.0, 1.0, "", 0.0, "a", null)
+                ])
+            ])
+        ]);
+
+    private static void RunSta(Action action)
+    {
+        Exception? captured = null;
+
+        var thread = new Thread(() =>
+        {
+            try
+            {
+                action();
+            }
+            catch (Exception ex)
+            {
+                captured = ex;
+            }
+        });
+
+        thread.SetApartmentState(ApartmentState.STA);
+        thread.Start();
+        thread.Join();
+
+        if (captured is not null)
+            throw captured;
+    }
+
     private sealed class FakeInputLanguageModule : IInputLanguageModule
     {
         public string LanguageCode => "ko";

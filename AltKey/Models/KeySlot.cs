@@ -16,5 +16,6 @@ public record KeySlot(
     [property: JsonPropertyName("fn_label")]           string? FunctionLabel = null,
     [property: JsonPropertyName("fn_shift_label")]     string? FunctionShiftLabel = null,
     [property: JsonPropertyName("fn_english_label")]   string? FunctionEnglishLabel = null,
-    [property: JsonPropertyName("fn_english_shift_label")] string? FunctionEnglishShiftLabel = null
+    [property: JsonPropertyName("fn_english_shift_label")] string? FunctionEnglishShiftLabel = null,
+    [property: JsonPropertyName("toggle_hold")]         bool ToggleHold = false
 );
