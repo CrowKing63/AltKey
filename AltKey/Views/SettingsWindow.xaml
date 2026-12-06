@@ -43,144 +43,82 @@
         <Style x:Key="SettingsPrimaryButtonStyle" TargetType="Button" BasedOn="{StaticResource FluentPrimaryButtonStyle}">
             <Setter Property="Padding" Value="12,8"/>
         </Style>
-        <DataTemplate x:Key="HeaderButtonRowTemplate">
-
-                                        <Grid Margin="0,4">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="Auto"/>
-                                                <ColumnDefinition Width="Auto"/>
-                                                <ColumnDefinition Width="*"/>
-                                                <ColumnDefinition Width="Auto"/>
-                                                <ColumnDefinition Width="Auto"/>
-                                                <ColumnDefinition Width="Auto"/>
-                                                <ColumnDefinition Width="Auto"/>
-                                                <ColumnDefinition Width="Auto"/>
-                                                <ColumnDefinition Width="Auto"/>
-                                                <ColumnDefinition Width="Auto"/>
-                                            </Grid.ColumnDefinitions>
-
-                                            <CheckBox IsChecked="{Binding Visible}"
-                                                      VerticalAlignment="Center"
-                                                      Margin="0,0,8,0"
-                                                      Command="{Binding DataContext.SaveHeaderButtonsCommand, RelativeSource={RelativeSource AncestorType=Window}}"/>
-
-                                            <Border Grid.Column="1"
-                                                    Width="36"
-                                                    Height="28"
-                                                    Margin="0,0,8,0"
-                                                    Background="{DynamicResource SettingsHighlight}"
-                                                    BorderBrush="{DynamicResource SettingsBorder}"
-                                                    BorderThickness="1"
-                                                    CornerRadius="6">
-                                                <TextBlock Text="{Binding EffectiveIconText}"
-                                                           HorizontalAlignment="Center"
-                                                           VerticalAlignment="Center"
-                                                           FontSize="14"
-                                                           Foreground="{DynamicResource SettingsFg}"/>
-                                            </Border>
-
-                                            <StackPanel Grid.Column="2" VerticalAlignment="Center">
-                                                <TextBlock Text="{Binding DisplayName}" Foreground="{DynamicResource SettingsFg}" TextWrapping="Wrap"/>
-                                                <TextBlock Text="{Binding EffectiveTooltip}" Foreground="{DynamicResource SettingsFgSub}" FontSize="{DynamicResource ScaledSettingsSubFontSize}" TextWrapping="Wrap">
-                                                    <TextBlock.Style>
-                                                        <Style TargetType="TextBlock">
-                                                            <Setter Property="Visibility" Value="Visible"/>
-                                                            <Style.Triggers>
-                                                                <DataTrigger Binding="{Binding Kind}" Value="Custom">
-                                                                    <Setter Property="Visibility" Value="Collapsed"/>
-                                                                </DataTrigger>
-                                                            </Style.Triggers>
-                                                        </Style>
-                                                    </TextBlock.Style>
-                                                </TextBlock>
-                                                <TextBlock Text="{Binding EffectiveAccessibleName}" Foreground="{DynamicResource SettingsFgSub}" FontSize="{DynamicResource ScaledSettingsSubFontSize}" TextWrapping="Wrap">
-                                                    <TextBlock.Style>
-                                                        <Style TargetType="TextBlock">
-                                                            <Setter Property="Visibility" Value="Collapsed"/>
-                                                            <Style.Triggers>
-                                                                <DataTrigger Binding="{Binding Kind}" Value="Custom">
-                                                                    <Setter Property="Visibility" Value="Visible"/>
-                                                                </DataTrigger>
-                                                            </Style.Triggers>
-                                                        </Style>
-                                                    </TextBlock.Style>
-                                                </TextBlock>
-                                            </StackPanel>
-
-                                            <Border Grid.Column="3" Padding="8,2" CornerRadius="4" Background="{DynamicResource SettingsHighlight}" VerticalAlignment="Center">
-                                                <TextBlock FontSize="{DynamicResource ScaledSettingsSubFontSize}" Foreground="{DynamicResource SettingsFgSub}">
-                                                    <TextBlock.Style>
-                                                        <Style TargetType="TextBlock">
-                                                            <Setter Property="Text" Value="기본"/>
-                                                            <Style.Triggers>
-                                                                <DataTrigger Binding="{Binding Kind}" Value="Custom">
-                                                                    <Setter Property="Text" Value="커스텀"/>
-                                                                </DataTrigger>
-                                                            </Style.Triggers>
-                                                        </Style>
-                                                    </TextBlock.Style>
-                                                </TextBlock>
-                                            </Border>
-
-                                            <Button Grid.Column="4"
-                                                    Margin="8,0,8,0"
-                                                    Padding="8,2"
-                                                    MinWidth="76"
-                                                    Command="{Binding DataContext.ToggleHeaderButtonPositionCommand, RelativeSource={RelativeSource AncestorType=Window}}"
-                                                    CommandParameter="{Binding}"
-                                                    VerticalAlignment="Center">
-                                                <Button.Style>
-                                                    <Style TargetType="Button" BasedOn="{StaticResource FluentSecondaryButtonStyle}">
-                                                        <Setter Property="Content" Value="◄ 우측 ►"/>
-                                                        <Style.Triggers>
-                                                            <DataTrigger Binding="{Binding Position}" Value="Left">
-                                                                <Setter Property="Content" Value="◄ 좌측 ►"/>
-                                                            </DataTrigger>
-                                                        </Style.Triggers>
-                                                    </Style>
-                                                </Button.Style>
-                                            </Button>
-
-                                            <Button Content="▲" Command="{Binding DataContext.MoveHeaderButtonUpCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}" Grid.Column="5" Margin="0,0,4,0" Padding="6,2" Style="{StaticResource FluentSecondaryButtonStyle}"/>
-                                            <Button Content="▼" Command="{Binding DataContext.MoveHeaderButtonDownCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}" Grid.Column="6" Padding="6,2" Style="{StaticResource FluentSecondaryButtonStyle}"/>
-
-                                            <Button Content="편집" Command="{Binding DataContext.EditCustomHeaderButtonCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}" Grid.Column="7" Margin="8,0,4,0" Padding="8,2">
-                                                <Button.Style>
-                                                    <Style TargetType="Button" BasedOn="{StaticResource FluentSecondaryButtonStyle}">
-                                                        <Setter Property="Visibility" Value="Collapsed"/>
-                                                        <Style.Triggers>
-                                                            <DataTrigger Binding="{Binding Kind}" Value="Custom">
-                                                                <Setter Property="Visibility" Value="Visible"/>
-                                                            </DataTrigger>
-                                                        </Style.Triggers>
-                                                    </Style>
-                                                </Button.Style>
-                                            </Button>
-                                            <Button Content="복제" Command="{Binding DataContext.DuplicateCustomHeaderButtonCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}" Grid.Column="8" Margin="0,0,4,0" Padding="8,2">
-                                                <Button.Style>
-                                                    <Style TargetType="Button" BasedOn="{StaticResource FluentSecondaryButtonStyle}">
-                                                        <Setter Property="Visibility" Value="Collapsed"/>
-                                                        <Style.Triggers>
-                                                            <DataTrigger Binding="{Binding Kind}" Value="Custom">
-                                                                <Setter Property="Visibility" Value="Visible"/>
-                                                            </DataTrigger>
-                                                        </Style.Triggers>
-                                                    </Style>
-                                                </Button.Style>
-                                            </Button>
-                                            <Button Content="삭제" Command="{Binding DataContext.RemoveCustomHeaderButtonCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}" Grid.Column="9" Padding="8,2">
-                                                <Button.Style>
-                                                    <Style TargetType="Button" BasedOn="{StaticResource FluentSecondaryButtonStyle}">
-                                                        <Setter Property="Visibility" Value="Collapsed"/>
-                                                        <Style.Triggers>
-                                                            <DataTrigger Binding="{Binding Kind}" Value="Custom">
-                                                                <Setter Property="Visibility" Value="Visible"/>
-                                                            </DataTrigger>
-                                                        </Style.Triggers>
-                                                    </Style>
-                                                </Button.Style>
-                                            </Button>
-                                        </Grid>
+        <convc:HeaderButtonSelectionConverter x:Key="HeaderButtonSelection"/>
+        <convc:HeaderButtonIconFontSizeConverter x:Key="HeaderButtonIconFontSize"/>
+        <convc:HeaderButtonIconFontWeightConverter x:Key="HeaderButtonIconFontWeight"/>
+        <DataTemplate x:Key="HeaderButtonChipTemplate">
+            <Button Focusable="True"
+                    Width="36"
+                    Height="32"
+                    Margin="1"
+                    Padding="0"
+                    Background="Transparent"
+                    BorderThickness="0"
+                    Cursor="Hand"
+                    Command="{Binding DataContext.SelectHeaderButtonCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                    CommandParameter="{Binding}"
+                    ToolTip="{Binding EffectiveTooltip}"
+                    AutomationProperties.Name="{Binding EffectiveAccessibleName}">
+                <Button.Style>
+                    <Style TargetType="Button">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding Visible}" Value="False">
+                                <Setter Property="Opacity" Value="0.35"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Button.Style>
+                <Button.Template>
+                    <ControlTemplate TargetType="Button">
+                        <Grid>
+                            <Grid>
+                                <Grid.Visibility>
+                                    <MultiBinding Converter="{StaticResource HeaderButtonSelection}">
+                                        <Binding Path="Id"/>
+                                        <Binding RelativeSource="{RelativeSource AncestorType=Window}" Path="DataContext.SelectedHeaderButtonId"/>
+                                    </MultiBinding>
+                                </Grid.Visibility>
+                                <Border Background="{DynamicResource KeyFgHold}" Opacity="0.18" CornerRadius="6"/>
+                                <Border BorderBrush="{DynamicResource KeyFgHold}" BorderThickness="2" CornerRadius="6" IsHitTestVisible="False"/>
+                            </Grid>
+                            <Border x:Name="ChipBody"
+                                    Width="32"
+                                    Height="28"
+                                    CornerRadius="4"
+                                    Background="Transparent"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center">
+                                <Grid>
+                                    <TextBlock Text="{Binding EffectiveIconText}"
+                                               HorizontalAlignment="Center"
+                                               VerticalAlignment="Center"
+                                               FontSize="{Binding EffectiveIconText, Converter={StaticResource HeaderButtonIconFontSize}}"
+                                               FontWeight="{Binding EffectiveIconText, Converter={StaticResource HeaderButtonIconFontWeight}}"
+                                               Foreground="{DynamicResource TitleFg}"
+                                               IsHitTestVisible="False"/>
+                                    <Rectangle Stroke="{DynamicResource TitleFg}"
+                                               StrokeThickness="1"
+                                               StrokeDashArray="2,2"
+                                               Opacity="0.55"
+                                               RadiusX="4"
+                                               RadiusY="4"
+                                               Margin="0.5"
+                                               IsHitTestVisible="False"
+                                               Visibility="{Binding Visible, Converter={StaticResource InvBoolToVis}}"/>
+                                </Grid>
+                            </Border>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="ChipBody" Property="Background" Value="{DynamicResource HeaderBarHoverBg}"/>
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                                <Setter TargetName="ChipBody" Property="Background" Value="{DynamicResource HeaderBarHoverBg}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Button.Template>
+            </Button>
         </DataTemplate>
         </ResourceDictionary>
     </Window.Resources>
@@ -338,21 +276,127 @@
                 <TabItem Header="상단바" AutomationProperties.Name="상단바 설정 탭">
                     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                         <StackPanel Margin="8,10,8,10">
-                            <TextBlock Text="좌측 상단바" Style="{StaticResource SectionTitleStyle}"/>
-                            <TextBlock Text="상단바 버튼은 좌측·우측 쪽별로 관리합니다. 각 버튼의 표시를 켜고 끌 수 있고, 같은쪽 안의 표시 순서를 조정할 수 있습니다." Foreground="{DynamicResource SettingsFgSub}" FontSize="{DynamicResource ScaledSettingsSubFontSize}" TextWrapping="Wrap"/>
-                            <TextBlock Text="접기와 닫기 버튼은 항상 우측 끝에 고정되며, 화면 맨 오른쪽부터는 닫기 → 접기 순서로 보입니다." Foreground="{DynamicResource SettingsFgSub}" FontSize="{DynamicResource ScaledSettingsSubFontSize}" Margin="0,0,0,2" TextWrapping="Wrap"/>
-                            <TextBlock Text="상단바의 버튼 없는 빈 칸은 더블 클릭으로 접기/펼치기를, 가운데 드래그 핸들은 더블 클릭으로 창을 좌우 중앙으로 배치합니다. 더블 클릭 시간은 윈도우 설정을 따릅니다." Foreground="{DynamicResource SettingsFgSub}" FontSize="{DynamicResource ScaledSettingsSubFontSize}" Margin="0,0,0,8" TextWrapping="Wrap"/>
-                            <ItemsControl ItemsSource="{Binding LeftHeaderButtons}"
-                            ItemTemplate="{StaticResource HeaderButtonRowTemplate}"/>
-
-                            <Separator Background="{DynamicResource SettingsHighlight}" Margin="0,16,0,16"/>
-                            <TextBlock Text="우측 상단바" Style="{StaticResource SectionTitleStyle}"/>
-                            <ItemsControl ItemsSource="{Binding RightHeaderButtons}"
-                            ItemTemplate="{StaticResource HeaderButtonRowTemplate}"/>
+                            <TextBlock Text="상단바 미리보기" Style="{StaticResource SectionTitleStyle}"/>
+                            <Border Background="{DynamicResource KeyboardBg}" BorderBrush="{DynamicResource SettingsBorder}" BorderThickness="1" CornerRadius="12">
+                                <StackPanel>
+                                    <Grid MinHeight="40" Margin="10,4,10,3">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0" Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center">
+                                            <TextBlock Text="AltKey" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TitleFg}" Opacity="0.9" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                            <Grid VerticalAlignment="Center">
+                                                <ItemsControl ItemsSource="{Binding LeftHeaderButtons}" ItemTemplate="{StaticResource HeaderButtonChipTemplate}" VerticalAlignment="Center">
+                                                    <ItemsControl.ItemsPanel>
+                                                        <ItemsPanelTemplate>
+                                                            <StackPanel Orientation="Horizontal"/>
+                                                        </ItemsPanelTemplate>
+                                                    </ItemsControl.ItemsPanel>
+                                                </ItemsControl>
+                                                <TextBlock Text="표시할 버튼 없음" FontSize="10.5" Foreground="{DynamicResource TitleFg}" Opacity="0.38" VerticalAlignment="Center" Margin="2,0,0,0" HorizontalAlignment="Left" IsHitTestVisible="False" Visibility="{Binding HasLeftHeaderButtons, Converter={StaticResource InvBoolToVis}}"/>
+                                            </Grid>
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="1" Orientation="Horizontal" Opacity="0.5" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="10,0,2,0">
+                                            <TextBlock Text="&#x2190;" FontSize="10" Foreground="{DynamicResource TitleFg}" Width="12" TextAlignment="Center" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                            <TextBlock Text="&#x2191;" FontSize="10" Foreground="{DynamicResource TitleFg}" Width="12" TextAlignment="Center" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                            <Border Width="18" Height="4" Background="{DynamicResource TitleFg}" CornerRadius="2,0,0,2" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                    </Grid>
+                                    <Rectangle Height="1" Stroke="{DynamicResource SettingsBorder}" StrokeThickness="1" StrokeDashArray="2,2" Opacity="0.5" Margin="10,0"/>
+                                    <Grid MinHeight="40" Margin="10,3,10,4">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0" Orientation="Horizontal" Opacity="0.5" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="0,0,10,0">
+                                            <Border Width="18" Height="4" Background="{DynamicResource TitleFg}" CornerRadius="0,2,2,0" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                            <TextBlock Text="&#x2193;" FontSize="10" Foreground="{DynamicResource TitleFg}" Width="12" TextAlignment="Center" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                            <TextBlock Text="&#x2192;" FontSize="10" Foreground="{DynamicResource TitleFg}" Width="12" TextAlignment="Center" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                            <Grid VerticalAlignment="Center">
+                                                <ItemsControl ItemsSource="{Binding RightHeaderButtons}" ItemTemplate="{StaticResource HeaderButtonChipTemplate}" VerticalAlignment="Center">
+                                                    <ItemsControl.ItemsPanel>
+                                                        <ItemsPanelTemplate>
+                                                            <StackPanel Orientation="Horizontal"/>
+                                                        </ItemsPanelTemplate>
+                                                    </ItemsControl.ItemsPanel>
+                                                </ItemsControl>
+                                                <TextBlock Text="표시할 버튼 없음" FontSize="10.5" Foreground="{DynamicResource TitleFg}" Opacity="0.38" VerticalAlignment="Center" Margin="2,0,0,0" HorizontalAlignment="Left" IsHitTestVisible="False" Visibility="{Binding HasRightHeaderButtons, Converter={StaticResource InvBoolToVis}}"/>
+                                            </Grid>
+                                            <StackPanel Orientation="Horizontal" Opacity="0.55" VerticalAlignment="Center" Margin="10,0,0,0" IsHitTestVisible="False">
+                                                <Border Width="32" Height="28" VerticalAlignment="Center">
+                                                    <TextBlock Text="&#x25B2;" FontSize="10" Foreground="{DynamicResource TitleFg}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                </Border>
+                                                <Border Width="32" Height="28" CornerRadius="0,12,12,0" VerticalAlignment="Center">
+                                                    <TextBlock Text="&#x2715;" FontSize="14" Foreground="{DynamicResource TitleFg}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                </Border>
+                                            </StackPanel>
+                                        </StackPanel>
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+                            <TextBlock Text="칩을 클릭해 선택하면 순서·좌우·표시·편집 툴바가 여기 나타납니다." Foreground="{DynamicResource SettingsFgSub}" FontSize="{DynamicResource ScaledSettingsSubFontSize}" Margin="2,10,2,0" Visibility="{Binding HasSelectedHeaderButton, Converter={StaticResource InvBoolToVis}}"/>
+                            <Border Margin="0,10,0,0" Padding="10,8" CornerRadius="8" Background="{DynamicResource SettingsHighlight}" BorderBrush="{DynamicResource SettingsBorder}" BorderThickness="1" Visibility="{Binding HasSelectedHeaderButton, Converter={StaticResource BoolToVis}}">
+                                <StackPanel>
+                                    <WrapPanel>
+                                        <Button Content="◀ 순서" Command="{Binding MoveHeaderButtonUpCommand}" CommandParameter="{Binding SelectedHeaderButton}" IsEnabled="{Binding CanMoveSelectedHeaderButtonUp}" Style="{StaticResource SettingsActionButtonStyle}" Margin="0,2,6,2" AutomationProperties.Name="순서 위로 이동"/>
+                                        <Button Content="순서 ▶" Command="{Binding MoveHeaderButtonDownCommand}" CommandParameter="{Binding SelectedHeaderButton}" IsEnabled="{Binding CanMoveSelectedHeaderButtonDown}" Style="{StaticResource SettingsActionButtonStyle}" Margin="0,2,6,2" AutomationProperties.Name="순서 아래로 이동"/>
+                                        <Border Width="1" Margin="4,4" Background="{DynamicResource SettingsBorder}"/>
+                                        <Button Command="{Binding ToggleHeaderButtonPositionCommand}" CommandParameter="{Binding SelectedHeaderButton}" Margin="0,2,6,2" AutomationProperties.Name="좌측 또는 우측으로 이동">
+                                            <Button.Style>
+                                                <Style TargetType="Button" BasedOn="{StaticResource SettingsActionButtonStyle}">
+                                                    <Setter Property="Content" Value="◄ 좌측으로"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding SelectedHeaderButton.Position}" Value="Left">
+                                                            <Setter Property="Content" Value="우측으로 ►"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Button.Style>
+                                        </Button>
+                                        <Border Width="1" Margin="4,4" Background="{DynamicResource SettingsBorder}"/>
+                                        <Button Command="{Binding ToggleSelectedHeaderButtonVisibilityCommand}" Margin="0,2,6,2" AutomationProperties.Name="표시 켜기 또는 끄기">
+                                            <Button.Style>
+                                                <Style TargetType="Button" BasedOn="{StaticResource SettingsActionButtonStyle}">
+                                                    <Setter Property="Content" Value="표시 끄기"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding SelectedHeaderButton.Visible}" Value="False">
+                                                            <Setter Property="Content" Value="표시 켜기"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Button.Style>
+                                        </Button>
+                                        <StackPanel Orientation="Horizontal">
+                                            <StackPanel.Style>
+                                                <Style TargetType="StackPanel">
+                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding SelectedHeaderButton.Kind}" Value="Custom">
+                                                            <Setter Property="Visibility" Value="Visible"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </StackPanel.Style>
+                                            <Border Width="1" Margin="4,4" Background="{DynamicResource SettingsBorder}"/>
+                                            <Button Content="편집" Command="{Binding EditCustomHeaderButtonCommand}" CommandParameter="{Binding SelectedHeaderButton}" Style="{StaticResource SettingsActionButtonStyle}" Margin="0,2,6,2"/>
+                                            <Button Content="복제" Command="{Binding DuplicateCustomHeaderButtonCommand}" CommandParameter="{Binding SelectedHeaderButton}" Style="{StaticResource SettingsActionButtonStyle}" Margin="0,2,6,2"/>
+                                            <Button Content="삭제" Command="{Binding RemoveCustomHeaderButtonCommand}" CommandParameter="{Binding SelectedHeaderButton}" Style="{StaticResource FluentDangerButtonStyle}" Padding="12,8" Margin="0,2,6,2"/>
+                                        </StackPanel>
+                                    </WrapPanel>
+                                    <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                                        <TextBlock Text="{Binding SelectedHeaderButton.EffectiveIconText}" FontSize="14" Foreground="{DynamicResource SettingsFg}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                        <TextBlock Text="{Binding SelectedHeaderButtonDetail}" Foreground="{DynamicResource SettingsFgSub}" FontSize="{DynamicResource ScaledSettingsSubFontSize}" TextWrapping="Wrap" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
 
                             <Separator Background="{DynamicResource SettingsHighlight}" Margin="0,16,0,16"/>
                             <TextBlock Text="상세 편집 진입" Style="{StaticResource SectionTitleStyle}"/>
-                            <TextBlock Text="새 항목 추가는 아래 버튼으로, 기존 항목 수정은 각 행의 편집 버튼으로 독립 편집기를 엽니다." Foreground="{DynamicResource SettingsFgSub}" FontSize="{DynamicResource ScaledSettingsSubFontSize}" Margin="0,0,0,8" TextWrapping="Wrap"/>
+                            <TextBlock Text="새 항목 추가는 아래 버튼으로, 기존 항목 수정은 칩 선택 후 툴바의 편집 버튼으로 독립 편집기를 엽니다." Foreground="{DynamicResource SettingsFgSub}" FontSize="{DynamicResource ScaledSettingsSubFontSize}" Margin="0,0,0,10" TextWrapping="Wrap"/>
                             <TextBlock Text="{Binding HeaderButtonLimitSummary}" Foreground="{DynamicResource SettingsFgSub}" FontSize="{DynamicResource ScaledSettingsSubFontSize}" TextWrapping="Wrap" Margin="0,0,0,8"/>
                             <Button Content="새 커스텀 단축키 추가"
                                     Command="{Binding AddCustomHeaderButtonCommand}"

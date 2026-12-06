@@ -155,6 +155,37 @@ public partial class SettingsViewModel : ObservableObject
     [ObservableProperty]
     private ObservableCollection<HeaderButtonConfig> headerButtons = [];
 
+    private HeaderButtonConfig? _selectedHeaderButton;
+
+    public HeaderButtonConfig? SelectedHeaderButton
+    {
+        get => _selectedHeaderButton;
+        set
+        {
+            if (ReferenceEquals(_selectedHeaderButton, value))
+                return;
+            _selectedHeaderButton = value;
+            RaiseHeaderButtonSelectionChanged();
+        }
+    }
+
+    public string? SelectedHeaderButtonId => SelectedHeaderButton?.Id;
+
+    public bool HasSelectedHeaderButton => SelectedHeaderButton is not null;
+
+    public bool HasLeftHeaderButtons => LeftHeaderButtons.Any();
+
+    public bool HasRightHeaderButtons => RightHeaderButtons.Any();
+
+    public bool CanMoveSelectedHeaderButtonUp =>
+        SelectedHeaderButton is { } item && HasSameSideNeighbor(item, up: true);
+
+    public bool CanMoveSelectedHeaderButtonDown =>
+        SelectedHeaderButton is { } item && HasSameSideNeighbor(item, up: false);
+
+    public string SelectedHeaderButtonDetail =>
+        SelectedHeaderButton is { } item ? BuildHeaderButtonDetail(item) : "";
+
     public IEnumerable<HeaderButtonConfig> LeftHeaderButtons =>
         HeaderButtons.Where(button => button.Position == "Left");
 
@@ -973,11 +1004,65 @@ public partial class SettingsViewModel : ObservableObject
 
     private void RaiseHeaderButtonCollectionChanged()
     {
+        var selectedId = SelectedHeaderButton?.Id;
+
         OnPropertyChanged(nameof(LeftHeaderButtons));
         OnPropertyChanged(nameof(RightHeaderButtons));
+        OnPropertyChanged(nameof(HasLeftHeaderButtons));
+        OnPropertyChanged(nameof(HasRightHeaderButtons));
         OnPropertyChanged(nameof(CustomHeaderButtonCount));
         OnPropertyChanged(nameof(CanAddMoreCustomHeaderButtons));
         OnPropertyChanged(nameof(HeaderButtonLimitSummary));
+
+        SelectedHeaderButton = selectedId is null
+            ? null
+            : HeaderButtons.FirstOrDefault(button => button.Id == selectedId);
+        RaiseHeaderButtonSelectionChanged();
+    }
+
+    private void RaiseHeaderButtonSelectionChanged()
+    {
+        OnPropertyChanged(nameof(SelectedHeaderButton));
+        OnPropertyChanged(nameof(SelectedHeaderButtonId));
+        OnPropertyChanged(nameof(HasSelectedHeaderButton));
+        OnPropertyChanged(nameof(CanMoveSelectedHeaderButtonUp));
+        OnPropertyChanged(nameof(CanMoveSelectedHeaderButtonDown));
+        OnPropertyChanged(nameof(SelectedHeaderButtonDetail));
+    }
+
+    private bool HasSameSideNeighbor(HeaderButtonConfig item, bool up)
+    {
+        var buttons = HeaderButtons.ToList();
+        var index = buttons.FindIndex(button => ReferenceEquals(button, item));
+        if (index < 0)
+            return false;
+
+        var side = HeaderButtonConfig.NormalizePosition(item.Position);
+        var step = up ? -1 : 1;
+        for (var next = index + step; next >= 0 && next < buttons.Count; next += step)
+        {
+            if (HeaderButtonConfig.NormalizePosition(buttons[next].Position) == side)
+                return true;
+        }
+
+        return false;
+    }
+
+    private string BuildHeaderButtonDetail(HeaderButtonConfig item)
+    {
+        var side = HeaderButtonConfig.NormalizePosition(item.Position);
+        var sideName = side == "Left" ? "좌측" : "우측";
+        var sameSide = HeaderButtons
+            .Where(button => HeaderButtonConfig.NormalizePosition(button.Position) == side)
+            .ToList();
+        var ordinal = sameSide.FindIndex(button => ReferenceEquals(button, item)) + 1;
+        var kind = item.Kind == HeaderButtonKind.BuiltIn ? "내장" : "커스텀";
+        var visibility = item.Visible ? "표시 중" : "숨김";
+        var action = item.Kind == HeaderButtonKind.Custom
+            ? $" · 실행: {DescribeHeaderButtonAction(item)}"
+            : $" · {item.EffectiveTooltip}";
+
+        return $"{item.DisplayName} · {kind} · {sideName} {ordinal}번째 · {visibility}{action}";
     }
 
     private bool TryValidateHeaderButtonLayout()
@@ -1001,7 +1086,7 @@ public partial class SettingsViewModel : ObservableObject
         RaiseHeaderButtonCollectionChanged();
     }
 
-    private static void ShowHeaderButtonSideLimitMessage(string sideName, int maxCount)
+    protected virtual void ShowHeaderButtonSideLimitMessage(string sideName, int maxCount)
     {
         WpfMsgBox.Show(
             $"상단바 {sideName}에는 최대 {maxCount}개까지만 표시할 수 있습니다.\n초과 항목은 위치를 바꾸거나 표시를 꺼 주세요.",
@@ -1024,8 +1109,10 @@ public partial class SettingsViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private void MoveHeaderButtonUp(HeaderButtonConfig item)
+    private void MoveHeaderButtonUp(HeaderButtonConfig? item)
     {
+        if (item is null) return;
+
         var moved = HeaderButtonConfig.MoveWithinSide(HeaderButtons.ToList(), item.Id, up: true);
         if (moved.Select(button => button.Id).SequenceEqual(HeaderButtons.Select(button => button.Id)))
             return;
@@ -1036,8 +1123,10 @@ public partial class SettingsViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private void MoveHeaderButtonDown(HeaderButtonConfig item)
+    private void MoveHeaderButtonDown(HeaderButtonConfig? item)
     {
+        if (item is null) return;
+
         var moved = HeaderButtonConfig.MoveWithinSide(HeaderButtons.ToList(), item.Id, up: false);
         if (moved.Select(button => button.Id).SequenceEqual(HeaderButtons.Select(button => button.Id)))
             return;
@@ -1055,6 +1144,28 @@ public partial class SettingsViewModel : ObservableObject
         HeaderButtons = new ObservableCollection<HeaderButtonConfig>(moved);
         RaiseHeaderButtonCollectionChanged();
 
+        SaveHeaderButtons();
+    }
+
+    [RelayCommand]
+    private void SelectHeaderButton(HeaderButtonConfig? item)
+    {
+        SelectedHeaderButton = SelectedHeaderButton is not null
+            && item is not null
+            && SelectedHeaderButton.Id == item.Id
+            ? null
+            : item;
+    }
+
+    [RelayCommand]
+    private void ToggleSelectedHeaderButtonVisibility()
+    {
+        if (SelectedHeaderButton is not { } item)
+            return;
+
+        item.Visible = !item.Visible;
+        HeaderButtons = new ObservableCollection<HeaderButtonConfig>(HeaderButtons);
+        RaiseHeaderButtonCollectionChanged();
         SaveHeaderButtons();
     }
 
