@@ -22,6 +22,7 @@
 | feature-clipboard-favorites-chips | `docs/archive/feature-clipboard-favorites-chips/` | 완료 |
 | feature-clipboard-redesign | `docs/archive/feature-clipboard-redesign/` | 완료 |
 | feature-focus-tracker | `docs/archive/feature-focus-tracker.md` | 완료 |
+| feature-header-tab-preview | `docs/archive/feature-header-tab-preview/` | 완료 |
 | feature-ime-detection | `docs/archive/feature-ime-detection/` | 완료 |
 | feature-input-clipboard-bugs | `docs/archive/feature-input-clipboard-bugs/` | 완료 |
 | feature-input-toggle-unification | `docs/archive/feature-input-toggle-unification/` | 완료 |
