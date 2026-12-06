@@ -1,0 +1,641 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>설정 · 상단바 탭 UI 개선 목업</title>
+<style>
+  body {
+    margin: 0;
+    font-family: "Segoe UI", "Malgun Gothic", system-ui, sans-serif;
+    color: var(--foreground, #e8e8ee);
+    background: transparent;
+    padding: 12px 4px 24px;
+  }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+  .ctl-group {
+    display: flex;
+    gap: 0;
+    border: 1px solid var(--border, #444);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .ctl-group button {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: var(--muted-foreground, #aaa);
+    padding: 7px 12px;
+    font-size: 13px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .ctl-group button + button { border-left: 1px solid var(--border, #444); }
+  .ctl-group button.on {
+    background: var(--accent, #C4B5FD);
+    color: #1a1a24;
+    font-weight: 600;
+  }
+  .stats {
+    font-size: 12.5px;
+    color: var(--muted-foreground, #999);
+    margin-left: auto;
+    font-variant-numeric: tabular-nums;
+  }
+  .legend {
+    font-size: 12px;
+    color: var(--muted-foreground, #999);
+    margin: 0 0 10px;
+    line-height: 1.5;
+  }
+  .legend .sw { display: inline-block; vertical-align: -2px; margin: 0 3px 0 10px; }
+
+  .app-window {
+    width: 694px;
+    max-width: 100%;
+    background: #16161f;
+    border: 1px solid rgba(255,255,255,0.14);
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 8px 28px rgba(0,0,0,0.35);
+  }
+  .app-titlebar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 14px 0;
+    color: #eeffffff;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .tabs {
+    display: flex;
+    gap: 2px;
+    padding: 8px 10px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.12);
+    overflow-x: auto;
+  }
+  .tabs .tab {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: rgba(255,255,255,0.62);
+    font-family: inherit;
+    font-size: 13px;
+    padding: 8px 12px 9px;
+    cursor: default;
+    border-radius: 6px 6px 0 0;
+    white-space: nowrap;
+  }
+  .tabs .tab.on {
+    color: #fff;
+    background: rgba(255,255,255,0.10);
+    box-shadow: inset 0 -2px 0 #C4B5FD;
+    font-weight: 600;
+  }
+  .tab-body { padding: 12px 16px 16px; }
+  .section-title {
+    color: rgba(255,255,255,0.93);
+    font-size: 13.5px;
+    font-weight: 600;
+    margin: 4px 0 6px;
+  }
+  .hint {
+    color: rgba(255,255,255,0.55);
+    font-size: 12px;
+    line-height: 1.55;
+    margin: 0 0 8px;
+  }
+  .sep { border: 0; border-top: 1px solid rgba(255,255,255,0.12); margin: 14px 0; }
+
+  .sbtn {
+    appearance: none;
+    font-family: inherit;
+    font-size: 12.5px;
+    color: rgba(255,255,255,0.9);
+    background: rgba(255,255,255,0.10);
+    border: 1px solid rgba(255,255,255,0.18);
+    border-radius: 6px;
+    padding: 6px 10px;
+    min-height: 30px;
+    cursor: pointer;
+  }
+  .sbtn:hover { background: rgba(255,255,255,0.16); }
+  .sbtn:disabled { opacity: 0.45; cursor: default; }
+  .sbtn.primary { background: #4A6FA5CC; border-color: rgba(255,255,255,0.25); }
+  .sbtn.danger { color: #ffb4b4; border-color: rgba(255,120,120,0.35); background: rgba(255,90,90,0.10); }
+  .sbtn.danger:hover { background: rgba(255,90,90,0.18); }
+
+  .rowlist .row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    font-size: 12.5px;
+    color: rgba(255,255,255,0.9);
+  }
+  .rowlist .row:last-child { border-bottom: 0; }
+  .row .icon-chip {
+    width: 36px; height: 28px;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(255,255,255,0.10);
+    border: 1px solid rgba(255,255,255,0.20);
+    border-radius: 6px;
+    font-size: 14px;
+    flex: none;
+  }
+  .row .nm { flex: 1; min-width: 0; }
+  .row .nm .sub { color: rgba(255,255,255,0.5); font-size: 11px; }
+  .row .badge {
+    font-size: 10.5px;
+    color: rgba(255,255,255,0.6);
+    background: rgba(255,255,255,0.10);
+    border-radius: 4px;
+    padding: 2px 6px;
+    flex: none;
+  }
+  .row input[type=checkbox] { accent-color: #C4B5FD; width: 15px; height: 15px; flex: none; }
+  .row .mini { padding: 3px 6px; font-size: 11px; min-height: 24px; }
+
+  .bar-panel {
+    background: rgba(38,38,40,0.92);
+    border: 1px solid rgba(255,255,255,0.10);
+    border-radius: 12px;
+    padding: 0;
+    overflow: hidden;
+  }
+  .bar-row {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    min-height: 40px;
+    padding: 4px 10px;
+    flex-wrap: wrap;
+  }
+  .bar-row + .bar-row { border-top: 1px dashed rgba(255,255,255,0.07); }
+  .bar-row .side-cap {
+    font-size: 10.5px;
+    color: rgba(255,255,255,0.38);
+    margin-right: 6px;
+    flex: none;
+    letter-spacing: 0.02em;
+  }
+  .bar-row .title-mark {
+    font-size: 11px;
+    font-weight: 600;
+    color: #e6e6e6;
+    margin-right: 8px;
+    flex: none;
+    opacity: 0.9;
+  }
+  .furn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0 2px 0 10px;
+    opacity: 0.5;
+    flex: none;
+  }
+  .farrow { font-size: 10px; color: #e6e6e6; width: 12px; text-align: center; }
+  .pill-half { width: 18px; height: 4px; background: #e6e6e6; }
+  .pill-half.pl { border-radius: 2px 0 0 2px; }
+  .pill-half.pr { border-radius: 0 2px 2px 0; }
+
+  .chip {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    font-family: inherit;
+    width: 32px; height: 28px;
+    flex: none;
+    display: flex; align-items: center; justify-content: center;
+    color: #e6e6e6;
+    font-size: 14px;
+    border-radius: 4px;
+    cursor: pointer;
+    position: relative;
+    padding: 0;
+  }
+  .chip.txt { font-size: 11.5px; font-weight: 600; }
+  .chip:hover { background: rgba(95,95,97,0.8); }
+  .chip.sel {
+    background: rgba(196,181,253,0.18);
+    box-shadow: 0 0 0 2px #C4B5FD;
+  }
+  .chip.hidden-btn {
+    opacity: 0.35;
+    outline: 1px dashed rgba(255,255,255,0.55);
+    outline-offset: -1px;
+  }
+  .chip.fixed { cursor: default; opacity: 0.55; }
+  .chip.fixed:hover { background: transparent; }
+  .chip.close-fixed { border-radius: 0 12px 12px 0; }
+
+  .sel-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+    margin-top: 10px;
+    padding: 8px 10px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 8px;
+    min-height: 34px;
+  }
+  .sel-toolbar .detail {
+    width: 100%;
+    font-size: 11.5px;
+    color: rgba(255,255,255,0.6);
+    margin-top: 2px;
+  }
+  .sel-toolbar .vsep { width: 1px; align-self: stretch; background: rgba(255,255,255,0.14); margin: 2px 4px; }
+  .placeholder {
+    font-size: 12px;
+    color: rgba(255,255,255,0.45);
+    padding: 10px 4px 2px;
+  }
+
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 26px;
+    transform: translateX(-50%) translateY(20px);
+    background: #26262e;
+    color: #f0f0f5;
+    border: 1px solid rgba(255,255,255,0.2);
+    padding: 9px 14px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.22s ease;
+    max-width: 90vw;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.45);
+    z-index: 50;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  .notes {
+    margin-top: 16px;
+    font-size: 12.5px;
+    line-height: 1.65;
+    color: var(--muted-foreground, #999);
+    max-width: 694px;
+  }
+  .notes b { color: var(--foreground, #ddd); }
+  .notes ul { margin: 4px 0 10px; padding-left: 18px; }
+</style>
+</head>
+<body>
+
+<div class="controls">
+  <div class="ctl-group" id="viewToggle">
+    <button data-view="A">A · 현재 (행 목록)</button>
+    <button data-view="B" class="on">B · 제안 (미리보기 + 탭 선택)</button>
+  </div>
+  <div class="ctl-group" id="scenarioToggle">
+    <button data-sc="current" class="on">내 현재 설정</button>
+    <button data-sc="full">좌·우 모두 8개</button>
+    <button data-sc="hidden">숨긴 버튼 있음</button>
+  </div>
+  <div class="stats" id="stats"></div>
+</div>
+
+<div class="legend" id="legendB">
+  1줄 = 좌측 그룹 + 오른쪽 끝 ←↑ + 드래그 바 좌반쪽 · 2줄 = 드래그 바 우반쪽 + ↓→ + 우측 그룹 + 접기/닫기(고정) — 줄 사이 별도 구획 없음 ·
+  미리보기 칩 = 실제 상단바 비율(32×28) ·
+  <span class="sw" style="width:14px;height:14px;border-radius:3px;box-shadow:0 0 0 2px #C4B5FD;background:rgba(196,181,253,0.18);"></span>보라 테두리 = 선택됨 ·
+  <span class="sw" style="width:14px;height:14px;border-radius:3px;border:1px dashed rgba(255,255,255,0.55);opacity:0.5;"></span>점선 흐림 = 표시 꺼짐(클릭하면 다시 켜짐) ·
+  칩 클릭 한 번 → 아래 툴바에서 순서·좌우·표시·편집
+</div>
+<div class="legend" id="legendA" style="display:none;">
+  현재 UI: 버튼마다 행 1개 — 체크박스(표시), 아이콘, 이름/툴팁, 종류 배지, 좌우 토글, ▲▼, 커스텀은 편집·복제·삭제.
+  행이 많아질수록 스크롤이 길어지고 "실제 상단바와 어떻게 보이는지" 한눈에 알 수 없음.
+</div>
+
+<div class="app-window">
+  <div class="app-titlebar">설정</div>
+  <div class="tabs">
+    <span class="tab">외형</span>
+    <span class="tab on">상단바</span>
+    <span class="tab">동작</span>
+    <span class="tab">보조기능</span>
+    <span class="tab">AI 도구</span>
+    <span class="tab">고급 설정</span>
+  </div>
+  <div class="tab-body" id="tabBody"></div>
+</div>
+
+<div class="notes">
+  <b>설계 메모 (목업 기준)</b>
+  <ul>
+    <li>2줄 분할 = 드래그 바 기준 렌더 분할 — 줄 사이에 별도 구획을 두지 않음. 1줄의 오른쪽 끝에 ←↑ + 필(드래그 바) 좌반쪽, 2줄의 왼쪽 시작에 필 우반쪽 + ↓→를 이어 붙임 (2026-12-06 사용자 피드백 반영).</li>
+    <li>변경은 즉시 저장되고 실제 상단바가 라이브로 바뀜 (ConfigChanged → RebuildHeaderButtons 기존 경로 재사용) — 미리보기가 WYSIWYG 검증 수단이 됨.</li>
+    <li>칩 시각 크기는 실제와 동일(32×28)이지만 구현 시 히트 영역은 ≥32 확보 (터치 우선). 순서 이동은 탭 선택 + 툴바 (드래그&amp;드롭 아님).</li>
+    <li>속성 편집은 커스텀 버튼만 — 칩 클릭 후 [편집] → 기존 AltKey.Tools 편집기 IPC 실행 (인라인 편집기 아님). 내장 버튼은 표시 토글·순서·좌우만.</li>
+    <li>접근성: 각 칩에 AutomationProperties.Name = 접근성 이름, 선택 툴바도 포커스 가능. 행 목록의 이름·툴팁 정보는 선택 시 상세 행으로 유지.</li>
+    <li>미해결: 행 목록을 완전히 제거할지 (제안: 제거 + 선택 상세로 대체), 숨김 칩 표현(점선/흐림)이 충분한지.</li>
+  </ul>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const MAX_LEFT = 8, MAX_RIGHT = 8, MAX_CUSTOM = 10;
+
+const SCENARIOS = {
+  current: () => [
+    B('ScratchPad','✏️','빠른 메모','빠른 메모 열기','left',true),
+    B('Ai','✨','AI','AI 텍스트 처리','left',true),
+    C('🎙️','받아쓰기','left'),
+    C('Ā','모두 선택','left'),
+    C('✂️','잘라내기','left'),
+    C('📝','복사','left'),
+    C('📋','붙여넣기','left'),
+    C('P↟','Page Up','right'),
+    C('P↡','Page Down','right'),
+    B('Clipboard','📋','클립보드','클립보드 열기','right',true),
+    B('AutoComplete','제안','자동완성','자동완성 토글','right',true),
+    B('Osk','⌨','화면 키보드','화면 키보드 열기/닫기','right',true),
+    B('Settings','⚙','설정','설정 열기','right',true),
+  ],
+  full: () => [
+    B('ScratchPad','✏️','빠른 메모','빠른 메모 열기','left',true),
+    B('Ai','✨','AI','AI 텍스트 처리','left',true),
+    C('🎙️','받아쓰기','left'),
+    C('Ā','모두 선택','left'),
+    C('✂️','잘라내기','left'),
+    C('📝','복사','left'),
+    C('📋','붙여넣기','left'),
+    C('🔍','찾기','left'),
+    C('P↟','Page Up','right'),
+    C('P↡','Page Down','right'),
+    B('Clipboard','📋','클립보드','클립보드 열기','right',true),
+    B('AutoComplete','제안','자동완성','자동완성 토글','right',true),
+    B('Osk','⌨','화면 키보드','화면 키보드 열기/닫기','right',true),
+    B('Settings','⚙','설정','설정 열기','right',true),
+    C('🔇','음소거','right'),
+    C('🖼️','그림 판','right'),
+  ],
+  hidden: () => [
+    B('ScratchPad','✏️','빠른 메모','빠른 메모 열기','left',false),
+    B('Ai','✨','AI','AI 텍스트 처리','left',false),
+    C('🎙️','받아쓰기','left',true),
+    C('Ā','모두 선택','left',true),
+    C('✂️','잘라내기','left',false),
+    C('📝','복사','left',true),
+    C('📋','붙여넣기','left',true),
+    C('P↟','Page Up','right',false),
+    C('P↡','Page Down','right',true),
+    B('Clipboard','📋','클립보드','클립보드 열기','right',true),
+    B('AutoComplete','제안','자동완성','자동완성 토글','right',true),
+    B('Osk','⌨','화면 키보드','화면 키보드 열기/닫기','right',true),
+    B('Settings','⚙','설정','설정 열기','right',true),
+  ],
+};
+
+function B(id, icon, name, tip, side, vis) {
+  return { id, kind: 'builtin', icon, name, tip, side, vis, txt: ['제안','P↟','P↡','Ā'].includes(icon) };
+}
+function C(icon, tip, side, vis = true) {
+  return { id: 'custom-' + Math.random().toString(36).slice(2, 8), kind: 'custom', icon, name: tip, tip, side, vis, txt: false };
+}
+
+let state = { view: 'B', scenario: 'current', buttons: [], sel: null };
+
+function loadScenario() {
+  state.buttons = SCENARIOS[state.scenario]();
+  state.sel = null;
+  render();
+}
+
+function sideButtons(side) { return state.buttons.filter(b => b.side === side); }
+function visibleCount(side) { return sideButtons(side).filter(b => b.vis).length; }
+function customCount() { return state.buttons.filter(b => b.kind === 'custom').length; }
+
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(t._h);
+  t._h = setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+function select(id) {
+  state.sel = (state.sel === id) ? null : id;
+  render();
+}
+
+function moveOrder(id, dir) {
+  const arr = state.buttons;
+  const b = arr.find(x => x.id === id);
+  if (!b) return;
+  const sameSide = arr.filter(x => x.side === b.side);
+  const i = sameSide.indexOf(b);
+  const j = i + dir;
+  if (j < 0 || j >= sameSide.length) return;
+  const other = sameSide[j];
+  const ai = arr.indexOf(b), bi = arr.indexOf(other);
+  arr[ai] = other; arr[bi] = b;
+  render();
+}
+
+function toggleSide(id) {
+  const arr = state.buttons;
+  const i = arr.findIndex(x => x.id === id);
+  if (i < 0) return;
+  const b = arr[i];
+  const dst = b.side === 'left' ? 'right' : 'left';
+  const limit = dst === 'left' ? MAX_LEFT : MAX_RIGHT;
+  if (b.vis && visibleCount(dst) >= limit) {
+    toast(dst === 'left' ? '좌측에는 최대 8개까지만 표시할 수 있습니다.' : '우측에는 최대 8개까지만 표시할 수 있습니다.');
+    return;
+  }
+  arr.splice(i, 1);
+  b.side = dst;
+  arr.push(b);
+  render();
+}
+
+function toggleVisible(id) {
+  const b = state.buttons.find(x => x.id === id);
+  if (!b) return;
+  if (!b.vis) { b.vis = true; render(); return; }
+  const limit = b.side === 'left' ? MAX_LEFT : MAX_RIGHT;
+  if (visibleCount(b.side) >= limit) {
+    toast(b.side === 'left' ? '좌측 표시 한도(8개)를 채우고 있어 순서를 바꿔 주세요.' : '우측 표시 한도(8개)를 채우고 있어 순서를 바꿔 주세요.');
+    return;
+  }
+  b.vis = false;
+  render();
+}
+
+function editCustom(id) {
+  toast('AltKey.Tools 상단바 단축키 편집기(별도 창)를 IPC로 엽니다 — 목업 시뮬레이션');
+}
+
+function duplicateCustom(id) {
+  const arr = state.buttons;
+  const i = arr.findIndex(x => x.id === id);
+  if (i < 0) return;
+  if (customCount() >= MAX_CUSTOM) { toast('커스텀 단축키 최대 10개.'); return; }
+  const src = arr[i];
+  const copy = { ...src, id: 'custom-' + Math.random().toString(36).slice(2, 8), name: src.name + ' 복사본', tip: src.tip + ' 복사본' };
+  arr.splice(i + 1, 0, copy);
+  state.sel = copy.id;
+  render();
+}
+
+function removeCustom(id) {
+  const i = state.buttons.findIndex(x => x.id === id);
+  if (i < 0) return;
+  const b = state.buttons[i];
+  state.buttons.splice(i, 1);
+  if (state.sel === id) state.sel = null;
+  toast('삭제됨: ' + b.name + ' (목업 — 시나리오 버튼으로 다시 불러오기)');
+  render();
+}
+
+function addCustom() {
+  if (customCount() >= MAX_CUSTOM) { toast('커스텀 단축키 최대 10개.'); return; }
+  const nb = { id: 'custom-' + Math.random().toString(36).slice(2, 8), kind: 'custom', icon: '새', name: '새 상단바 단축키', tip: '새 상단바 단축키', side: 'right', vis: true, txt: false };
+  const idx = state.buttons.findIndex(x => x.id === 'Settings');
+  if (idx >= 0) state.buttons.splice(idx, 0, nb); else state.buttons.push(nb);
+  state.sel = nb.id;
+  toast('새 커스텀 단축키 추가 — 편집기(AltKey.Tools)에서 속성을 정합니다 (목업)');
+  render();
+}
+
+function chipHtml(b, fixed = false, cls = '') {
+  const sel = state.sel === b.id ? ' sel' : '';
+  const hid = (!b.vis && !fixed) ? ' hidden-btn' : '';
+  const txt = b.txt ? ' txt' : '';
+  const title = b.name + (b.tip && b.tip !== b.name ? ' — ' + b.tip : '');
+  const click = fixed ? '' : ` onclick="select('${b.id}')"`;
+  return `<button class="chip${txt}${sel}${hid}${cls}${fixed ? ' fixed' : ''}"${click} aria-label="${title}" title="${title}">${b.icon}</button>`;
+}
+
+function renderPreview() {
+  const left = sideButtons('left');
+  const right = sideButtons('right');
+  const leftHtml = left.map(b => chipHtml(b)).join('');
+  const rightHtml = right.map(b => chipHtml(b)).join('');
+  return `
+  <div class="section-title">상단바 미리보기</div>
+  <p class="hint">현재 설정 그대로의 상단바입니다. 드래그 바를 기준으로 렌더를 좌·우 2줄로 나눴습니다 — 1줄의 오른쪽 끝과 2줄의 왼쪽 시작이 드래그 바의 좌·우반쪽으로 이어집니다. 칩을 클릭하면 선택되고 아래에 편집 툴바가 나타납니다. 변경은 즉시 저장되어 실제 상단바에 바로 반영됩니다.</p>
+  <div class="bar-panel">
+    <div class="bar-row">
+      <span class="title-mark">AltKey</span>
+      ${leftHtml || '<span class="side-cap">표시할 버튼 없음</span>'}
+      <span class="furn" aria-hidden="true"><span class="farrow">←</span><span class="farrow">↑</span><span class="pill-half pl"></span></span>
+    </div>
+    <div class="bar-row">
+      <span class="furn" aria-hidden="true"><span class="pill-half pr"></span><span class="farrow">↓</span><span class="farrow">→</span></span>
+      ${rightHtml || '<span class="side-cap">표시할 버튼 없음</span>'}
+      ${chipHtml({ id: '__collapse', icon: '▲', name: '접기 펼치기 (고정)', tip: '', side: 'right', vis: true, txt: false }, true)}
+      ${chipHtml({ id: '__close', icon: '✕', name: '닫기 (고정)', tip: '', side: 'right', vis: true, txt: false }, true, ' close-fixed')}
+    </div>
+  </div>
+  ${toolbarHtml()}`;
+}
+
+function toolbarHtml() {
+  const b = state.buttons.find(x => x.id === state.sel);
+  if (!b) return `<div class="placeholder">칩을 클릭해 선택하면 순서·좌우·표시·편집 툴바가 여기 나타납니다.</div>`;
+  const sameSide = sideButtons(b.side);
+  const idx = sameSide.indexOf(b);
+  const posLabel = b.side === 'left' ? '우측으로 ►' : '◄ 좌측으로';
+  const customBtns = b.kind === 'custom'
+    ? `<span class="vsep"></span>
+       <button class="sbtn" onclick="editCustom('${b.id}')">편집</button>
+       <button class="sbtn" onclick="duplicateCustom('${b.id}')">복제</button>
+       <button class="sbtn danger" onclick="removeCustom('${b.id}')">삭제</button>`
+    : '';
+  return `
+  <div class="sel-toolbar" role="toolbar" aria-label="선택한 상단바 버튼 편집">
+    <button class="sbtn" ${idx <= 0 ? 'disabled' : ''} onclick="moveOrder('${b.id}',-1)">◀ 순서</button>
+    <button class="sbtn" ${idx >= sameSide.length - 1 ? 'disabled' : ''} onclick="moveOrder('${b.id}',1)">순서 ▶</button>
+    <span class="vsep"></span>
+    <button class="sbtn" onclick="toggleSide('${b.id}')">${posLabel}</button>
+    <span class="vsep"></span>
+    <button class="sbtn" onclick="toggleVisible('${b.id}')">${b.vis ? '표시 끄기' : '표시 켜기'}</button>
+    ${customBtns}
+    <div class="detail">${b.icon} <b style="color:rgba(255,255,255,0.85)">${b.name}</b> · ${b.kind === 'builtin' ? '내장' : '커스텀'} · ${b.side === 'left' ? '좌측' : '우측'} ${idx + 1}번 · ${b.vis ? '표시 중' : '숨김'}${b.kind === 'custom' ? ' · 실행: ' + b.tip : ''}</div>
+  </div>`;
+}
+
+function renderRows() {
+  const rowHtml = (b) => {
+    const sub = b.kind === 'builtin' ? b.tip : b.name;
+    return `<div class="row">
+      <input type="checkbox" ${b.vis ? 'checked' : ''} aria-label="${b.name} 표시" onchange="toggleVisible('${b.id}')">
+      <span class="icon-chip">${b.icon}</span>
+      <span class="nm">${b.name}<br><span class="sub">${sub}</span></span>
+      <span class="badge">${b.kind === 'builtin' ? '기본' : '커스텀'}</span>
+      <button class="sbtn mini" onclick="toggleSide('${b.id}')">${b.side === 'left' ? '◄ 우측 ►' : '◄ 좌측 ►'}</button>
+      <button class="sbtn mini" onclick="moveOrder('${b.id}',-1)">▲</button>
+      <button class="sbtn mini" onclick="moveOrder('${b.id}',1)">▼</button>
+      ${b.kind === 'custom' ? `<button class="sbtn mini" onclick="editCustom('${b.id}')">편집</button>
+      <button class="sbtn mini" onclick="duplicateCustom('${b.id}')">복제</button>
+      <button class="sbtn mini danger" onclick="removeCustom('${b.id}')">삭제</button>` : ''}
+    </div>`;
+  };
+  const sideSection = (side, title) => `
+    <div class="section-title">${title}</div>
+    <div class="rowlist">${sideButtons(side).map(rowHtml).join('') || '<div class="placeholder">없음</div>'}</div>`;
+  return `
+    ${sideSection('left', '좌측 상단바')}
+    <hr class="sep">
+    ${sideSection('right', '우측 상단바')}
+    <hr class="sep">
+    ${detailEntryHtml()}`;
+}
+
+function detailEntryHtml() {
+  return `
+    <div class="section-title">상세 편집 진입</div>
+    <p class="hint">새 항목 추가는 아래 버튼으로, 기존 항목 수정은 각 행의 편집 버튼으로 독립 편집기(AltKey.Tools)를 엽니다.</p>
+    <p class="hint">커스텀 단축키 최대 ${MAX_CUSTOM}개, 상단바 좌우 각 ${MAX_LEFT}개까지 표시할 수 있습니다.</p>
+    <button class="sbtn primary" onclick="addCustom()">새 커스텀 단축키 추가</button>`;
+}
+
+function renderViewB() {
+  return `
+    ${renderPreview()}
+    <hr class="sep">
+    ${detailEntryHtml()}`;
+}
+
+function render() {
+  const body = document.getElementById('tabBody');
+  body.innerHTML = state.view === 'A' ? renderRows() : renderViewB();
+  document.getElementById('legendA').style.display = state.view === 'A' ? '' : 'none';
+  document.getElementById('legendB').style.display = state.view === 'B' ? '' : 'none';
+  const vis = state.buttons.filter(b => b.vis).length;
+  document.getElementById('stats').textContent =
+    `좌측 ${visibleCount('left')}/${MAX_LEFT} · 우측 ${visibleCount('right')}/${MAX_RIGHT} · 커스텀 ${customCount()}/${MAX_CUSTOM} · 표시 중 ${vis}개`;
+  document.querySelectorAll('#viewToggle button').forEach(b => b.classList.toggle('on', b.dataset.view === state.view));
+  document.querySelectorAll('#scenarioToggle button').forEach(b => b.classList.toggle('on', b.dataset.sc === state.scenario));
+}
+
+document.getElementById('viewToggle').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  state.view = b.dataset.view; render();
+});
+document.getElementById('scenarioToggle').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  state.scenario = b.dataset.sc; loadScenario();
+});
+
+loadScenario();
+</script>
+</body>
+</html>
