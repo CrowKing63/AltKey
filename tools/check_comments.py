@@ -10,6 +10,8 @@ TARGET_EXTS = {'.cs', '.xaml', '.csproj', '.ps1', '.py', '.yml', '.yaml'}
 def try_string_cs(text, i):
     ch = text[i]
     if ch == '"':
+        if text[i:i + 3] == '"""':
+            return consume_raw(text, i, '')
         return consume_dq(text, i, '')
     if ch == "'":
         return consume_char(text, i, '')
