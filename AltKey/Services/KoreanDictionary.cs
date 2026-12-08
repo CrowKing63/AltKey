@@ -293,6 +293,15 @@ public class KoreanDictionary
             var decomposed = composer.Current.Normalize(NormalizationForm.FormD);
             if (decomposed.Length == 3) map[decomposed[2]] = consonant.ToString();
         }
+
+        for (int i = 0; i < Jongseong28.Length; i++)
+        {
+            var consonant = Jongseong28[i].ToString();
+            if (!IsCompoundJongseong(consonant)) continue;
+            char syllable = (char)('\uAC00' + i + 1);
+            var decomposed = syllable.ToString().Normalize(NormalizationForm.FormD);
+            if (decomposed.Length == 3) map[decomposed[2]] = consonant;
+        }
         return map;
     }
 

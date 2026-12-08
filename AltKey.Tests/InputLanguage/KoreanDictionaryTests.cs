@@ -266,4 +266,28 @@ public class KoreanDictionaryTests
         dict.RecordBigram("안녕", "하세요");
         Assert.True(dict.BigramStore.Contains("안녕", "하세요"));
     }
+
+    [Fact]
+    public void GetSuggestions_with_pieup_sios_coda_includes_split_reading_continuations()
+    {
+        var dict = new KoreanDictionaryTestable();
+
+        var suggestions = dict.GetSuggestions("\uc786", 10);
+
+        Assert.Contains("\uc785\uc0ac", suggestions);
+        Assert.Contains("\uc785\uc2dc", suggestions);
+        Assert.Contains("\uc785\uc0ac\ud558\ub2e4", suggestions);
+    }
+
+    [Fact]
+    public void GetSuggestions_with_rieul_hieuh_coda_includes_split_reading_continuations()
+    {
+        var dict = new KoreanDictionaryTestable();
+
+        var suggestions = dict.GetSuggestions("\uc783", 10);
+
+        Assert.Contains("\uc77c\ud558\ub2e4", suggestions);
+        Assert.Contains("\uc77c\ud68c\uc6a9", suggestions);
+        Assert.Contains("\uc783\ub2e4", suggestions);
+    }
 }
