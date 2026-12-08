@@ -11,6 +11,8 @@ public class KoreanDictionary
     private const string Jongseong28 = "ㄱㄲㄳㄴㄵㄶㄷㄹㄺㄻㄼㄽㄾㄿㅀㅁㅂㅄㅅㅆㅇㅈㅊㅋㅌㅍㅎ";
     private const int BigramBoost = 3;
 
+    private static readonly Dictionary<char, string> CompatibilityJamoMap = BuildCompatibilityJamoMap();
+
     private readonly WordFrequencyStore _userStore;
     private readonly BigramFrequencyStore _bigramStore;
     private readonly IReadOnlyList<string> _builtIn;
@@ -117,7 +119,7 @@ public class KoreanDictionary
         char lastSyllable = prefix[^1];
         if (lastSyllable < '\uAC00' || lastSyllable > '\uD7A3') return null;
 
-        var map = BuildCompatibilityJamoMap();
+        var map = CompatibilityJamoMap;
         var nfd = lastSyllable.ToString().Normalize(NormalizationForm.FormD);
         if (nfd.Length != 3 || !map.TryGetValue(nfd[0], out var choseong)
             || !map.TryGetValue(nfd[1], out var jungseong)
@@ -181,7 +183,7 @@ public class KoreanDictionary
         char lastSyllable = prefix[^1];
         if (lastSyllable < '\uAC00' || lastSyllable > '\uD7A3') return [prefix];
 
-        var map = BuildCompatibilityJamoMap();
+        var map = CompatibilityJamoMap;
         var nfd = lastSyllable.ToString().Normalize(NormalizationForm.FormD);
         if (nfd.Length < 2 || !map.TryGetValue(nfd[0], out var choseong)
             || !map.TryGetValue(nfd[1], out var jungseong))
