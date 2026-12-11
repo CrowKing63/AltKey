@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>설정 세그먼트 컨트롤 전환 목업</title>
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; }
+.surface {
+  font-family: 'Segoe UI', 'Malgun Gothic', system-ui, sans-serif;
+  padding: 20px 16px 24px;
+  background: var(--bg);
+  color: var(--fg);
+}
+.surface.light {
+  --bg: #F7F7FA; --fg: #141420; --fg-sub: #3A3A46; --fg-hint: #666674;
+  --highlight: #F1F1F5; --border: #C9CAD3;
+  --accent: #4F7FC4; --accent-fg: #FFFFFF;
+  --card: #FFFFFF;
+}
+.surface.dark {
+  --bg: #141420; --fg: #FFFFFF; --fg-sub: rgba(255,255,255,.67); --fg-hint: rgba(255,255,255,.45);
+  --highlight: rgba(255,255,255,.10); --border: rgba(255,255,255,.28);
+  --accent: #6FA5E0; --accent-fg: #0B1020;
+  --card: rgba(255,255,255,.05);
+}
+.topbar { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 16px; }
+h1 { font-size: 17px; margin: 0 0 4px; font-weight: 600; }
+.sub { font-size: 12.5px; color: var(--fg-sub); margin: 0; }
+.theme-switch { display: flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; flex: 0 0 auto; }
+.theme-btn { font: inherit; font-size: 12.5px; padding: 7px 14px; border: 0; background: transparent; color: var(--fg-sub); cursor: pointer; min-height: 32px; }
+.theme-btn.active { background: var(--accent); color: var(--accent-fg); font-weight: 600; }
+h2 { font-size: 14px; font-weight: 600; margin: 22px 0 10px; }
+.cols { display: flex; gap: 12px; flex-wrap: wrap; }
+.col { flex: 1 1 300px; background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+.col.wide { flex: 1 1 100%; }
+.col-head { font-size: 13px; font-weight: 600; margin-bottom: 8px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+.col-note { font-size: 11.5px; color: var(--fg-hint); margin-top: 10px; line-height: 1.55; }
+.row { display: flex; align-items: center; gap: 10px; min-height: 40px; cursor: pointer; user-select: none; }
+.cb-box { width: 18px; height: 18px; border-radius: 4px; border: 1.5px solid var(--border); background: var(--highlight); flex: 0 0 auto; display: flex; align-items: center; justify-content: center; }
+.row.checked .cb-box { background: var(--accent); border-color: var(--accent); }
+.cb-check { width: 10px; height: 10px; opacity: 0; }
+.row.checked .cb-check { opacity: 1; }
+.seg { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: var(--highlight); }
+.seg-cell { font: inherit; font-size: 12.5px; padding: 7px 12px; min-height: 34px; border: 0; background: transparent; color: var(--fg-sub); cursor: pointer; white-space: nowrap; }
+.seg-cell + .seg-cell { border-left: 1px solid var(--border); }
+.seg-cell.sel { background: var(--accent); color: var(--accent-fg); font-weight: 600; }
+.seg-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; min-height: 44px; }
+.seg-label { font-size: 13px; color: var(--fg-sub); flex: 0 0 auto; }
+.seg-note { font-size: 11.5px; color: var(--fg-hint); flex: 1 1 100%; margin: -2px 0 4px; }
+.radio-demo { display: flex; gap: 16px; flex-wrap: wrap; }
+.radio-item { display: flex; align-items: center; gap: 7px; font-size: 13px; min-height: 32px; }
+.radio-dot { width: 16px; height: 16px; border-radius: 50%; border: 1.5px solid var(--border); background: var(--highlight); position: relative; flex: 0 0 auto; }
+.radio-item.on .radio-dot { border-color: var(--accent); }
+.radio-item.on .radio-dot::after { content: ''; position: absolute; top: 3px; left: 3px; right: 3px; bottom: 3px; border-radius: 50%; background: var(--accent); }
+.foot { margin-top: 20px; font-size: 11.5px; color: var(--fg-hint); line-height: 1.6; }
+.foot div { margin-top: 2px; }
+</style>
+</head>
+<body>
+<div class="surface light" id="surface">
+  <div class="topbar">
+    <div>
+      <h1>설정 세그먼트 컨트롤 전환 목업</h1>
+      <p class="sub">모든 컨트롤은 클릭해서 바꿔볼 수 있습니다. 색은 Light/Dark 테마의 실제 값을 씁니다.</p>
+    </div>
+    <div class="theme-switch">
+      <button class="theme-btn active" id="btnLight" type="button">라이트</button>
+      <button class="theme-btn" id="btnDark" type="button">다크</button>
+    </div>
+  </div>
+
+  <h2>켜기/끄기 — 체크박스 (현재) vs 2-option 세그먼트 (제안)</h2>
+  <div class="cols">
+    <div class="col">
+      <div class="col-head">현재: 체크박스</div>
+      <div class="row checked" data-toggle="cb"><span class="cb-box"><svg class="cb-check" viewBox="0 0 10 10"><path d="M1.5 5 L4 7.5 L8.5 2.5" stroke="#FFFFFF" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg></span><span>항상 위에 표시</span></div>
+      <div class="row" data-toggle="cb"><span class="cb-box"><svg class="cb-check" viewBox="0 0 10 10"><path d="M1.5 5 L4 7.5 L8.5 2.5" stroke="#FFFFFF" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg></span><span>유휴 시 더 흐리게</span></div>
+      <div class="row checked" data-toggle="cb"><span class="cb-box"><svg class="cb-check" viewBox="0 0 10 10"><path d="M1.5 5 L4 7.5 L8.5 2.5" stroke="#FFFFFF" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg></span><span>키 클릭 사운드</span></div>
+      <div class="col-note">네모 탭 타겟이 약 18px로 작습니다.</div>
+    </div>
+    <div class="col">
+      <div class="col-head">제안: 세그먼트 (켜기 | 끄기)</div>
+      <div class="row"><span style="min-width:110px">항상 위에 표시</span><span class="seg" data-seg><button class="seg-cell sel" type="button">켜기</button><button class="seg-cell" type="button">끄기</button></span></div>
+      <div class="row"><span style="min-width:110px">유휴 시 더 흐리게</span><span class="seg" data-seg><button class="seg-cell" type="button">켜기</button><button class="seg-cell sel" type="button">끄기</button></span></div>
+      <div class="row"><span style="min-width:110px">키 클릭 사운드</span><span class="seg" data-seg><button class="seg-cell sel" type="button">켜기</button><button class="seg-cell" type="button">끄기</button></span></div>
+      <div class="col-note">셀과 행이 32px 이상이라 터치 타겟이 큽니다. 테마·재질 등 다른 그룹과 컨트롤 언어가 같아집니다.</div>
+    </div>
+  </div>
+
+  <h2>라디오 그룹 → 세그먼트</h2>
+  <div class="col wide">
+    <div class="seg-row">
+      <span class="seg-label">테마 · 현재 (라디오)</span>
+      <span class="radio-demo">
+        <span class="radio-item"><span class="radio-dot"></span>시스템</span>
+        <span class="radio-item"><span class="radio-dot"></span>라이트</span>
+        <span class="radio-item on"><span class="radio-dot"></span>다크</span>
+        <span class="radio-item"><span class="radio-dot"></span>고대비</span>
+      </span>
+    </div>
+    <div class="seg-row">
+      <span class="seg-label">테마 · 제안 (세그먼트)</span>
+      <span class="seg" data-seg>
+        <button class="seg-cell" type="button">시스템</button>
+        <button class="seg-cell" type="button">라이트</button>
+        <button class="seg-cell sel" type="button">다크</button>
+        <button class="seg-cell" type="button">고대비</button>
+      </span>
+    </div>
+    <div class="seg-row">
+      <span class="seg-label">키 사운드 스타일</span>
+      <span class="seg" data-seg>
+        <button class="seg-cell sel" type="button">1</button>
+        <button class="seg-cell" type="button">2</button>
+        <button class="seg-cell" type="button">3</button>
+        <button class="seg-cell" type="button">4</button>
+        <button class="seg-cell" type="button">5</button>
+        <button class="seg-cell" type="button">6</button>
+        <button class="seg-cell" type="button">7</button>
+      </span>
+    </div>
+    <div class="seg-row">
+      <span class="seg-label">AI 텍스트 처리</span>
+      <span class="seg" data-seg>
+        <button class="seg-cell sel" type="button">로컬 모델 (CPU 전용)</button>
+        <button class="seg-cell" type="button">외부 API</button>
+      </span>
+    </div>
+    <div class="seg-row">
+      <span class="seg-label">LiveRegion 공지 모드</span>
+      <span class="seg" data-seg>
+        <button class="seg-cell" type="button">끄기</button>
+        <button class="seg-cell sel" type="button">선택만</button>
+        <button class="seg-cell" type="button">이동마다</button>
+      </span>
+      <span class="seg-note">현재 콤보박스는 영문 이름(Off/SelectionOnly/EveryMove)이 그대로 노출됩니다. 선택된 '선택만'은 기본값입니다.</span>
+    </div>
+    <div class="col-note">라벨 전체가 탭 타겟이 됩니다. 구현은 RadioButton을 세그먼트 셀로 스타일링하는 방식을 써서 키보드 포커스와 스크린 리더 공지를 보존합니다.</div>
+  </div>
+
+  <h2>서브 창 콤보 → 세그먼트 (라벨 문구는 제안)</h2>
+  <div class="col wide">
+    <div class="seg-row">
+      <span class="seg-label">탐색 범위 (포커스 가시화 창)</span>
+      <span class="seg" data-seg>
+        <button class="seg-cell sel" type="button">키만</button>
+        <button class="seg-cell" type="button">키+제안</button>
+        <button class="seg-cell" type="button">모든 컨트롤</button>
+      </span>
+      <span class="seg-note">현재 KeysOnly/KeysAndSuggestions/AllControls 영문 노출. 선택된 '키만'은 기본값입니다.</span>
+    </div>
+    <div class="seg-row">
+      <span class="seg-label">스캔 방식 (스위치 스캔 창)</span>
+      <span class="seg" data-seg>
+        <button class="seg-cell sel" type="button">순차</button>
+        <button class="seg-cell" type="button">행·열</button>
+        <button class="seg-cell" type="button">수동</button>
+      </span>
+      <span class="seg-note">현재 Linear/RowColumn/Manual 영문 노출. 선택된 '순차'는 기본값입니다.</span>
+    </div>
+    <div class="seg-row">
+      <span class="seg-label">제안 스캔 우선순위</span>
+      <span class="seg" data-seg>
+        <button class="seg-cell sel" type="button">제안 먼저</button>
+        <button class="seg-cell" type="button">제안 나중에</button>
+      </span>
+      <span class="seg-note">현재 BeforeKeyboard/AfterKeyboard 영문 노출. 선택된 '제안 먼저'는 기본값입니다.</span>
+    </div>
+    <div class="col-note">서브 창의 체크박스 4개(포커스 공지 1개, 스위치 스캔 3개)도 켜기/끄기 세그먼트로 같은 방식으로 바뀝니다.</div>
+  </div>
+
+  <div class="foot">
+    <div>선택/켜짐 상태의 강조색은 목업용 근사치이고, 실제 구현은 테마 브러시를 따릅니다.</div>
+    <div>모든 컨트롤의 탭 영역은 32px 이상으로 잡았습니다.</div>
+  </div>
+</div>
+<script>
+var surface = document.getElementById('surface');
+function setTheme(t) {
+  surface.classList.toggle('light', t === 'light');
+  surface.classList.toggle('dark', t === 'dark');
+  document.getElementById('btnLight').classList.toggle('active', t === 'light');
+  document.getElementById('btnDark').classList.toggle('active', t === 'dark');
+}
+document.getElementById('btnLight').addEventListener('click', function () { setTheme('light'); });
+document.getElementById('btnDark').addEventListener('click', function () { setTheme('dark'); });
+document.querySelectorAll('[data-toggle]').forEach(function (row) {
+  row.addEventListener('click', function () { row.classList.toggle('checked'); });
+});
+document.querySelectorAll('[data-seg]').forEach(function (seg) {
+  seg.querySelectorAll('.seg-cell').forEach(function (cell) {
+    cell.addEventListener('click', function () {
+      seg.querySelectorAll('.seg-cell').forEach(function (c) { c.classList.remove('sel'); });
+      cell.classList.add('sel');
+    });
+  });
+});
+</script>
+</body>
+</html>
