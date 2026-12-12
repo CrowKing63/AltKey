@@ -216,12 +216,10 @@
                                 <TextBlock Text="항상 위에 표시" Foreground="{DynamicResource SettingsFg}" FontWeight="SemiBold" VerticalAlignment="Center" TextWrapping="Wrap"/>
                             </DockPanel>
 
-                            <TextBlock Text="창 크기" Foreground="{DynamicResource SettingsFg}" FontWeight="SemiBold" Margin="0,0,0,4"/>
-                            <ctrl:NumericAdjuster Value="{Binding WindowScale}" Minimum="60" Maximum="200" Step="5" DecimalPlaces="0" UnitText="%"
+                            <ctrl:NumericAdjuster LabelText="창 크기" LabelWeight="SemiBold" Value="{Binding WindowScale}" Minimum="60" Maximum="200" Step="5" DecimalPlaces="0" UnitText="%"
                                                   Margin="0,0,0,16" KeyboardNavigation.TabIndex="19" AutomationProperties.Name="창 크기 백분율"/>
 
-                            <TextBlock Text="글자 크기" Foreground="{DynamicResource SettingsFg}" FontWeight="SemiBold" Margin="0,0,0,4"/>
-                            <ctrl:NumericAdjuster Value="{Binding KeyFontScalePercent}" Minimum="80" Maximum="220" Step="5" DecimalPlaces="0" UnitText="%"
+                            <ctrl:NumericAdjuster LabelText="글자 크기" LabelWeight="SemiBold" Value="{Binding KeyFontScalePercent}" Minimum="80" Maximum="220" Step="5" DecimalPlaces="0" UnitText="%"
                                                   Margin="0,0,0,16" KeyboardNavigation.TabIndex="20" AutomationProperties.Name="글자 크기 백분율"
                                                   ToolTip="키보드와 설정 창 글자 크기를 함께 조절합니다."/>
 
@@ -234,8 +232,7 @@
                                 </Border>
                                 <TextBlock Text="상시 투명도 사용" Foreground="{DynamicResource SettingsFg}" FontWeight="SemiBold" VerticalAlignment="Center" TextWrapping="Wrap"/>
                             </DockPanel>
-                            <TextBlock Text="상시 투명도" Foreground="{DynamicResource SettingsFgSub}" FontSize="{DynamicResource ScaledSettingsSubFontSize}" Margin="16,0,0,4"/>
-                            <ctrl:NumericAdjuster Value="{Binding OpacityActivePercent}" Minimum="10" Maximum="100" Step="5" DecimalPlaces="0" UnitText="%"
+                            <ctrl:NumericAdjuster LabelText="상시 투명도" Value="{Binding OpacityActivePercent}" Minimum="10" Maximum="100" Step="5" DecimalPlaces="0" UnitText="%"
                                                   IsEnabled="{Binding ActiveOpacityEnabled}"
                                                   Margin="16,0,0,16" KeyboardNavigation.TabIndex="23" AutomationProperties.Name="상시 투명도"/>
 
@@ -248,13 +245,11 @@
                                 </Border>
                                 <TextBlock Text="유휴 시 더 흐리게" Foreground="{DynamicResource SettingsFg}" FontWeight="SemiBold" VerticalAlignment="Center" TextWrapping="Wrap"/>
                             </DockPanel>
-                            <TextBlock Text="유휴 투명도" Foreground="{DynamicResource SettingsFgSub}" FontSize="{DynamicResource ScaledSettingsSubFontSize}" Margin="16,0,0,4"/>
-                            <ctrl:NumericAdjuster Value="{Binding OpacityIdlePercent}" Minimum="10" Maximum="{Binding IdleOpacityMaximumPercent}" Step="5" DecimalPlaces="0" UnitText="%"
+                            <ctrl:NumericAdjuster LabelText="유휴 투명도" Value="{Binding OpacityIdlePercent}" Minimum="10" Maximum="{Binding IdleOpacityMaximumPercent}" Step="5" DecimalPlaces="0" UnitText="%"
                                                   IsEnabled="{Binding CanEditIdleOpacity}"
                                                   Margin="16,0,0,8" KeyboardNavigation.TabIndex="26" AutomationProperties.Name="유휴 투명도"/>
 
-                            <TextBlock Text="유휴 전환 지연" Foreground="{DynamicResource SettingsFgSub}" FontSize="{DynamicResource ScaledSettingsSubFontSize}" Margin="16,0,0,4"/>
-                            <ctrl:NumericAdjuster Value="{Binding FadeDelaySec}" Minimum="1" Maximum="30" Step="1" DecimalPlaces="0" UnitText="초"
+                            <ctrl:NumericAdjuster LabelText="유휴 전환 지연" Value="{Binding FadeDelaySec}" Minimum="1" Maximum="30" Step="1" DecimalPlaces="0" UnitText="초"
                                                   IsEnabled="{Binding CanEditIdleOpacity}"
                                                   Margin="16,0,0,16" KeyboardNavigation.TabIndex="27" AutomationProperties.Name="유휴 전환 지연"/>
 
@@ -465,13 +460,11 @@
                                 </Border>
                                 <TextBlock Text="키 반복 입력 사용" Foreground="{DynamicResource SettingsFg}" FontWeight="SemiBold" VerticalAlignment="Center" TextWrapping="Wrap"/>
                             </DockPanel>
-                            <TextBlock Text="초기 지연" Foreground="{DynamicResource SettingsFgSub}" FontSize="{DynamicResource ScaledSettingsSubFontSize}" Margin="16,0,0,4"/>
-                            <ctrl:NumericAdjuster Value="{Binding KeyRepeatDelayMs}" Minimum="100" Maximum="1000" Step="50" DecimalPlaces="0" UnitText="ms"
+                            <ctrl:NumericAdjuster LabelText="초기 지연" Value="{Binding KeyRepeatDelayMs}" Minimum="100" Maximum="1000" Step="50" DecimalPlaces="0" UnitText="ms"
                                                   IsEnabled="{Binding KeyRepeatEnabled}"
                                                   Margin="16,0,0,8" KeyboardNavigation.TabIndex="40"/>
 
-                            <TextBlock Text="반복 간격" Foreground="{DynamicResource SettingsFgSub}" FontSize="{DynamicResource ScaledSettingsSubFontSize}" Margin="16,0,0,4"/>
-                            <ctrl:NumericAdjuster Value="{Binding KeyRepeatIntervalMs}" Minimum="20" Maximum="200" Step="10" DecimalPlaces="0" UnitText="ms"
+                            <ctrl:NumericAdjuster LabelText="반복 간격" Value="{Binding KeyRepeatIntervalMs}" Minimum="20" Maximum="200" Step="10" DecimalPlaces="0" UnitText="ms"
                                                   IsEnabled="{Binding KeyRepeatEnabled}"
                                                   Margin="16,0,0,16" KeyboardNavigation.TabIndex="41"/>
 
@@ -486,8 +479,7 @@
                                 </Border>
                                 <TextBlock Text="체류 클릭(Dwell Click)" Foreground="{DynamicResource SettingsFg}" FontWeight="SemiBold" VerticalAlignment="Center" TextWrapping="Wrap"/>
                             </DockPanel>
-                            <TextBlock Text="체류 시간" Foreground="{DynamicResource SettingsFgSub}" FontSize="{DynamicResource ScaledSettingsSubFontSize}" Margin="16,0,0,4"/>
-                            <ctrl:NumericAdjuster Value="{Binding DwellTimeMs}" Minimum="200" Maximum="3000" Step="100" DecimalPlaces="0" UnitText="ms"
+                            <ctrl:NumericAdjuster LabelText="체류 시간" Value="{Binding DwellTimeMs}" Minimum="200" Maximum="3000" Step="100" DecimalPlaces="0" UnitText="ms"
                                                   IsEnabled="{Binding DwellEnabled}"
                                                   Margin="16,0,0,16" KeyboardNavigation.TabIndex="44"/>
 
@@ -524,8 +516,7 @@
                                 <Button Content="초기화" Command="{Binding ResetSoundFileCommand}" Margin="4,0,0,0" Padding="8,4" KeyboardNavigation.TabIndex="55"
                                         Style="{StaticResource FluentSecondaryButtonStyle}"/>
                             </StackPanel>
-                            <TextBlock Text="크기" Foreground="{DynamicResource SettingsFgSub}" FontSize="{DynamicResource ScaledSettingsSubFontSize}" Margin="16,0,0,4"/>
-                            <ctrl:NumericAdjuster Value="{Binding SoundVolume}" Minimum="0" Maximum="100" Step="10" DecimalPlaces="0" UnitText="%"
+                            <ctrl:NumericAdjuster LabelText="크기" Value="{Binding SoundVolume}" Minimum="0" Maximum="100" Step="10" DecimalPlaces="0" UnitText="%"
                                                    IsEnabled="{Binding SoundEnabled}"
                                                    Margin="16,0,0,16" KeyboardNavigation.TabIndex="56"/>
                         </StackPanel>
@@ -553,8 +544,7 @@
                                 </Border>
                                 <TextBlock Text="마우스를 올려도 읽기" Foreground="{DynamicResource SettingsFg}" VerticalAlignment="Center" TextWrapping="Wrap"/>
                             </DockPanel>
-                            <TextBlock Text="음성 속도" Foreground="{DynamicResource SettingsFgSub}" FontSize="{DynamicResource ScaledSettingsSubFontSize}" Margin="16,0,0,4"/>
-                            <ctrl:NumericAdjuster Value="{Binding TtsRate}" Minimum="-5" Maximum="5" Step="1" DecimalPlaces="0"
+                            <ctrl:NumericAdjuster LabelText="음성 속도" Value="{Binding TtsRate}" Minimum="-5" Maximum="5" Step="1" DecimalPlaces="0"
                                                   IsEnabled="{Binding TtsEnabled}"
                                                   Margin="16,0,0,16" KeyboardNavigation.TabIndex="54"/>
 
@@ -699,9 +689,8 @@
                                             AutomationProperties.Name="로컬 모델 언로드"
                                             ToolTip="메모리에서 모델을 내려 RAM을 회수합니다. 다음 사용 시 다시 로드됩니다."/>
                                 </StackPanel>
-                                <TextBlock Text="모델 idle 언로드(분)" Foreground="{DynamicResource SettingsFgSub}" FontSize="{StaticResource ScaledSettingsSubFontSize}" Margin="0,8,0,2"/>
-                                <ctrl:NumericAdjuster Value="{Binding AiLocalIdleUnloadMinutes}" Minimum="0" Maximum="60" Step="1" DecimalPlaces="0"
-                                                     Margin="0,0,0,16"
+                                <ctrl:NumericAdjuster LabelText="모델 idle 언로드(분)" Value="{Binding AiLocalIdleUnloadMinutes}" Minimum="0" Maximum="60" Step="1" DecimalPlaces="0"
+                                                     Margin="0,8,0,16"
                                                      AutomationProperties.Name="로컬 모델 idle 언로드 대기 시간(분, 0=즉시 언로드)"/>
                             </StackPanel>
                         </StackPanel>

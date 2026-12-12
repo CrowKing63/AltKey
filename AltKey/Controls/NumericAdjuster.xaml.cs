@@ -86,6 +86,43 @@ public partial class NumericAdjuster : System.Windows.Controls.UserControl
             nameof(UnitText), typeof(string), typeof(NumericAdjuster),
             new PropertyMetadata(string.Empty));
 
+    public string LabelText
+    {
+        get => (string)GetValue(LabelTextProperty);
+        set => SetValue(LabelTextProperty, value);
+    }
+
+    public static readonly DependencyProperty LabelTextProperty =
+        DependencyProperty.Register(
+            nameof(LabelText), typeof(string), typeof(NumericAdjuster),
+            new PropertyMetadata(string.Empty, OnLabelChanged));
+
+    public FontWeight LabelWeight
+    {
+        get => (FontWeight)GetValue(LabelWeightProperty);
+        set => SetValue(LabelWeightProperty, value);
+    }
+
+    public static readonly DependencyProperty LabelWeightProperty =
+        DependencyProperty.Register(
+            nameof(LabelWeight), typeof(FontWeight), typeof(NumericAdjuster),
+            new PropertyMetadata(FontWeights.Normal, OnLabelChanged));
+
+    private static void OnLabelChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+    {
+        if (d is NumericAdjuster ctrl)
+            ctrl.ApplyLabel();
+    }
+
+    private void ApplyLabel()
+    {
+        if (LabelTextBlock == null) return;
+        var text = (string)GetValue(LabelTextProperty);
+        LabelTextBlock.Text = text;
+        LabelTextBlock.FontWeight = (FontWeight)GetValue(LabelWeightProperty);
+        LabelTextBlock.Visibility = string.IsNullOrWhiteSpace(text) ? Visibility.Collapsed : Visibility.Visible;
+    }
+
     public static readonly DependencyProperty DecimalPlacesProperty =
         DependencyProperty.Register(
             nameof(DecimalPlaces), typeof(int), typeof(NumericAdjuster),

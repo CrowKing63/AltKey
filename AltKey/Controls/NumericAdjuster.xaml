@@ -37,23 +37,38 @@
     </UserControl.Resources>
     <Grid>
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="Auto"/>
             <ColumnDefinition Width="*"/>
             <ColumnDefinition Width="Auto"/>
         </Grid.ColumnDefinitions>
 
-        <Button x:Name="DecreaseButton"
-                Grid.Column="0"
-                Content="-"
-                Style="{StaticResource AdjustButtonStyle}"/>
+        <TextBlock x:Name="LabelTextBlock"
+                   Grid.Column="0"
+                   Foreground="{DynamicResource SettingsFgSub}"
+                   FontSize="{StaticResource ScaledSettingsSubFontSize}"
+                   VerticalAlignment="Center"
+                   TextWrapping="Wrap"
+                   Visibility="Collapsed"/>
 
-        <TextBox x:Name="ValueTextBox"
-                 Grid.Column="1"
-                 Style="{StaticResource AdjustValueTextBoxStyle}"/>
+        <Grid Grid.Column="1" Width="160">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
 
-        <Button x:Name="IncreaseButton"
-                Grid.Column="2"
-                Content="+"
-                Style="{StaticResource AdjustButtonStyle}"/>
+            <Button x:Name="DecreaseButton"
+                    Grid.Column="0"
+                    Content="-"
+                    Style="{StaticResource AdjustButtonStyle}"/>
+
+            <TextBox x:Name="ValueTextBox"
+                     Grid.Column="1"
+                     Style="{StaticResource AdjustValueTextBoxStyle}"/>
+
+            <Button x:Name="IncreaseButton"
+                    Grid.Column="2"
+                    Content="+"
+                    Style="{StaticResource AdjustButtonStyle}"/>
+        </Grid>
     </Grid>
 </UserControl>
