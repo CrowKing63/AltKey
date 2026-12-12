@@ -1,6 +1,6 @@
 # 설정 창 세그먼트 컨트롤 전환 계획
 
-상태: 계획 (구현 전)
+상태: 구현 완료 — 수동 검증 대기 (샌드박스 번들 전달 후 사용자 확인까지 커밋 보류)
 목업: 같은 폴더의 `mockup.html` (브라우저 인터랙션 + 렌더링 검증 완료)
 
 ## 배경
@@ -100,7 +100,7 @@
 ### 한글 라벨
 
 - LiveRegion (사용자 확정): 끄기 | 선택만 | 이동마다
-- 서브 창 (제안 — 오픈 질문):
+- 서브 창 (사용자 확정):
   - 탐색 범위: 키만 | 키+제안 | 모든 컨트롤
   - 스캔 방식: 순차 | 행·열 | 수동
   - 제안 스캔 우선순위: 제안 먼저 | 제안 나중에
@@ -112,7 +112,7 @@
 - TabIndex는 탭별 순차 재번호, 상대 순서 보존. 기존 중복(31 ×2 — 419/434, 50 ×2 — 529/542)과 AI 탭 라디오의 TabIndex 부재(597-605)를 같이 정리.
 - x:Name 앵커는 각 탭 첫 세그먼트의 첫 셀로 이동: AppearanceFirstFocusable(테마), BehaviorFirstFocusable(자동 실행 세그먼트 — 컨테이너에 Visibility 바인딩 유지, 숨겨진 셀은 IsVisible=false → FocusFirstControlInSelectedTab의 MoveFocus 폴백이 오늘과 동일하게 동작), A11yFirstFocusable(TTS), AdvancedFirstFocusable(TextBlock — 변경 없음). 코드 비하인드 로직(SettingsWindow.xaml.cs:69-95)은 수정 불필요.
 
-### 발견된 기존 결함 (이번에 함께 수정 — Judy 제안, 오픈 질문 4 참조)
+### 발견된 기존 결함 (이번에 함께 수정 — 사용자 확정)
 
 - OnThemeModeChanged(428-437)가 ThemeIsHighContrast 변경을 알리지 않는다 → 프로그램 방식으로 테마가 바뀌면 고대비 라디오가 갱신되지 않는다.
 - OnSoundPresetChanged(595-603)가 SoundIs* 변경을 알리지 않는다 → 프로그램 방식 SoundPreset 변경(불러오기/복원/마이그레이션) 시 사운드 스타일 라디오가 갱신되지 않는다.
@@ -160,6 +160,8 @@
 | AltKey/Views/FocusA11ySettingsWindow.xaml | 탐색 범위 콤보→세그먼트, 체크박스→세그먼트, InvBool 리소스 추가 |
 | AltKey/Views/SwitchScanSettingsWindow.xaml | 콤보 2→세그먼트, 체크박스 3→세그먼트, InvBool 리소스 추가 |
 | AltKey/ViewModels/SettingsViewModel.cs | enum 프록시 11개 + fan-out, enum 배열 프로퍼티 4개 삭제, 기존 결함 fan-out 2건 |
+| AltKey/Controls/SegmentFocusRing.cs | 신규 — 포커스 링을 키보드 포커스에서만 표시 (attached behavior) |
+| AltKey/Converters/SegmentSizeConverter.cs | 신규 — 셀 크기 FontSize 비례 컨버터 |
 | docs/feature-settings-segment/mockup.html | 설계 ground truth (이번 커밋에 추가) |
 
 SettingsWindow.xaml.cs: 수정 없음 (핸들러·앵커 로직 유지).
@@ -187,11 +189,9 @@ SettingsWindow.xaml.cs: 수정 없음 (핸들러·앵커 로직 유지).
 
 ## 가정·오픈 질문
 
-1. 서브 창 라벨 문구 = 제안(키만 | 키+제안 | 모든 컨트롤 / 순차 | 행·열 | 수동 / 제안 먼저 | 제안 나중에) — 사용자 확정 필요.
-2. 켜기/끄기 세그먼트 = 그룹당 탭 정지 2개. 오늘 라디오 그룹도 셀 수만큼 탭 정지(테마 4개)라 같은 모델 — 1스톱 + 화살표 이동은 WPF 비표준 + 추가 작업. 기본안: 2스톱 유지.
-3. AltKey.Tools 범위 밖 (사용자 정의 범위 = 설정 메인 + 서브 2개).
-4. 기존 결함 fan-out 수정(ThemeIsHighContrast, SoundIs*) 포함 여부 — Judy 제안, 불필요하면 분리.
-5. 행 높이 증가(체크박스 행 ~30px → 세그먼트 행 ~44px) — 창은 ScrollViewer 기반이라 수용 가능. 밀도 변화는 사용자 시각 판단 항목.
+1. 켜기/끄기 세그먼트 = 그룹당 탭 정지 2개. 오늘 라디오 그룹도 셀 수만큼 탭 정지(테마 4개)라 같은 모델 — 1스톱 + 화살표 이동은 WPF 비표준 + 추가 작업. 기본안: 2스톱 유지.
+2. AltKey.Tools 범위 밖 (사용자 정의 범위 = 설정 메인 + 서브 2개).
+3. 행 높이 증가(체크박스 행 ~30px → 세그먼트 행 ~44px) — 창은 ScrollViewer 기반이라 수용 가능. 밀도 변화는 사용자 시각 판단 항목.
 
 ## 설계 결정 기록
 
@@ -201,4 +201,10 @@ SettingsWindow.xaml.cs: 수정 없음 (핸들러·앵커 로직 유지).
 - 2026-12-12 사용자: LiveRegion 공지 모드 = 세그먼트 + 한글 라벨(끄기 | 선택만 | 이동마다).
 - Judy 정정: LiveRegion을 최초 "동적 목록"으로 오분류 — 실제로는 고정 enum(SwitchScanAnnounceMode ×3). 동적 콤보는 기본 레이아웃(ObservableCollection)뿐 → 콤보 유지.
 - Judy: 선택 셀 브러시 = AccentBrush + SettingsFg(DataGridCell 선택 선례). ComboBoxItem의 Black 전경 하드코딩은 다크 테마에서 테마 안전하지 않아 미따름.
-- Judy: 기존 fan-out 결함(ThemeIsHighContrast, SoundIs*) 동반 수정 제안 — 사용자 승인 대기.
+- 2026-12-12 사용자: 서브 창 라벨 문구 Judy 제안 원문 확정 — 키만 | 키+제안 | 모든 컨트롤 / 순차 | 행·열 | 수동 / 제안 먼저 | 제안 나중에.
+- 2026-12-12 사용자: 기존 결함 fan-out 수정(ThemeIsHighContrast, SoundIs*) 포함 확정. (Judy 제안 → 승인)
+- 2026-12-12 Judy 구현 완료: 스타일 2종 + 메인 창 라디오 4그룹·체크박스 14개·LiveRegion 콤보·AI 라디오 세그먼트 전환, 서브 창 콤보 3·체크박스 4 전환, VM 프록시 11개 + fan-out 4조 + 결함 2건 + 배열 프로퍼티 4 삭제. TabIndex 중복(31×2, 50×2) 정리 + AI 탭 TabIndex 부여. 테스트 473/473 통과(신규 SettingsSegmentProxyTests 8개), 주석 검사 통과.
+- 2026-12-12 사용자 샌드박스 1차 확인 피드백 → 수정 3건:
+  - 검은 테두리 = 키보드 포커스 링(FocusRing, SettingsFg색). WPF가 마우스 클릭도 키보드 포커스로 처리해서 클릭한 셀에 링이 상시 잔존 → 마우스 입력 시에는 링 미표시, 키보드 포커스일 때만 표시(SegmentFocusRing attached behavior: 창 단위 마우스/키보드 입력 추적 + 셀 단위 ShowRing 트리거).
+  - 1줄 행 전환(라벨 좌 · 세그먼트 우, DockPanel — "항상 표시" 행 패턴): 테마, 재질, 사운드 스타일, LiveRegion 공지 모드, 탐색 범위, 스캔 방식, 제안 스캔 우선순위. 재질 행은 IsEnabled을 DockPanel로 올려 라벨까지 함께 비활성 시각화.
+  - 셀 크기 FontSize 비례화(SegmentSizeConverter: MinHeight=×2.5, Padding=×0.95/0.4, 컨테이너 Padding=×0.25) + 기본 축소(높이 34→30, 패딩 (14,6)→(11.4,4.8) @ base 12px). 폰트 배율(80~220%)에 따라 비례 확대/축소.

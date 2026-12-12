@@ -92,6 +92,9 @@ public partial class SettingsViewModel : ObservableObject
     private bool keyboardA11yNavigationEnabled;
     [ObservableProperty]
     private KeyboardA11yNavigationScope keyboardA11yNavigationScope = KeyboardA11yNavigationScope.KeysOnly;
+    public bool ScopeIsKeysOnly { get => KeyboardA11yNavigationScope == KeyboardA11yNavigationScope.KeysOnly; set { if (value) KeyboardA11yNavigationScope = KeyboardA11yNavigationScope.KeysOnly; } }
+    public bool ScopeIsKeysAndSuggestions { get => KeyboardA11yNavigationScope == KeyboardA11yNavigationScope.KeysAndSuggestions; set { if (value) KeyboardA11yNavigationScope = KeyboardA11yNavigationScope.KeysAndSuggestions; } }
+    public bool ScopeIsAllControls { get => KeyboardA11yNavigationScope == KeyboardA11yNavigationScope.AllControls; set { if (value) KeyboardA11yNavigationScope = KeyboardA11yNavigationScope.AllControls; } }
     [ObservableProperty]
     private bool keyboardA11yAnnounceFocus;
     [ObservableProperty]
@@ -115,6 +118,9 @@ public partial class SettingsViewModel : ObservableObject
     private bool switchScanTwoSwitch;
     [ObservableProperty]
     private SwitchScanMode switchScanMode = SwitchScanMode.Linear;
+    public bool ScanModeIsLinear { get => SwitchScanMode == SwitchScanMode.Linear; set { if (value) SwitchScanMode = SwitchScanMode.Linear; } }
+    public bool ScanModeIsRowColumn { get => SwitchScanMode == SwitchScanMode.RowColumn; set { if (value) SwitchScanMode = SwitchScanMode.RowColumn; } }
+    public bool ScanModeIsManual { get => SwitchScanMode == SwitchScanMode.Manual; set { if (value) SwitchScanMode = SwitchScanMode.Manual; } }
     [ObservableProperty]
     private int switchScanInitialDelayMs;
     [ObservableProperty]
@@ -137,12 +143,13 @@ public partial class SettingsViewModel : ObservableObject
     private bool switchScanIncludeSuggestions;
     [ObservableProperty]
     private SwitchScanSuggestionPriority switchScanSuggestionPriority = SwitchScanSuggestionPriority.BeforeKeyboard;
-    public Array SwitchScanModes => Enum.GetValues(typeof(SwitchScanMode));
-    public Array SwitchScanSuggestionPriorities => Enum.GetValues(typeof(SwitchScanSuggestionPriority));
-    public Array KeyboardA11yNavigationScopes => Enum.GetValues(typeof(KeyboardA11yNavigationScope));
-    public Array SwitchScanAnnounceModes => Enum.GetValues(typeof(SwitchScanAnnounceMode));
+    public bool PriorityIsBeforeKeyboard { get => SwitchScanSuggestionPriority == SwitchScanSuggestionPriority.BeforeKeyboard; set { if (value) SwitchScanSuggestionPriority = SwitchScanSuggestionPriority.BeforeKeyboard; } }
+    public bool PriorityIsAfterKeyboard { get => SwitchScanSuggestionPriority == SwitchScanSuggestionPriority.AfterKeyboard; set { if (value) SwitchScanSuggestionPriority = SwitchScanSuggestionPriority.AfterKeyboard; } }
     [ObservableProperty]
     private SwitchScanAnnounceMode switchScanAnnounceMode = SwitchScanAnnounceMode.SelectionOnly;
+    public bool AnnounceModeIsOff { get => SwitchScanAnnounceMode == SwitchScanAnnounceMode.Off; set { if (value) SwitchScanAnnounceMode = SwitchScanAnnounceMode.Off; } }
+    public bool AnnounceModeIsSelectionOnly { get => SwitchScanAnnounceMode == SwitchScanAnnounceMode.SelectionOnly; set { if (value) SwitchScanAnnounceMode = SwitchScanAnnounceMode.SelectionOnly; } }
+    public bool AnnounceModeIsEveryMove { get => SwitchScanAnnounceMode == SwitchScanAnnounceMode.EveryMove; set { if (value) SwitchScanAnnounceMode = SwitchScanAnnounceMode.EveryMove; } }
 
     [ObservableProperty] private string currentVersion = "";
 
@@ -433,6 +440,7 @@ public partial class SettingsViewModel : ObservableObject
         OnPropertyChanged(nameof(ThemeIsSystem));
         OnPropertyChanged(nameof(ThemeIsLight));
         OnPropertyChanged(nameof(ThemeIsDark));
+        OnPropertyChanged(nameof(ThemeIsHighContrast));
         OnPropertyChanged(nameof(IsMaterialEnabled));
     }
 
@@ -599,6 +607,13 @@ public partial class SettingsViewModel : ObservableObject
             SoundFilePath = "";
         _soundService.Configure(SoundEnabled, string.IsNullOrEmpty(SoundFilePath) ? null : SoundFilePath, SoundVolume, value);
         _configService.Update(c => c.SoundPreset = value);
+        OnPropertyChanged(nameof(SoundIsOne));
+        OnPropertyChanged(nameof(SoundIsTwo));
+        OnPropertyChanged(nameof(SoundIsThree));
+        OnPropertyChanged(nameof(SoundIsFour));
+        OnPropertyChanged(nameof(SoundIsFive));
+        OnPropertyChanged(nameof(SoundIsSix));
+        OnPropertyChanged(nameof(SoundIsSeven));
         if (value != 0) _soundService.Preview();
     }
 
@@ -662,6 +677,9 @@ public partial class SettingsViewModel : ObservableObject
      {
          if (_isLoading) return;
          _configService.Update(c => c.KeyboardA11yNavigationScope = value, "KeyboardA11yNavigationScope");
+         OnPropertyChanged(nameof(ScopeIsKeysOnly));
+         OnPropertyChanged(nameof(ScopeIsKeysAndSuggestions));
+         OnPropertyChanged(nameof(ScopeIsAllControls));
      }
 
      partial void OnKeyboardA11yAnnounceFocusChanged(bool value)
@@ -728,6 +746,9 @@ public partial class SettingsViewModel : ObservableObject
      {
          if (_isLoading) return;
          _configService.Update(c => c.SwitchScanMode = value);
+         OnPropertyChanged(nameof(ScanModeIsLinear));
+         OnPropertyChanged(nameof(ScanModeIsRowColumn));
+         OnPropertyChanged(nameof(ScanModeIsManual));
      }
 
      partial void OnSwitchScanInitialDelayMsChanged(int value)
@@ -800,12 +821,17 @@ public partial class SettingsViewModel : ObservableObject
      {
          if (_isLoading) return;
          _configService.Update(c => c.SwitchScanSuggestionPriority = value);
+         OnPropertyChanged(nameof(PriorityIsBeforeKeyboard));
+         OnPropertyChanged(nameof(PriorityIsAfterKeyboard));
      }
 
      partial void OnSwitchScanAnnounceModeChanged(SwitchScanAnnounceMode value)
      {
          if (_isLoading) return;
          _configService.Update(c => c.SwitchScanAnnounceMode = value);
+         OnPropertyChanged(nameof(AnnounceModeIsOff));
+         OnPropertyChanged(nameof(AnnounceModeIsSelectionOnly));
+         OnPropertyChanged(nameof(AnnounceModeIsEveryMove));
      }
 
 

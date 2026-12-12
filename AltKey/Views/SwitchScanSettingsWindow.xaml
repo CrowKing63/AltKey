@@ -2,10 +2,12 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="clr-namespace:AltKey.ViewModels"
+        xmlns:convc="clr-namespace:AltKey.Converters"
         xmlns:ctrl="clr-namespace:AltKey.Controls"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         mc:Ignorable="d"
+        ctrl:SegmentFocusRing.TrackWindow="True"
         Title="스위치 스캔 상세 설정"
         Width="680" Height="820"
         MinWidth="600" MinHeight="700"
@@ -14,6 +16,7 @@
         FontSize="{DynamicResource ScaledSettingsBaseFontSize}"
         d:DataContext="{d:DesignInstance vm:SettingsViewModel}">
     <Window.Resources>
+        <convc:InverseBooleanConverter x:Key="InvBool"/>
         <Style TargetType="Button" BasedOn="{StaticResource FluentButtonStyle}"/>
         <Style TargetType="TextBox" BasedOn="{StaticResource FluentTextBoxStyle}"/>
         <Style TargetType="ComboBox" BasedOn="{StaticResource FluentComboBoxStyle}"/>
@@ -51,16 +54,25 @@
                                               TextBoxForeground="{DynamicResource SettingsFg}"
                                               TextBoxBorderBrush="{DynamicResource SettingsBorder}"
                                               Margin="0,0,0,8"/>
-                        <CheckBox Content="2스위치 모드 사용 (다음/선택 분리)"
-                                  Foreground="{DynamicResource SettingsFg}"
-                                  IsChecked="{Binding SwitchScanTwoSwitch}"
-                                  IsEnabled="{Binding SwitchScanEnabled}"
-                                  Margin="0,0,0,8"/>
-                        <TextBlock Text="스캔 방식" Foreground="{DynamicResource SettingsFgSub}" FontSize="{DynamicResource ScaledSettingsSubFontSize}" Margin="0,0,0,4"/>
-                        <ComboBox ItemsSource="{Binding SwitchScanModes}"
-                                  SelectedItem="{Binding SwitchScanMode}"
-                                  IsEnabled="{Binding SwitchScanEnabled}"
-                                  Margin="0,0,0,8"/>
+                        <DockPanel IsEnabled="{Binding SwitchScanEnabled}" Margin="0,0,0,8">
+                            <Border DockPanel.Dock="Right" Style="{StaticResource SegmentGroupStyle}" VerticalAlignment="Center">
+                                <StackPanel Orientation="Horizontal">
+                                    <RadioButton GroupName="OnOff:SwitchScanTwoSwitch" Style="{StaticResource SegmentCellStyle}" Content="켜기" IsChecked="{Binding SwitchScanTwoSwitch}" AutomationProperties.Name="2스위치 모드 사용 켜기"/>
+                                    <RadioButton GroupName="OnOff:SwitchScanTwoSwitch" Style="{StaticResource SegmentCellStyle}" Content="끄기" IsChecked="{Binding SwitchScanTwoSwitch, Converter={StaticResource InvBool}}" AutomationProperties.Name="2스위치 모드 사용 끄기"/>
+                                </StackPanel>
+                            </Border>
+                            <TextBlock Text="2스위치 모드 사용 (다음/선택 분리)" Foreground="{DynamicResource SettingsFg}" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                        </DockPanel>
+                        <DockPanel IsEnabled="{Binding SwitchScanEnabled}" Margin="0,0,0,8">
+                            <Border DockPanel.Dock="Right" Style="{StaticResource SegmentGroupStyle}" VerticalAlignment="Center">
+                                <StackPanel Orientation="Horizontal">
+                                    <RadioButton GroupName="ScanMode" Style="{StaticResource SegmentCellStyle}" Content="순차" IsChecked="{Binding ScanModeIsLinear}" AutomationProperties.Name="스캔 방식: 순차"/>
+                                    <RadioButton GroupName="ScanMode" Style="{StaticResource SegmentCellStyle}" Content="행·열" IsChecked="{Binding ScanModeIsRowColumn}" AutomationProperties.Name="스캔 방식: 행·열"/>
+                                    <RadioButton GroupName="ScanMode" Style="{StaticResource SegmentCellStyle}" Content="수동" IsChecked="{Binding ScanModeIsManual}" AutomationProperties.Name="스캔 방식: 수동"/>
+                                </StackPanel>
+                            </Border>
+                            <TextBlock Text="스캔 방식" Foreground="{DynamicResource SettingsFgSub}" FontSize="{DynamicResource ScaledSettingsSubFontSize}" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                        </DockPanel>
                         <TextBlock Text="초기 대기 시간 (밀리초)" Foreground="{DynamicResource SettingsFgSub}" FontSize="{DynamicResource ScaledSettingsSubFontSize}" Margin="0,0,0,4"/>
                         <ctrl:NumericAdjuster Value="{Binding SwitchScanInitialDelayMs}" Minimum="0" Maximum="5000" Step="100" DecimalPlaces="0"
                                               IsEnabled="{Binding SwitchScanEnabled}"
@@ -79,20 +91,33 @@
                                               ButtonBackground="{DynamicResource SettingsHighlight}" ButtonForeground="{DynamicResource SettingsFg}"
                                               TextBoxBackground="{DynamicResource SettingsHighlight}" TextBoxForeground="{DynamicResource SettingsFg}"
                                               TextBoxBorderBrush="{DynamicResource SettingsBorder}" Margin="0,0,0,8"/>
-                        <CheckBox Content="끝에서 처음으로 이어서 스캔"
-                                  Foreground="{DynamicResource SettingsFg}"
-                                  IsChecked="{Binding SwitchScanWrapEnabled}"
-                                  IsEnabled="{Binding SwitchScanEnabled}"
-                                  Margin="0,0,0,8"/>
-                        <CheckBox Content="자동완성 제안/현재 단어를 스캔 대상에 포함"
-                                  Foreground="{DynamicResource SettingsFg}"
-                                  IsChecked="{Binding SwitchScanIncludeSuggestions}"
-                                  IsEnabled="{Binding SwitchScanEnabled}"
-                                  Margin="0,0,0,8"/>
-                        <TextBlock Text="제안 스캔 우선순위" Foreground="{DynamicResource SettingsFgSub}" FontSize="{DynamicResource ScaledSettingsSubFontSize}" Margin="0,0,0,4"/>
-                        <ComboBox ItemsSource="{Binding SwitchScanSuggestionPriorities}"
-                                  SelectedItem="{Binding SwitchScanSuggestionPriority}"
-                                  IsEnabled="{Binding SwitchScanEnabled}"/>
+                        <DockPanel IsEnabled="{Binding SwitchScanEnabled}" Margin="0,0,0,8">
+                            <Border DockPanel.Dock="Right" Style="{StaticResource SegmentGroupStyle}" VerticalAlignment="Center">
+                                <StackPanel Orientation="Horizontal">
+                                    <RadioButton GroupName="OnOff:SwitchScanWrapEnabled" Style="{StaticResource SegmentCellStyle}" Content="켜기" IsChecked="{Binding SwitchScanWrapEnabled}" AutomationProperties.Name="끝에서 처음으로 이어서 스캔 켜기"/>
+                                    <RadioButton GroupName="OnOff:SwitchScanWrapEnabled" Style="{StaticResource SegmentCellStyle}" Content="끄기" IsChecked="{Binding SwitchScanWrapEnabled, Converter={StaticResource InvBool}}" AutomationProperties.Name="끝에서 처음으로 이어서 스캔 끄기"/>
+                                </StackPanel>
+                            </Border>
+                            <TextBlock Text="끝에서 처음으로 이어서 스캔" Foreground="{DynamicResource SettingsFg}" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                        </DockPanel>
+                        <DockPanel IsEnabled="{Binding SwitchScanEnabled}" Margin="0,0,0,8">
+                            <Border DockPanel.Dock="Right" Style="{StaticResource SegmentGroupStyle}" VerticalAlignment="Center">
+                                <StackPanel Orientation="Horizontal">
+                                    <RadioButton GroupName="OnOff:SwitchScanIncludeSuggestions" Style="{StaticResource SegmentCellStyle}" Content="켜기" IsChecked="{Binding SwitchScanIncludeSuggestions}" AutomationProperties.Name="자동완성 제안/현재 단어 포함 켜기"/>
+                                    <RadioButton GroupName="OnOff:SwitchScanIncludeSuggestions" Style="{StaticResource SegmentCellStyle}" Content="끄기" IsChecked="{Binding SwitchScanIncludeSuggestions, Converter={StaticResource InvBool}}" AutomationProperties.Name="자동완성 제안/현재 단어 포함 끄기"/>
+                                </StackPanel>
+                            </Border>
+                            <TextBlock Text="자동완성 제안/현재 단어를 스캔 대상에 포함" Foreground="{DynamicResource SettingsFg}" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                        </DockPanel>
+                        <DockPanel IsEnabled="{Binding SwitchScanEnabled}">
+                            <Border DockPanel.Dock="Right" Style="{StaticResource SegmentGroupStyle}" VerticalAlignment="Center">
+                                <StackPanel Orientation="Horizontal">
+                                    <RadioButton GroupName="SuggestionPriority" Style="{StaticResource SegmentCellStyle}" Content="제안 먼저" IsChecked="{Binding PriorityIsBeforeKeyboard}" AutomationProperties.Name="제안 스캔 우선순위: 제안 먼저"/>
+                                    <RadioButton GroupName="SuggestionPriority" Style="{StaticResource SegmentCellStyle}" Content="제안 나중에" IsChecked="{Binding PriorityIsAfterKeyboard}" AutomationProperties.Name="제안 스캔 우선순위: 제안 나중에"/>
+                                </StackPanel>
+                            </Border>
+                            <TextBlock Text="제안 스캔 우선순위" Foreground="{DynamicResource SettingsFgSub}" FontSize="{DynamicResource ScaledSettingsSubFontSize}" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                        </DockPanel>
                     </StackPanel>
                 </Border>
 

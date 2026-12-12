@@ -8,6 +8,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         mc:Ignorable="d"
+        ctrl:SegmentFocusRing.TrackWindow="True"
         Title="설정"
         Width="694" Height="780"
         MinWidth="600" MinHeight="640"
@@ -174,26 +175,28 @@
                 <TabItem Header="외형" AutomationProperties.Name="외형 설정 탭">
                     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                         <StackPanel Margin="8,10,8,10">
-                            <TextBlock Text="테마" Style="{StaticResource SectionTitleStyle}"/>
-                            <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
-                                <RadioButton x:Name="AppearanceFirstFocusable"
-                                             Content="시스템"
-                                             Foreground="{DynamicResource SettingsFg}"
-                                             IsChecked="{Binding ThemeIsSystem}"
-                                             Margin="0,0,12,0"
-                                             KeyboardNavigation.TabIndex="10"
-                                             AutomationProperties.Name="테마 시스템"/>
-                                <RadioButton Content="라이트" Foreground="{DynamicResource SettingsFg}" IsChecked="{Binding ThemeIsLight}" Margin="0,0,12,0" KeyboardNavigation.TabIndex="11" AutomationProperties.Name="테마 라이트"/>
-                                <RadioButton Content="다크" Foreground="{DynamicResource SettingsFg}" IsChecked="{Binding ThemeIsDark}" Margin="0,0,12,0" KeyboardNavigation.TabIndex="12" AutomationProperties.Name="테마 다크"/>
-                                <RadioButton Content="고대비" Foreground="{DynamicResource SettingsFg}" IsChecked="{Binding ThemeIsHighContrast}" KeyboardNavigation.TabIndex="13" AutomationProperties.Name="테마 고대비"/>
-                            </StackPanel>
+                            <DockPanel Margin="0,0,0,16">
+                                <Border DockPanel.Dock="Right" Style="{StaticResource SegmentGroupStyle}" VerticalAlignment="Center">
+                                    <StackPanel Orientation="Horizontal">
+                                        <RadioButton x:Name="AppearanceFirstFocusable" GroupName="Theme" Style="{StaticResource SegmentCellStyle}" Content="시스템" IsChecked="{Binding ThemeIsSystem}" KeyboardNavigation.TabIndex="10" AutomationProperties.Name="테마 시스템"/>
+                                        <RadioButton GroupName="Theme" Style="{StaticResource SegmentCellStyle}" Content="라이트" IsChecked="{Binding ThemeIsLight}" KeyboardNavigation.TabIndex="11" AutomationProperties.Name="테마 라이트"/>
+                                        <RadioButton GroupName="Theme" Style="{StaticResource SegmentCellStyle}" Content="다크" IsChecked="{Binding ThemeIsDark}" KeyboardNavigation.TabIndex="12" AutomationProperties.Name="테마 다크"/>
+                                        <RadioButton GroupName="Theme" Style="{StaticResource SegmentCellStyle}" Content="고대비" IsChecked="{Binding ThemeIsHighContrast}" KeyboardNavigation.TabIndex="13" AutomationProperties.Name="테마 고대비"/>
+                                    </StackPanel>
+                                </Border>
+                                <TextBlock Text="테마" Foreground="{DynamicResource SettingsFg}" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                            </DockPanel>
 
-                            <TextBlock Text="재질" Style="{StaticResource SectionTitleStyle}"/>
-                            <StackPanel Orientation="Horizontal" Margin="0,0,0,16" IsEnabled="{Binding IsMaterialEnabled}">
-                                <RadioButton Content="플라스틱" Foreground="{DynamicResource SettingsFg}" IsChecked="{Binding MaterialIsPlastic}" Margin="0,0,12,0" KeyboardNavigation.TabIndex="14" AutomationProperties.Name="재질 플라스틱"/>
-                                <RadioButton Content="메탈" Foreground="{DynamicResource SettingsFg}" IsChecked="{Binding MaterialIsMetal}" Margin="0,0,12,0" KeyboardNavigation.TabIndex="15" AutomationProperties.Name="재질 메탈"/>
-                                <RadioButton Content="우드" Foreground="{DynamicResource SettingsFg}" IsChecked="{Binding MaterialIsWood}" KeyboardNavigation.TabIndex="16" AutomationProperties.Name="재질 우드"/>
-                            </StackPanel>
+                            <DockPanel IsEnabled="{Binding IsMaterialEnabled}" Margin="0,0,0,8">
+                                <Border DockPanel.Dock="Right" Style="{StaticResource SegmentGroupStyle}" VerticalAlignment="Center">
+                                    <StackPanel Orientation="Horizontal">
+                                        <RadioButton GroupName="Material" Style="{StaticResource SegmentCellStyle}" Content="플라스틱" IsChecked="{Binding MaterialIsPlastic}" KeyboardNavigation.TabIndex="14" AutomationProperties.Name="재질 플라스틱"/>
+                                        <RadioButton GroupName="Material" Style="{StaticResource SegmentCellStyle}" Content="메탈" IsChecked="{Binding MaterialIsMetal}" KeyboardNavigation.TabIndex="15" AutomationProperties.Name="재질 메탈"/>
+                                        <RadioButton GroupName="Material" Style="{StaticResource SegmentCellStyle}" Content="우드" IsChecked="{Binding MaterialIsWood}" KeyboardNavigation.TabIndex="16" AutomationProperties.Name="재질 우드"/>
+                                    </StackPanel>
+                                </Border>
+                                <TextBlock Text="재질" Foreground="{DynamicResource SettingsFg}" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                            </DockPanel>
                             <TextBlock Text="고대비 모드에서는 재질 설정이 적용되지 않습니다."
                                        Foreground="{DynamicResource SettingsFgHint}"
                                        FontSize="{DynamicResource ScaledSettingsSubFontSize}"
@@ -201,19 +204,23 @@
                                        Visibility="{Binding IsMaterialEnabled, Converter={StaticResource InvBoolToVis}}"
                                        AutomationProperties.Name="재질 비활성 안내"/>
 
-                            <CheckBox Content="항상 위에 표시"
-                                      Foreground="{DynamicResource SettingsFg}"
-                                      IsChecked="{Binding AlwaysOnTop}"
-                                      Margin="0,0,0,16"
-                                      KeyboardNavigation.TabIndex="17" AutomationProperties.Name="항상 위에 표시"/>
+                            <DockPanel Margin="0,0,0,16">
+                                <Border DockPanel.Dock="Right" Style="{StaticResource SegmentGroupStyle}" VerticalAlignment="Center">
+                                    <StackPanel Orientation="Horizontal">
+                                        <RadioButton GroupName="OnOff:AlwaysOnTop" Style="{StaticResource SegmentCellStyle}" Content="켜기" IsChecked="{Binding AlwaysOnTop}" KeyboardNavigation.TabIndex="17" AutomationProperties.Name="항상 위에 표시 켜기"/>
+                                        <RadioButton GroupName="OnOff:AlwaysOnTop" Style="{StaticResource SegmentCellStyle}" Content="끄기" IsChecked="{Binding AlwaysOnTop, Converter={StaticResource InvBool}}" KeyboardNavigation.TabIndex="18" AutomationProperties.Name="항상 위에 표시 끄기"/>
+                                    </StackPanel>
+                                </Border>
+                                <TextBlock Text="항상 위에 표시" Foreground="{DynamicResource SettingsFg}" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                            </DockPanel>
 
                             <TextBlock Text="창 크기 (%)" Foreground="{DynamicResource SettingsFgSub}" FontSize="{DynamicResource ScaledSettingsSubFontSize}" Margin="0,0,0,4"/>
                             <ctrl:NumericAdjuster Value="{Binding WindowScale}" Minimum="60" Maximum="200" Step="5" DecimalPlaces="0"
-                                                  Margin="0,0,0,16" KeyboardNavigation.TabIndex="18" AutomationProperties.Name="창 크기 백분율"/>
+                                                  Margin="0,0,0,16" KeyboardNavigation.TabIndex="19" AutomationProperties.Name="창 크기 백분율"/>
 
                             <TextBlock Text="글자 크기 (%)" Foreground="{DynamicResource SettingsFgSub}" FontSize="{DynamicResource ScaledSettingsSubFontSize}" Margin="0,0,0,4"/>
                             <ctrl:NumericAdjuster Value="{Binding KeyFontScalePercent}" Minimum="80" Maximum="220" Step="5" DecimalPlaces="0"
-                                                  Margin="0,0,0,16" KeyboardNavigation.TabIndex="19" AutomationProperties.Name="글자 크기 백분율"
+                                                  Margin="0,0,0,16" KeyboardNavigation.TabIndex="20" AutomationProperties.Name="글자 크기 백분율"
                                                   ToolTip="키보드와 설정 창 글자 크기를 함께 조절합니다."/>
 
                             <TextBlock Text="투명도 단계" Foreground="{DynamicResource SettingsFgSub}" FontSize="{DynamicResource ScaledSettingsSubFontSize}" Margin="0,0,0,4"/>
@@ -222,15 +229,19 @@
                                        FontSize="{DynamicResource ScaledSettingsSubFontSize}"
                                        Margin="0,0,0,8"/>
 
-                            <CheckBox Content="상시 투명도 사용"
-                                      Foreground="{DynamicResource SettingsFg}"
-                                      IsChecked="{Binding ActiveOpacityEnabled}"
-                                      Margin="0,0,0,8"
-                                      KeyboardNavigation.TabIndex="20" AutomationProperties.Name="상시 투명도 사용"/>
+                            <DockPanel Margin="0,0,0,8">
+                                <Border DockPanel.Dock="Right" Style="{StaticResource SegmentGroupStyle}" VerticalAlignment="Center">
+                                    <StackPanel Orientation="Horizontal">
+                                        <RadioButton GroupName="OnOff:ActiveOpacityEnabled" Style="{StaticResource SegmentCellStyle}" Content="켜기" IsChecked="{Binding ActiveOpacityEnabled}" KeyboardNavigation.TabIndex="21" AutomationProperties.Name="상시 투명도 사용 켜기"/>
+                                        <RadioButton GroupName="OnOff:ActiveOpacityEnabled" Style="{StaticResource SegmentCellStyle}" Content="끄기" IsChecked="{Binding ActiveOpacityEnabled, Converter={StaticResource InvBool}}" KeyboardNavigation.TabIndex="22" AutomationProperties.Name="상시 투명도 사용 끄기"/>
+                                    </StackPanel>
+                                </Border>
+                                <TextBlock Text="상시 투명도 사용" Foreground="{DynamicResource SettingsFg}" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                            </DockPanel>
                             <TextBlock Text="상시 투명도" Foreground="{DynamicResource SettingsFgSub}" FontSize="{DynamicResource ScaledSettingsSubFontSize}" Margin="16,0,0,4"/>
                             <ctrl:NumericAdjuster Value="{Binding OpacityActive}" Minimum="0.1" Maximum="1.0" Step="0.05" DecimalPlaces="2"
                                                   IsEnabled="{Binding ActiveOpacityEnabled}"
-                                                  Margin="16,0,0,16" KeyboardNavigation.TabIndex="21" AutomationProperties.Name="상시 투명도"/>
+                                                  Margin="16,0,0,16" KeyboardNavigation.TabIndex="23" AutomationProperties.Name="상시 투명도"/>
 
                             <TextBlock Text="유휴는 상시 투명도보다 더 진하게 설정할 수 없으며, 상시를 낮추면 유휴 최대치도 함께 내려갑니다."
                                        Foreground="{DynamicResource SettingsFgSub}"
@@ -238,36 +249,39 @@
                                        Margin="16,0,0,8"
                                        TextWrapping="Wrap"/>
 
-                            <CheckBox Content="유휴 시 더 흐리게"
-                                      Foreground="{DynamicResource SettingsFg}"
-                                      IsChecked="{Binding IdleOpacityEnabled}"
-                                      IsEnabled="{Binding CanUseIdleOpacity}"
-                                      Margin="0,0,0,8"
-                                      KeyboardNavigation.TabIndex="22" AutomationProperties.Name="유휴 시 더 흐리게"/>
+                            <DockPanel Margin="0,0,0,8" IsEnabled="{Binding CanUseIdleOpacity}">
+                                <Border DockPanel.Dock="Right" Style="{StaticResource SegmentGroupStyle}" VerticalAlignment="Center">
+                                    <StackPanel Orientation="Horizontal">
+                                        <RadioButton GroupName="OnOff:IdleOpacityEnabled" Style="{StaticResource SegmentCellStyle}" Content="켜기" IsChecked="{Binding IdleOpacityEnabled}" KeyboardNavigation.TabIndex="24" AutomationProperties.Name="유휴 시 더 흐리게 켜기"/>
+                                        <RadioButton GroupName="OnOff:IdleOpacityEnabled" Style="{StaticResource SegmentCellStyle}" Content="끄기" IsChecked="{Binding IdleOpacityEnabled, Converter={StaticResource InvBool}}" KeyboardNavigation.TabIndex="25" AutomationProperties.Name="유휴 시 더 흐리게 끄기"/>
+                                    </StackPanel>
+                                </Border>
+                                <TextBlock Text="유휴 시 더 흐리게" Foreground="{DynamicResource SettingsFg}" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                            </DockPanel>
                             <TextBlock Text="유휴 투명도" Foreground="{DynamicResource SettingsFgSub}" FontSize="{DynamicResource ScaledSettingsSubFontSize}" Margin="16,0,0,4"/>
                             <ctrl:NumericAdjuster Value="{Binding OpacityIdle}" Minimum="0.1" Maximum="{Binding IdleOpacityMaximum}" Step="0.05" DecimalPlaces="2"
                                                   IsEnabled="{Binding CanEditIdleOpacity}"
-                                                  Margin="16,0,0,8" KeyboardNavigation.TabIndex="23" AutomationProperties.Name="유휴 투명도"/>
+                                                  Margin="16,0,0,8" KeyboardNavigation.TabIndex="26" AutomationProperties.Name="유휴 투명도"/>
 
                             <TextBlock Text="유휴 전환 지연 (초)" Foreground="{DynamicResource SettingsFgSub}" FontSize="{DynamicResource ScaledSettingsSubFontSize}" Margin="16,0,0,4"/>
                             <ctrl:NumericAdjuster Value="{Binding FadeDelaySec}" Minimum="1" Maximum="30" Step="1" DecimalPlaces="0"
                                                   IsEnabled="{Binding CanEditIdleOpacity}"
-                                                  Margin="16,0,0,16" KeyboardNavigation.TabIndex="24" AutomationProperties.Name="유휴 전환 지연"/>
+                                                  Margin="16,0,0,16" KeyboardNavigation.TabIndex="27" AutomationProperties.Name="유휴 전환 지연"/>
 
                             <TextBlock Text="기본 레이아웃" Foreground="{DynamicResource SettingsFgSub}" FontSize="{DynamicResource ScaledSettingsSubFontSize}" Margin="0,0,0,4"/>
-                            <ComboBox ItemsSource="{Binding AvailableLayouts}" SelectedItem="{Binding SelectedLayout}" Margin="0,0,0,8" KeyboardNavigation.TabIndex="25" AutomationProperties.Name="기본 레이아웃 선택"/>
+                            <ComboBox ItemsSource="{Binding AvailableLayouts}" SelectedItem="{Binding SelectedLayout}" Margin="0,0,0,8" KeyboardNavigation.TabIndex="28" AutomationProperties.Name="기본 레이아웃 선택"/>
 
                             <Button Content="레이아웃 편집기 열기"
                                     Command="{Binding OpenLayoutEditorCommand}"
                                     Style="{StaticResource SettingsActionButtonStyle}"
                                     Margin="0,0,0,8"
-                                    KeyboardNavigation.TabIndex="26" AutomationProperties.Name="레이아웃 편집기 열기"/>
+                                    KeyboardNavigation.TabIndex="29" AutomationProperties.Name="레이아웃 편집기 열기"/>
 
                             <Button Content="사용자 단어 편집기 열기"
                                     Command="{Binding OpenUserDictionaryEditorCommand}"
                                     Style="{StaticResource SettingsActionButtonStyle}"
                                     Margin="0,0,0,8"
-                                    KeyboardNavigation.TabIndex="27" AutomationProperties.Name="사용자 단어 편집기 열기"
+                                    KeyboardNavigation.TabIndex="30" AutomationProperties.Name="사용자 단어 편집기 열기"
                                     ToolTip="자동완성에서 학습한 단어 목록을 확인하고 수정합니다."/>
                         </StackPanel>
                     </ScrollViewer>
@@ -412,13 +426,15 @@
                         <StackPanel Margin="8,10,8,10">
                             <TextBlock Text="입력/실행" Style="{StaticResource SectionTitleStyle}"/>
 
-                            <CheckBox x:Name="BehaviorFirstFocusable" Content="Windows 시작 시 자동 실행"
-                                      Foreground="{DynamicResource SettingsFg}"
-                                      IsChecked="{Binding RunOnStartup}"
-                                      Margin="0,0,0,16"
-                                      KeyboardNavigation.TabIndex="31"
-                                      AutomationProperties.Name="자동 실행"
-                                      Visibility="{Binding IsPackagedStartup, Converter={StaticResource InvBoolToVis}}"/>
+                            <DockPanel Margin="0,0,0,16" Visibility="{Binding IsPackagedStartup, Converter={StaticResource InvBoolToVis}}">
+                                <Border DockPanel.Dock="Right" Style="{StaticResource SegmentGroupStyle}" VerticalAlignment="Center">
+                                    <StackPanel Orientation="Horizontal">
+                                        <RadioButton x:Name="BehaviorFirstFocusable" GroupName="OnOff:RunOnStartup" Style="{StaticResource SegmentCellStyle}" Content="켜기" IsChecked="{Binding RunOnStartup}" KeyboardNavigation.TabIndex="31" AutomationProperties.Name="Windows 시작 시 자동 실행 켜기"/>
+                                        <RadioButton GroupName="OnOff:RunOnStartup" Style="{StaticResource SegmentCellStyle}" Content="끄기" IsChecked="{Binding RunOnStartup, Converter={StaticResource InvBool}}" KeyboardNavigation.TabIndex="32" AutomationProperties.Name="Windows 시작 시 자동 실행 끄기"/>
+                                    </StackPanel>
+                                </Border>
+                                <TextBlock Text="Windows 시작 시 자동 실행" Foreground="{DynamicResource SettingsFg}" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                            </DockPanel>
 
                             <TextBlock Text="Windows 시작 시 자동 실행"
                                        Foreground="{DynamicResource SettingsFg}"
@@ -431,7 +447,7 @@
                                     Margin="0,0,0,8"
                                     ToolTip="Windows 설정의 시작 프로그램 목록에서 AltKey를 켜거나 끌 수 있습니다."
                                     Visibility="{Binding IsPackagedStartup, Converter={StaticResource BoolToVis}}"
-                                    KeyboardNavigation.TabIndex="31"
+                                    KeyboardNavigation.TabIndex="33"
                                     AutomationProperties.Name="시작 앱 관리 열기"/>
                             <TextBlock Text="스토어 버전에서는 Windows가 시작 앱을 직접 관리합니다. 위 버튼으로 시작 프로그램 목록을 열어 AltKey를 켜거나 끌 수 있습니다."
                                        Foreground="{DynamicResource SettingsFgSub}" FontSize="{DynamicResource ScaledSettingsSubFontSize}" TextWrapping="Wrap"
@@ -440,12 +456,15 @@
                                        AutomationProperties.Name="스토어 버전 시작 앱 안내"/>
 
                             <TextBlock Text="닫기/숨김" Style="{StaticResource SectionTitleStyle}"/>
-                            <CheckBox Content="닫기 확인 다시 묻지 않기"
-                                      Foreground="{DynamicResource SettingsFg}"
-                                      IsChecked="{Binding SkipCloseConfirm}"
-                                      Margin="0,0,0,4"
-                                      KeyboardNavigation.TabIndex="32"
-                                      AutomationProperties.Name="닫기 확인 다시 묻지 않기"/>
+                            <DockPanel Margin="0,0,0,4">
+                                <Border DockPanel.Dock="Right" Style="{StaticResource SegmentGroupStyle}" VerticalAlignment="Center">
+                                    <StackPanel Orientation="Horizontal">
+                                        <RadioButton GroupName="OnOff:SkipCloseConfirm" Style="{StaticResource SegmentCellStyle}" Content="켜기" IsChecked="{Binding SkipCloseConfirm}" KeyboardNavigation.TabIndex="34" AutomationProperties.Name="닫기 확인 다시 묻지 않기 켜기"/>
+                                        <RadioButton GroupName="OnOff:SkipCloseConfirm" Style="{StaticResource SegmentCellStyle}" Content="끄기" IsChecked="{Binding SkipCloseConfirm, Converter={StaticResource InvBool}}" KeyboardNavigation.TabIndex="35" AutomationProperties.Name="닫기 확인 다시 묻지 않기 끄기"/>
+                                    </StackPanel>
+                                </Border>
+                                <TextBlock Text="닫기 확인 다시 묻지 않기" Foreground="{DynamicResource SettingsFg}" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                            </DockPanel>
                             <TextBlock Text="체크하면 닫기 버튼이나 Esc를 눌렀을 때 확인 창 없이 바로 트레이로 숨깁니다. 확인 창의 '앞으로 다시 묻지 않기', 트레이 메뉴와 같은 기준으로 즉시 연동됩니다."
                                        Foreground="{DynamicResource SettingsFgSub}"
                                        FontSize="{DynamicResource ScaledSettingsSubFontSize}"
@@ -453,12 +472,15 @@
                                        Margin="16,0,0,16"/>
 
                             <TextBlock Text="클립보드" Style="{StaticResource SectionTitleStyle}"/>
-                            <CheckBox Content="항목 붙여넣기 후 패널 닫기"
-                                      Foreground="{DynamicResource SettingsFg}"
-                                      IsChecked="{Binding ClipboardCloseAfterPaste}"
-                                      Margin="0,0,0,4"
-                                      KeyboardNavigation.TabIndex="100"
-                                      AutomationProperties.Name="항목 붙여넣기 후 패널 닫기"/>
+                            <DockPanel Margin="0,0,0,4">
+                                <Border DockPanel.Dock="Right" Style="{StaticResource SegmentGroupStyle}" VerticalAlignment="Center">
+                                    <StackPanel Orientation="Horizontal">
+                                        <RadioButton GroupName="OnOff:ClipboardCloseAfterPaste" Style="{StaticResource SegmentCellStyle}" Content="켜기" IsChecked="{Binding ClipboardCloseAfterPaste}" KeyboardNavigation.TabIndex="36" AutomationProperties.Name="항목 붙여넣기 후 패널 닫기 켜기"/>
+                                        <RadioButton GroupName="OnOff:ClipboardCloseAfterPaste" Style="{StaticResource SegmentCellStyle}" Content="끄기" IsChecked="{Binding ClipboardCloseAfterPaste, Converter={StaticResource InvBool}}" KeyboardNavigation.TabIndex="37" AutomationProperties.Name="항목 붙여넣기 후 패널 닫기 끄기"/>
+                                    </StackPanel>
+                                </Border>
+                                <TextBlock Text="항목 붙여넣기 후 패널 닫기" Foreground="{DynamicResource SettingsFg}" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                            </DockPanel>
                             <TextBlock Text="클릭·Enter로 항목을 붙여넣은 뒤 클립보드 패널이 자동으로 닫힙니다. 끄면 붙여넣기 후에도 열려 있어 연속 붙여넣기가 쉽습니다."
                                        Foreground="{DynamicResource SettingsFgSub}"
                                        FontSize="{DynamicResource ScaledSettingsSubFontSize}"
@@ -466,10 +488,15 @@
                                        Margin="16,0,0,16"/>
 
                             <TextBlock Text="키 반복 입력" Style="{StaticResource SectionTitleStyle}"/>
-                            <CheckBox Content="키 반복 입력 사용"
-                                      Foreground="{DynamicResource SettingsFg}"
-                                      IsChecked="{Binding KeyRepeatEnabled}"
-                                      Margin="0,0,0,4" KeyboardNavigation.TabIndex="33"/>
+                            <DockPanel Margin="0,0,0,4">
+                                <Border DockPanel.Dock="Right" Style="{StaticResource SegmentGroupStyle}" VerticalAlignment="Center">
+                                    <StackPanel Orientation="Horizontal">
+                                        <RadioButton GroupName="OnOff:KeyRepeatEnabled" Style="{StaticResource SegmentCellStyle}" Content="켜기" IsChecked="{Binding KeyRepeatEnabled}" KeyboardNavigation.TabIndex="38" AutomationProperties.Name="키 반복 입력 사용 켜기"/>
+                                        <RadioButton GroupName="OnOff:KeyRepeatEnabled" Style="{StaticResource SegmentCellStyle}" Content="끄기" IsChecked="{Binding KeyRepeatEnabled, Converter={StaticResource InvBool}}" KeyboardNavigation.TabIndex="39" AutomationProperties.Name="키 반복 입력 사용 끄기"/>
+                                    </StackPanel>
+                                </Border>
+                                <TextBlock Text="키 반복 입력 사용" Foreground="{DynamicResource SettingsFg}" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                            </DockPanel>
                             <TextBlock Text="반복은 SendKey 기반 키에만 적용됩니다. 유니코드 입력 모드에서는 조합 충돌 방지를 위해 문자 키 반복이 제한되며, 방향키·백스페이스 같은 비문자 키만 반복됩니다."
                                        Foreground="{DynamicResource SettingsFgSub}"
                                        FontSize="{DynamicResource ScaledSettingsSubFontSize}"
@@ -478,55 +505,68 @@
                             <TextBlock Text="초기 지연" Foreground="{DynamicResource SettingsFgSub}" FontSize="{DynamicResource ScaledSettingsSubFontSize}" Margin="16,0,0,4"/>
                             <ctrl:NumericAdjuster Value="{Binding KeyRepeatDelayMs}" Minimum="100" Maximum="1000" Step="50" DecimalPlaces="0"
                                                   IsEnabled="{Binding KeyRepeatEnabled}"
-                                                  Margin="16,0,0,8" KeyboardNavigation.TabIndex="34"/>
+                                                  Margin="16,0,0,8" KeyboardNavigation.TabIndex="40"/>
 
                             <TextBlock Text="반복 간격" Foreground="{DynamicResource SettingsFgSub}" FontSize="{DynamicResource ScaledSettingsSubFontSize}" Margin="16,0,0,4"/>
                             <ctrl:NumericAdjuster Value="{Binding KeyRepeatIntervalMs}" Minimum="20" Maximum="200" Step="10" DecimalPlaces="0"
                                                   IsEnabled="{Binding KeyRepeatEnabled}"
-                                                  Margin="16,0,0,16" KeyboardNavigation.TabIndex="35"/>
+                                                  Margin="16,0,0,16" KeyboardNavigation.TabIndex="41"/>
 
                             <Separator Background="{DynamicResource SettingsHighlight}" Margin="0,0,0,16"/>
 
                             <TextBlock Text="체류 클릭" Style="{StaticResource SectionTitleStyle}"/>
-                            <CheckBox Content="체류 클릭(Dwell Click)"
-                                      Foreground="{DynamicResource SettingsFg}"
-                                      IsChecked="{Binding DwellEnabled}"
-                                      Margin="0,0,0,8" KeyboardNavigation.TabIndex="36"/>
+                            <DockPanel Margin="0,0,0,8">
+                                <Border DockPanel.Dock="Right" Style="{StaticResource SegmentGroupStyle}" VerticalAlignment="Center">
+                                    <StackPanel Orientation="Horizontal">
+                                        <RadioButton GroupName="OnOff:DwellEnabled" Style="{StaticResource SegmentCellStyle}" Content="켜기" IsChecked="{Binding DwellEnabled}" KeyboardNavigation.TabIndex="42" AutomationProperties.Name="체류 클릭(Dwell Click) 켜기"/>
+                                        <RadioButton GroupName="OnOff:DwellEnabled" Style="{StaticResource SegmentCellStyle}" Content="끄기" IsChecked="{Binding DwellEnabled, Converter={StaticResource InvBool}}" KeyboardNavigation.TabIndex="43" AutomationProperties.Name="체류 클릭(Dwell Click) 끄기"/>
+                                    </StackPanel>
+                                </Border>
+                                <TextBlock Text="체류 클릭(Dwell Click)" Foreground="{DynamicResource SettingsFg}" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                            </DockPanel>
                             <TextBlock Text="체류 시간" Foreground="{DynamicResource SettingsFgSub}" FontSize="{DynamicResource ScaledSettingsSubFontSize}" Margin="16,0,0,4"/>
                             <ctrl:NumericAdjuster Value="{Binding DwellTimeMs}" Minimum="200" Maximum="3000" Step="100" DecimalPlaces="0"
                                                   IsEnabled="{Binding DwellEnabled}"
-                                                  Margin="16,0,0,16" KeyboardNavigation.TabIndex="37"/>
+                                                  Margin="16,0,0,16" KeyboardNavigation.TabIndex="44"/>
 
                             <Separator Background="{DynamicResource SettingsHighlight}" Margin="0,0,0,16"/>
 
                             <TextBlock Text="키 사운드" Style="{StaticResource SectionTitleStyle}"/>
-                            <CheckBox Content="키 클릭 사운드"
-                                      Foreground="{DynamicResource SettingsFg}"
-                                      IsChecked="{Binding SoundEnabled}"
-                                      Margin="0,0,0,8" KeyboardNavigation.TabIndex="38"/>
-                            <TextBlock Text="사운드 스타일" Foreground="{DynamicResource SettingsFgSub}" FontSize="{DynamicResource ScaledSettingsSubFontSize}" Margin="16,0,0,4"
-                                       Visibility="{Binding SoundEnabled, Converter={StaticResource BoolToVis}}"/>
-                            <StackPanel Orientation="Horizontal" Margin="16,0,0,12" Visibility="{Binding SoundEnabled, Converter={StaticResource BoolToVis}}">
-                                <RadioButton Content="1" GroupName="SoundPreset" Foreground="{DynamicResource SettingsFg}" IsChecked="{Binding SoundIsOne}" Margin="0,0,12,0" KeyboardNavigation.TabIndex="39" AutomationProperties.Name="키 사운드 스타일: 1"/>
-                                <RadioButton Content="2" GroupName="SoundPreset" Foreground="{DynamicResource SettingsFg}" IsChecked="{Binding SoundIsTwo}" Margin="0,0,12,0" KeyboardNavigation.TabIndex="40" AutomationProperties.Name="키 사운드 스타일: 2"/>
-                                <RadioButton Content="3" GroupName="SoundPreset" Foreground="{DynamicResource SettingsFg}" IsChecked="{Binding SoundIsThree}" Margin="0,0,12,0" KeyboardNavigation.TabIndex="41" AutomationProperties.Name="키 사운드 스타일: 3"/>
-                                <RadioButton Content="4" GroupName="SoundPreset" Foreground="{DynamicResource SettingsFg}" IsChecked="{Binding SoundIsFour}" Margin="0,0,12,0" KeyboardNavigation.TabIndex="42" AutomationProperties.Name="키 사운드 스타일: 4"/>
-                                <RadioButton Content="5" GroupName="SoundPreset" Foreground="{DynamicResource SettingsFg}" IsChecked="{Binding SoundIsFive}" Margin="0,0,12,0" KeyboardNavigation.TabIndex="43" AutomationProperties.Name="키 사운드 스타일: 5"/>
-                                <RadioButton Content="6" GroupName="SoundPreset" Foreground="{DynamicResource SettingsFg}" IsChecked="{Binding SoundIsSix}" Margin="0,0,12,0" KeyboardNavigation.TabIndex="44" AutomationProperties.Name="키 사운드 스타일: 6"/>
-                                <RadioButton Content="7" GroupName="SoundPreset" Foreground="{DynamicResource SettingsFg}" IsChecked="{Binding SoundIsSeven}" Margin="0,0,0,0" KeyboardNavigation.TabIndex="45" AutomationProperties.Name="키 사운드 스타일: 7"/>
-                            </StackPanel>
+                            <DockPanel Margin="0,0,0,8">
+                                <Border DockPanel.Dock="Right" Style="{StaticResource SegmentGroupStyle}" VerticalAlignment="Center">
+                                    <StackPanel Orientation="Horizontal">
+                                        <RadioButton GroupName="OnOff:SoundEnabled" Style="{StaticResource SegmentCellStyle}" Content="켜기" IsChecked="{Binding SoundEnabled}" KeyboardNavigation.TabIndex="45" AutomationProperties.Name="키 클릭 사운드 켜기"/>
+                                        <RadioButton GroupName="OnOff:SoundEnabled" Style="{StaticResource SegmentCellStyle}" Content="끄기" IsChecked="{Binding SoundEnabled, Converter={StaticResource InvBool}}" KeyboardNavigation.TabIndex="46" AutomationProperties.Name="키 클릭 사운드 끄기"/>
+                                    </StackPanel>
+                                </Border>
+                                <TextBlock Text="키 클릭 사운드" Foreground="{DynamicResource SettingsFg}" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                            </DockPanel>
+                            <DockPanel Margin="16,0,0,12" Visibility="{Binding SoundEnabled, Converter={StaticResource BoolToVis}}">
+                                <Border DockPanel.Dock="Right" Style="{StaticResource SegmentGroupStyle}" VerticalAlignment="Center">
+                                    <StackPanel Orientation="Horizontal">
+                                        <RadioButton GroupName="SoundPreset" Style="{StaticResource SegmentCellStyle}" Content="1" IsChecked="{Binding SoundIsOne}" KeyboardNavigation.TabIndex="47" AutomationProperties.Name="키 사운드 스타일: 1"/>
+                                        <RadioButton GroupName="SoundPreset" Style="{StaticResource SegmentCellStyle}" Content="2" IsChecked="{Binding SoundIsTwo}" KeyboardNavigation.TabIndex="48" AutomationProperties.Name="키 사운드 스타일: 2"/>
+                                        <RadioButton GroupName="SoundPreset" Style="{StaticResource SegmentCellStyle}" Content="3" IsChecked="{Binding SoundIsThree}" KeyboardNavigation.TabIndex="49" AutomationProperties.Name="키 사운드 스타일: 3"/>
+                                        <RadioButton GroupName="SoundPreset" Style="{StaticResource SegmentCellStyle}" Content="4" IsChecked="{Binding SoundIsFour}" KeyboardNavigation.TabIndex="50" AutomationProperties.Name="키 사운드 스타일: 4"/>
+                                        <RadioButton GroupName="SoundPreset" Style="{StaticResource SegmentCellStyle}" Content="5" IsChecked="{Binding SoundIsFive}" KeyboardNavigation.TabIndex="51" AutomationProperties.Name="키 사운드 스타일: 5"/>
+                                        <RadioButton GroupName="SoundPreset" Style="{StaticResource SegmentCellStyle}" Content="6" IsChecked="{Binding SoundIsSix}" KeyboardNavigation.TabIndex="52" AutomationProperties.Name="키 사운드 스타일: 6"/>
+                                        <RadioButton GroupName="SoundPreset" Style="{StaticResource SegmentCellStyle}" Content="7" IsChecked="{Binding SoundIsSeven}" KeyboardNavigation.TabIndex="53" AutomationProperties.Name="키 사운드 스타일: 7"/>
+                                    </StackPanel>
+                                </Border>
+                                <TextBlock Text="사운드 스타일" Foreground="{DynamicResource SettingsFgSub}" FontSize="{DynamicResource ScaledSettingsSubFontSize}" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                            </DockPanel>
                             <StackPanel Orientation="Horizontal" Margin="16,0,0,16" Visibility="{Binding SoundEnabled, Converter={StaticResource BoolToVis}}">
                                 <TextBlock Text="사운드 파일:" VerticalAlignment="Center" Margin="0,0,6,0" Foreground="{DynamicResource SettingsFgSub}"/>
                                 <TextBlock VerticalAlignment="Center" Opacity="0.7" MaxWidth="220" Foreground="{DynamicResource SettingsFg}" TextTrimming="CharacterEllipsis" Text="{Binding SoundFilePath}"/>
-                                <Button Content="찾아보기" Command="{Binding BrowseSoundFileCommand}" Margin="8,0,0,0" Padding="8,4" KeyboardNavigation.TabIndex="48"
+                                <Button Content="찾아보기" Command="{Binding BrowseSoundFileCommand}" Margin="8,0,0,0" Padding="8,4" KeyboardNavigation.TabIndex="54"
                                         Style="{StaticResource FluentSecondaryButtonStyle}"/>
-                                <Button Content="초기화" Command="{Binding ResetSoundFileCommand}" Margin="4,0,0,0" Padding="8,4" KeyboardNavigation.TabIndex="49"
+                                <Button Content="초기화" Command="{Binding ResetSoundFileCommand}" Margin="4,0,0,0" Padding="8,4" KeyboardNavigation.TabIndex="55"
                                         Style="{StaticResource FluentSecondaryButtonStyle}"/>
                             </StackPanel>
                             <TextBlock Text="크기" Foreground="{DynamicResource SettingsFgSub}" FontSize="{DynamicResource ScaledSettingsSubFontSize}" Margin="16,0,0,4"/>
                             <ctrl:NumericAdjuster Value="{Binding SoundVolume}" Minimum="0" Maximum="100" Step="10" DecimalPlaces="0"
                                                    IsEnabled="{Binding SoundEnabled}"
-                                                   Margin="16,0,0,16" KeyboardNavigation.TabIndex="50"/>
+                                                   Margin="16,0,0,16" KeyboardNavigation.TabIndex="56"/>
                         </StackPanel>
                     </ScrollViewer>
                 </TabItem>
@@ -535,56 +575,87 @@
                     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                         <StackPanel Margin="8,10,8,10">
                             <TextBlock Text="음성 안내(TTS)" Style="{StaticResource SectionTitleStyle}"/>
-                            <CheckBox x:Name="A11yFirstFocusable"
-                                      Content="키 선택 시 음성 안내 켜기"
-                                      Foreground="{DynamicResource SettingsFg}"
-                                      IsChecked="{Binding TtsEnabled}"
-                                      Margin="0,0,0,8" KeyboardNavigation.TabIndex="50"/>
-                            <CheckBox Content="마우스를 올려도 읽기"
-                                      Foreground="{DynamicResource SettingsFg}"
-                                      IsChecked="{Binding TtsOnHover}"
-                                      IsEnabled="{Binding TtsEnabled}"
-                                      Margin="16,0,0,8" KeyboardNavigation.TabIndex="51"/>
+                            <DockPanel Margin="0,0,0,8">
+                                <Border DockPanel.Dock="Right" Style="{StaticResource SegmentGroupStyle}" VerticalAlignment="Center">
+                                    <StackPanel Orientation="Horizontal">
+                                        <RadioButton x:Name="A11yFirstFocusable" GroupName="OnOff:TtsEnabled" Style="{StaticResource SegmentCellStyle}" Content="켜기" IsChecked="{Binding TtsEnabled}" KeyboardNavigation.TabIndex="50" AutomationProperties.Name="키 선택 시 음성 안내 켜기 켜기"/>
+                                        <RadioButton GroupName="OnOff:TtsEnabled" Style="{StaticResource SegmentCellStyle}" Content="끄기" IsChecked="{Binding TtsEnabled, Converter={StaticResource InvBool}}" KeyboardNavigation.TabIndex="51" AutomationProperties.Name="키 선택 시 음성 안내 켜기 끄기"/>
+                                    </StackPanel>
+                                </Border>
+                                <TextBlock Text="키 선택 시 음성 안내 켜기" Foreground="{DynamicResource SettingsFg}" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                            </DockPanel>
+                            <DockPanel IsEnabled="{Binding TtsEnabled}" Margin="16,0,0,8">
+                                <Border DockPanel.Dock="Right" Style="{StaticResource SegmentGroupStyle}" VerticalAlignment="Center">
+                                    <StackPanel Orientation="Horizontal">
+                                        <RadioButton GroupName="OnOff:TtsOnHover" Style="{StaticResource SegmentCellStyle}" Content="켜기" IsChecked="{Binding TtsOnHover}" KeyboardNavigation.TabIndex="52" AutomationProperties.Name="마우스를 올려도 읽기 켜기"/>
+                                        <RadioButton GroupName="OnOff:TtsOnHover" Style="{StaticResource SegmentCellStyle}" Content="끄기" IsChecked="{Binding TtsOnHover, Converter={StaticResource InvBool}}" KeyboardNavigation.TabIndex="53" AutomationProperties.Name="마우스를 올려도 읽기 끄기"/>
+                                    </StackPanel>
+                                </Border>
+                                <TextBlock Text="마우스를 올려도 읽기" Foreground="{DynamicResource SettingsFg}" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                            </DockPanel>
                             <TextBlock Text="음성 속도" Foreground="{DynamicResource SettingsFgSub}" FontSize="{DynamicResource ScaledSettingsSubFontSize}" Margin="16,0,0,4"/>
                             <ctrl:NumericAdjuster Value="{Binding TtsRate}" Minimum="-5" Maximum="5" Step="1" DecimalPlaces="0"
                                                   IsEnabled="{Binding TtsEnabled}"
-                                                  Margin="16,0,0,16" KeyboardNavigation.TabIndex="52"/>
+                                                  Margin="16,0,0,16" KeyboardNavigation.TabIndex="54"/>
 
                             <Separator Background="{DynamicResource SettingsHighlight}" Margin="0,0,0,16"/>
 
                             <TextBlock Text="모션 최소화" Style="{StaticResource SectionTitleStyle}"/>
-                            <CheckBox Content="모션 최소화 모드 켜기"
-                                      Foreground="{DynamicResource SettingsFg}"
-                                      IsChecked="{Binding ReducedMotionEnabled}"
-                                      Margin="0,0,0,16" KeyboardNavigation.TabIndex="53"/>
+                            <DockPanel Margin="0,0,0,16">
+                                <Border DockPanel.Dock="Right" Style="{StaticResource SegmentGroupStyle}" VerticalAlignment="Center">
+                                    <StackPanel Orientation="Horizontal">
+                                        <RadioButton GroupName="OnOff:ReducedMotionEnabled" Style="{StaticResource SegmentCellStyle}" Content="켜기" IsChecked="{Binding ReducedMotionEnabled}" KeyboardNavigation.TabIndex="55" AutomationProperties.Name="모션 최소화 모드 켜기 켜기"/>
+                                        <RadioButton GroupName="OnOff:ReducedMotionEnabled" Style="{StaticResource SegmentCellStyle}" Content="끄기" IsChecked="{Binding ReducedMotionEnabled, Converter={StaticResource InvBool}}" KeyboardNavigation.TabIndex="56" AutomationProperties.Name="모션 최소화 모드 켜기 끄기"/>
+                                    </StackPanel>
+                                </Border>
+                                <TextBlock Text="모션 최소화 모드 켜기" Foreground="{DynamicResource SettingsFg}" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                            </DockPanel>
 
                             <Separator Background="{DynamicResource SettingsHighlight}" Margin="0,0,0,16"/>
 
                             <TextBlock Text="포커스 탐색(키보드)" Style="{StaticResource SectionTitleStyle}"/>
-                            <CheckBox Content="포커스 탐색 모드 활성화"
-                                      Foreground="{DynamicResource SettingsFg}"
-                                      IsChecked="{Binding KeyboardA11yNavigationEnabled}"
-                                      Margin="0,0,0,8" KeyboardNavigation.TabIndex="54"/>
+                            <DockPanel Margin="0,0,0,8">
+                                <Border DockPanel.Dock="Right" Style="{StaticResource SegmentGroupStyle}" VerticalAlignment="Center">
+                                    <StackPanel Orientation="Horizontal">
+                                        <RadioButton GroupName="OnOff:KeyboardA11yNavigationEnabled" Style="{StaticResource SegmentCellStyle}" Content="켜기" IsChecked="{Binding KeyboardA11yNavigationEnabled}" KeyboardNavigation.TabIndex="57" AutomationProperties.Name="포커스 탐색 모드 활성화 켜기"/>
+                                        <RadioButton GroupName="OnOff:KeyboardA11yNavigationEnabled" Style="{StaticResource SegmentCellStyle}" Content="끄기" IsChecked="{Binding KeyboardA11yNavigationEnabled, Converter={StaticResource InvBool}}" KeyboardNavigation.TabIndex="58" AutomationProperties.Name="포커스 탐색 모드 활성화 끄기"/>
+                                    </StackPanel>
+                                </Border>
+                                <TextBlock Text="포커스 탐색 모드 활성화" Foreground="{DynamicResource SettingsFg}" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                            </DockPanel>
                             <Button Content="포커스 탐색 상세 설정 열기"
                                     Command="{Binding OpenFocusA11ySettingsCommand}"
                                     Style="{StaticResource SettingsActionButtonStyle}"
                                     Margin="16,0,0,8"
                                     IsEnabled="{Binding KeyboardA11yNavigationEnabled}"
-                                    KeyboardNavigation.TabIndex="55"/>
+                                    KeyboardNavigation.TabIndex="59"/>
 
                             <TextBlock Text="스위치 스캔 입력" Style="{StaticResource SectionTitleStyle}"/>
-                            <CheckBox Content="스위치 스캔 입력 모드 켜기"
-                                      Foreground="{DynamicResource SettingsFg}"
-                                      IsChecked="{Binding SwitchScanEnabled}"
-                                      Margin="0,0,0,8" KeyboardNavigation.TabIndex="56"/>
+                            <DockPanel Margin="0,0,0,8">
+                                <Border DockPanel.Dock="Right" Style="{StaticResource SegmentGroupStyle}" VerticalAlignment="Center">
+                                    <StackPanel Orientation="Horizontal">
+                                        <RadioButton GroupName="OnOff:SwitchScanEnabled" Style="{StaticResource SegmentCellStyle}" Content="켜기" IsChecked="{Binding SwitchScanEnabled}" KeyboardNavigation.TabIndex="60" AutomationProperties.Name="스위치 스캔 입력 모드 켜기 켜기"/>
+                                        <RadioButton GroupName="OnOff:SwitchScanEnabled" Style="{StaticResource SegmentCellStyle}" Content="끄기" IsChecked="{Binding SwitchScanEnabled, Converter={StaticResource InvBool}}" KeyboardNavigation.TabIndex="61" AutomationProperties.Name="스위치 스캔 입력 모드 켜기 끄기"/>
+                                    </StackPanel>
+                                </Border>
+                                <TextBlock Text="스위치 스캔 입력 모드 켜기" Foreground="{DynamicResource SettingsFg}" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                            </DockPanel>
                             <Button Content="스위치 스캔 상세 설정 열기"
                                     Command="{Binding OpenSwitchScanSettingsCommand}"
                                     Style="{StaticResource SettingsActionButtonStyle}"
                                     Margin="16,0,0,8"
                                     IsEnabled="{Binding SwitchScanEnabled}"
-                                    KeyboardNavigation.TabIndex="57"/>
-                            <TextBlock Text="LiveRegion 공지 모드" Foreground="{DynamicResource SettingsFgSub}" FontSize="{DynamicResource ScaledSettingsSubFontSize}" Margin="16,0,0,4"/>
-                            <ComboBox ItemsSource="{Binding SwitchScanAnnounceModes}" SelectedItem="{Binding SwitchScanAnnounceMode}" Margin="16,0,0,8" KeyboardNavigation.TabIndex="58"/>
+                                    KeyboardNavigation.TabIndex="62"/>
+                            <DockPanel Margin="16,0,0,8">
+                                <Border DockPanel.Dock="Right" Style="{StaticResource SegmentGroupStyle}" VerticalAlignment="Center">
+                                    <StackPanel Orientation="Horizontal">
+                                        <RadioButton GroupName="AnnounceMode" Style="{StaticResource SegmentCellStyle}" Content="끄기" IsChecked="{Binding AnnounceModeIsOff}" KeyboardNavigation.TabIndex="63" AutomationProperties.Name="LiveRegion 공지 모드: 끄기"/>
+                                        <RadioButton GroupName="AnnounceMode" Style="{StaticResource SegmentCellStyle}" Content="선택만" IsChecked="{Binding AnnounceModeIsSelectionOnly}" KeyboardNavigation.TabIndex="64" AutomationProperties.Name="LiveRegion 공지 모드: 선택만"/>
+                                        <RadioButton GroupName="AnnounceMode" Style="{StaticResource SegmentCellStyle}" Content="이동마다" IsChecked="{Binding AnnounceModeIsEveryMove}" KeyboardNavigation.TabIndex="65" AutomationProperties.Name="LiveRegion 공지 모드: 이동마다"/>
+                                    </StackPanel>
+                                </Border>
+                                <TextBlock Text="LiveRegion 공지 모드" Foreground="{DynamicResource SettingsFgSub}" FontSize="{DynamicResource ScaledSettingsSubFontSize}" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                            </DockPanel>
                         </StackPanel>
                     </ScrollViewer>
                 </TabItem>
@@ -593,17 +664,18 @@
                     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                         <StackPanel Margin="8,10,8,10">
                             <TextBlock Text="AI 텍스트 처리" Style="{StaticResource SectionTitleStyle}"/>
-                            <StackPanel Orientation="Horizontal" Margin="0,4,0,16">
-                                <RadioButton Content="로컬 모델 (CPU 전용)" GroupName="AiBackend"
-                                             IsChecked="{Binding IsLocalAi, Mode=OneWay}"
-                                             Checked="OnLocalBackendRadioChecked"
-                                             VerticalContentAlignment="Center"/>
-                                <RadioButton Content="외부 API" GroupName="AiBackend"
-                                             IsChecked="{Binding IsLocalAi, Converter={StaticResource InvBool}, Mode=OneWay}"
-                                             Checked="OnApiBackendRadioChecked"
-                                             Margin="16,0,0,0"
-                                             VerticalContentAlignment="Center"/>
-                            </StackPanel>
+                            <Border Style="{StaticResource SegmentGroupStyle}" Margin="0,4,0,16">
+                                <StackPanel Orientation="Horizontal">
+                                    <RadioButton Content="로컬 모델 (CPU 전용)" GroupName="AiBackend" Style="{StaticResource SegmentCellStyle}"
+                                                 IsChecked="{Binding IsLocalAi, Mode=OneWay}"
+                                                 Checked="OnLocalBackendRadioChecked"
+                                                 KeyboardNavigation.TabIndex="66"/>
+                                    <RadioButton Content="외부 API" GroupName="AiBackend" Style="{StaticResource SegmentCellStyle}"
+                                                 IsChecked="{Binding IsLocalAi, Converter={StaticResource InvBool}, Mode=OneWay}"
+                                                 Checked="OnApiBackendRadioChecked"
+                                                 KeyboardNavigation.TabIndex="67"/>
+                                </StackPanel>
+                            </Border>
                             <StackPanel>
                                 <TextBlock Text="공통 설정" Style="{StaticResource SectionTitleStyle}"/>
                                 <TextBlock Text="기본 프롬프트 (AI 동작 지시)" Foreground="{DynamicResource SettingsFgSub}" FontSize="{DynamicResource ScaledSettingsSubFontSize}" Margin="0,0,0,4"/>
