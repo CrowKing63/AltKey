@@ -22,7 +22,7 @@
      - 메인: `dotnet publish AltKey/AltKey.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:PublishReadyToRun=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:SandboxTestBuild=true -o dist/AltKey-sandbox`
      - Tools: 같은 인자에 `-o dist/AltKey-sandbox/Tools` (§6.5의 exe 탐색 순서와 일치).
      - **`-p:SandboxTestBuild=true`(샌드박스 전용)**: `SANDBOX_TEST` 상수를 정의해 관리자 권한 체크를 건너뛴다 — 샌드박스는 모든 프로세스가 관리자라 이 플래그 없으면 자동완성(Unicode 모드)이 강제 OFF된다. 실제 관리자 모드 동작(VirtualKey 강제)을 검증할 때만 빼고 빌드한다.
-  2. `AltKey\layouts`를 `dist/AltKey-sandbox/layouts`로 복사하고, exe 옆에 포터블용 `config.json` 생성 (`scripts/package-portable.ps1`과 동일) — 데이터가 샌드박스 내 exe 폴더에 모이니 테스트 후 폴더를 드래그해 밖으로 빼내 검사할 수 있다.
+  2. exe 옆에 포터블용 `config.json` 생성 (`scripts/package-portable.ps1`과 동일) — `layouts`는 publish가 이미 복사하므로(`AltKey.csproj`의 Content 항목) 별도 복사 불요, 복사하면 `layouts/layouts` 중첩이 생긴다. 데이터가 샌드박스 내 exe 폴더에 모이니 테스트 후 폴더를 드래그해 밖으로 빼내 검사할 수 있다.
   3. 실행: PowerShell에서 `windowsandbox.exe dist\AltKey-sandbox` 또는 폴더를 샌드박스 창에 드래그&드롭.
 - 사용자 변수 조정 기능은 **슬라이더 대신 `NumericAdjuster` 기반**으로 구현한다.
 
