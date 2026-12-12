@@ -6,10 +6,10 @@
 
 ---
 
-## 현재 상태 (2026-04-18 기준)
+## 현재 상태 (2026-12-12 기준)
 
 - **[CORE-LOGIC-PROTECTION.md](CORE-LOGIC-PROTECTION.md) §2 "절대 건드리지 말 것"**은 현재도 유효한 하드 프리즈 규칙이다. 자동완성/한글 조합 코드를 수정하려면 먼저 읽어야 한다.
-- **TASK-01 ~ TASK-08은 전부 해결 완료되었다.** 해당 `TASK-XX-*.md` 파일과 `findings-overview.md`는 완료 이력 보존을 위해 남겨둘 뿐이며, **AI 에이전트가 기본 흐름으로 다시 순회할 필요는 없다.**
+- **TASK-01 ~ TASK-11은 `docs/archive/auto-complet/`로 이동되어 이력으로만 보존한다.** 기존 TASK 파일은 AI 에이전트가 기본 흐름으로 다시 순회할 필요 없다.
 
 ---
 
@@ -19,30 +19,21 @@
 |---|---|---|
 | [CORE-LOGIC-PROTECTION.md](CORE-LOGIC-PROTECTION.md) | **필수 참조**: §2의 하드 프리즈 규칙 | 유효 |
 | [findings-overview.md](findings-overview.md) | 2026-04-18 분석으로 찾은 버그·개선점 요약 표 | 전 항목 해결 완료 |
-| [TASK-01-accept-tracked-length-reset.md](TASK-01-accept-tracked-length-reset.md) | 제안 수락 직후 이어쓰기 시 제안 전체 삭제 버그 | ✅ 해결 (cfc87a9) |
-| [TASK-02-dead-code-imm-ime.md](TASK-02-dead-code-imm-ime.md) | `IsImeKorean()` 등 호출되지 않는 dead code 정리 | ✅ 해결 (145d621) |
-| [TASK-03-dictionary-quality.md](TASK-03-dictionary-quality.md) | 단일 자모(`ㄱ`·`ㅏ`) 학습 오염 방지 | ✅ 해결 (b222690) |
-| [TASK-04-composer-prefix-fallback.md](TASK-04-composer-prefix-fallback.md) | 초성 단독 시 제안이 거의 안 뜨는 UX 개선 | ✅ 해결 (7ba5009) |
-| [TASK-05-save-performance.md](TASK-05-save-performance.md) | `WordFrequencyStore.Save()` I/O 빈도 완화 + 에러 로깅 | ✅ 해결 (0aba873) |
-| [TASK-06-prune-lowest-safety.md](TASK-06-prune-lowest-safety.md) | `PruneLowest()` 대량 삭제 경계 조건 | ✅ 해결 (6594c99) |
-| [TASK-07-test-coverage-gaps.md](TASK-07-test-coverage-gaps.md) | 회귀 방지용 추가 테스트 목록 | ✅ 해결 (602afa1) |
-| [TASK-08-composer-dead-code.md](TASK-08-composer-dead-code.md) | `HangulComposer`의 호출되지 않는 private 메서드 정리 | ✅ 해결 (de40720) |
-| [TASK-09-suggestion-bar-ui.md](TASK-09-suggestion-bar-ui.md) | 제안 바 UI/UX (suggestion-bar-ui) | ✅ 해결 (2026-11-08) |
-| [TASK-10-hangul-continuation-suggestions.md](TASK-10-hangul-continuation-suggestions.md) | 한글 조합 중 이어쓰기 제안 (bigram) | ✅ 해결 (2026-11-09) |
-| [TASK-11-trailing-space-on-accept.md](TASK-11-trailing-space-on-accept.md) | 제안 수락 꼬리 공백 + 구분자 키 환원 (trailing-space-on-accept) | 계획 (2026-11-10) |
+| [docs/archive/auto-complet/](../archive/auto-complet/) | TASK-01 ~ TASK-11 (완료 이력 + TASK-11 계획) | 아카이브 |
 
 ---
 
 ## 사용 흐름 (에이전트 지시용)
 
 1. 자동완성/한글 조합 코드를 수정하기 전에 [CORE-LOGIC-PROTECTION.md](CORE-LOGIC-PROTECTION.md) §2를 확인한다.
-2. 사용자가 **새로운** 자동완성 버그·개선점을 지시한 경우에만 이 폴더에 새 `TASK-09-*.md`를 추가하고, 기존 TASK 파일들은 참조만 한다.
+2. 사용자가 **새로운** 자동완성 버그·개선점을 지시한 경우에만 이 폴더에 새 파일을 추가한다 (번호 이어 붙이기 — 마지막은 TASK-11, 다음은 TASK-12-*). 기존 TASK 파일들은 아카이브된 이력이므로 참조만 한다.
 3. 변경 후 `AltKey.Tests`의 `HangulComposerTests`, `KoreanInputModuleTests`, `KoreanDictionaryTests`, `WordFrequencyStoreTests`를 **반드시 실행**하여 회귀를 확인한다.
+4. 작업이 완료되면 새 TASK 파일은 `docs/archive/auto-complet/`로 이동한다 (PLAN-INDEX.md의 완료 이력 관례).
 
 ---
 
 ## 작성·갱신 규칙
 
 - 각 `TASK-XX-*.md`는 **단일 파일 32K 토큰 한도**를 넘기지 않는다 (대략 100KB 텍스트 이하).
-- 새 버그·개선점이 발견되면 번호를 이어 붙여(TASK-09-*, TASK-10-*) 한 파일 한 관심사로 유지한다.
+- 새 버그·개선점이 발견되면 번호를 이어 붙여(TASK-12-*, TASK-13-*) 한 파일 한 관심사로 유지한다.
 - `CORE-LOGIC-PROTECTION.md`의 "절대 건드리지 말 것" 목록은 **버그가 실제로 고쳐졌을 때**만 축소한다. 임의 삭제 금지.
