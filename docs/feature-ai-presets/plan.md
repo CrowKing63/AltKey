@@ -79,18 +79,18 @@ public string AiPresetId { get; set; } = "translate";
 
 공통 설정 섹션(`:684-695`) 상단에 프리셋 선택 그룹을 넣는다:
 
-- 라벨 "프리셋" + `SegmentGroupStyle` Border → 안에 `WrapPanel`로 `SegmentCellStyle` RadioButton 7개.
-  - 사운드 스타일의 7셀 선례(`:553-561`)는 가로 StackPanel이지만, 여기 라벨이 한글 단어라 폭이 넓어 줄바꿈이 필요하다 — WrapPanel로 셀이 2줄 정도로 흐른다.
+- 라벨 "프리셋" + `SegmentGroupStyle` Border → 2줄 구조 안의 `SegmentCellStyle` RadioButton 7개.
+  - 단일 `WrapPanel` 한 줄은 폭이 넓어 라벨을 민다(샌드박스에서 실측 확인) → 세로 `StackPanel`에 `WrapPanel` 2줄: 1줄 동작 3개(번역·교정·늘려 쓰기), 2줄 톤 3개 + 직접 입력. 각 줄이 `WrapPanel`이라 배율 상승 시에도 줄바꿈된다.
 - 순서: 번역, 교정, 늘려 쓰기, 캐주얼, 전문적, 공식적, 직접 입력 (동작 → 톤 → 직접 입력).
 - `GroupName="AiPreset"`, 프록시 bool 바인딩(아래 6번). TabIndex는 AI 탭 기존 66·67(`:675,:679`) 이어서 68~74 (탭 간 중복은 기존 패턴 — 동작 탭 45~56과 보조기능 탭 50~56이 이미 겹침).
 - 각 셀 `AutomationProperties.Name`: "AI 프리셋: 번역" 등.
-- "직접 입력" 선택 시에만 기존 프롬프트 TextBox(`:687`) + "프롬프트 편집기 열기" 버튼(`:688-694`) 노출 — `IsAiPresetCustom` → `BoolToVis` Visibility. 내장 선택 시에는 Collapsed (트래버서에서도 제외).
+- 기존 프롬프트 TextBox(`:687`) + "프롬프트 편집기 열기" 버튼(`:688-694`)은 항상 노출 — `IsAiPresetCustom` → `IsEnabled` 비활성화(내장 프리셋 선택 시 흐리되 편집 불가, 저장된 커스텀 프롬프트는 읽힘).
 - 기존 라벨 "기본 프롬프트 (AI 동작 지시)"(`:686`) → "커스텀 프롬프트 (AI 동작 지시)".
 
 ### 6. `SettingsViewModel`
 
 - `[ObservableProperty] private string aiPresetId = "translate";`
-- 프록시 bool 7개 — `SoundIsOne`... 패턴(`:72-78`) 그대로: `AiPresetIsTranslate`, `AiPresetIsProofread`, `AiPresetIsExpand`, `AiPresetIsToneCasual`, `AiPresetIsToneProfessional`, `AiPresetIsToneFormal`, `AiPresetIsCustom` + `IsAiPresetCustom => AiPresetId == "custom"` (Visibility 용, 설정 변경 시 OnPropertyChanged).
+- 프록시 bool 7개 — `SoundIsOne`... 패턴(`:72-78`) 그대로: `AiPresetIsTranslate`, `AiPresetIsProofread`, `AiPresetIsExpand`, `AiPresetIsToneCasual`, `AiPresetIsToneProfessional`, `AiPresetIsToneFormal`, `AiPresetIsCustom` + `IsAiPresetCustom => AiPresetId == "custom"` (IsEnabled 바인딩 용, 설정 변경 시 OnPropertyChanged).
 - `OnAiPresetIdChanged`: `_isLoading` 가드 → `_configService.Update(c => c.AiPresetId = value)` → 프록시 7개 전부 fan-out OnPropertyChanged (`OnSoundPresetChanged` `:631-646` 선례 — fan-out 누락 시 프록시 선택이 낡아 보인다).
 - `LoadFromConfig`(`:431` 부근): `AiPresetId = c.AiPresetId;` 추가.
 - `OnConfigChanged` 필터(`:329-332`): `nameof(AppConfig.AiPresetId)` 추가.
@@ -153,7 +153,7 @@ public string AiPresetId { get; set; } = "translate";
 
 1. 설정 → AI 도구 탭: 프리셋 7셀이 창 폭 620px에서 줄바꿈되어도 모두 읽히고 터치 목표(≥32px) 유지.
 2. 각 프리셋 선택 → `config.json`의 `ai_preset_id` 값 갱신 확인.
-3. "직접 입력" 선택 → 프롬프트 상자 + 편집기 버튼 노출 / 내장 프리셋 선택 → 숨김.
+3. "직접 입력" 선택 → 프롬프트 상자 + 편집기 버튼 활성화 / 내장 프리셋 선택 → 보이지만 비활성화(흐림).
 4. 늘려 쓰기 선택 → 메모장에 짧은 메모 선택 → AI 버튼 → 늘려 쓰기 결과 붙여넣기.
 5. 번역 선택 → 같은 절차 → 영어 번역 결과 (기존 동작 보존).
 6. 마이그레이션: (a) 커스텀 프롬프트 구 설정(`ai_preset_id` 키 없음) 복사 → 앱 시작 → `ai_preset_id=custom` + 프롬프트 보존, (b) 레거시 기본 번역 문구 구 설정 → `ai_preset_id=translate` + 새 번역 문어로 동작.
@@ -183,3 +183,5 @@ public string AiPresetId { get; set; } = "translate";
 - 번역 문구: 기존 기본값 그대로 유지안은 기각 → 새 문구 재작성 (사용자: "더 적절하게 새로 써"). 구 문구는 마이그레이션 비교용 레거시 상수로만 보존 — 이전의 "기존 동작 동일성(문구 보존)" 설계 안은 이 결정으로 대체된다.
 - 번역 프롬프트의 역할 문("너는 전문 번역가야") 제거: single-shot 호출에 페르소나 유도 이점이 없고, 지시 파인 로컬 모델(Gemma E2B-it)은 직접 지시로 충분하며, 나머지 5개 프리셋과 "다음 텍스트를 … 해 줘 + 제약" 구조로 통일 (사용자 확정).
 - 커스텀 저장소 = `AiDefaultPrompt` 재사용: Tools 편집기·설정 재로딩 동기화 무변경 (설계).
+- 프롬프트 상자 노출/숨김(Visibility) → 항상 노출 + 내장 선택 시 비활성화(`IsEnabled`): 커스텀 프롬프트를 항상 읽을 수 있게 (사용자 피드백).
+- 프리셋 세그먼트 단일 줄 → 2줄(동작 3 / 톤 3 + 직접 입력): 세그먼트가 길어 라벨이 밀리는 문제 해결 (사용자 피드백).
