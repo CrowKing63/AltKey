@@ -56,6 +56,7 @@ public partial class SettingsViewModel : ObservableObject
     [ObservableProperty] private bool   dwellEnabled   = false;
     [ObservableProperty] private int    dwellTimeMs    = 800;
     [ObservableProperty] private string selectedLayout = "";
+    [ObservableProperty] private bool   autoProfileSwitch = false;
     [ObservableProperty] private int    windowScale    = 100;
     [ObservableProperty] private bool   skipCloseConfirm = false;
     [ObservableProperty] private bool   clipboardCloseAfterPaste = true;
@@ -389,6 +390,7 @@ public partial class SettingsViewModel : ObservableObject
             DwellEnabled   = c.DwellEnabled;
             DwellTimeMs    = c.DwellTimeMs;
             SelectedLayout = c.DefaultLayout;
+            AutoProfileSwitch = c.AutoProfileSwitch;
             WindowScale    = c.Window.Scale;
             SkipCloseConfirm = !c.AskBeforeHideToTray;
             ClipboardCloseAfterPaste = c.ClipboardCloseAfterPaste;
@@ -583,6 +585,12 @@ public partial class SettingsViewModel : ObservableObject
     {
         if (_isLoading) return;
         _configService.Update(c => c.ClipboardCloseAfterPaste = value, nameof(AppConfig.ClipboardCloseAfterPaste));
+    }
+
+    partial void OnAutoProfileSwitchChanged(bool value)
+    {
+        if (_isLoading) return;
+        _configService.Update(c => c.AutoProfileSwitch = value);
     }
 
     partial void OnSelectedLayoutChanged(string value)

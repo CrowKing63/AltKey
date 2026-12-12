@@ -33,6 +33,20 @@ public partial class SettingsWindow : Window
     private void OnLocalBackendRadioChecked(object sender, RoutedEventArgs e)
         => _vm.IsLocalAi = true;
 
+    private void OnOffSegmentChecked(object sender, RoutedEventArgs e)
+    {
+        if (sender is not System.Windows.Controls.RadioButton { Tag: string tag }) return;
+        var separator = tag.IndexOf(':');
+        if (separator <= 0 || separator == tag.Length - 1) return;
+        var propertyName = tag[..separator];
+        var isOn = tag[(separator + 1)..] == "on";
+        if (_vm.GetType().GetProperty(propertyName) is { PropertyType: var propertyType, CanWrite: true } property
+            && propertyType == typeof(bool))
+        {
+            property.SetValue(_vm, isOn);
+        }
+    }
+
     protected override void OnKeyDown(WpfKeyEventArgs e)
     {
         if (e.Key == Key.Escape) { Close(); return; }
@@ -73,12 +87,14 @@ public partial class SettingsWindow : Window
             return;
         }
 
-        FrameworkElement? primary = tab.Header?.ToString() switch
+        FrameworkElement? primary = tab switch
         {
-            "외형" => AppearanceFirstFocusable,
-            "동작" => BehaviorFirstFocusable,
-            "보조기능" => A11yFirstFocusable,
-            "고급" => AdvancedFirstFocusable,
+            _ when ReferenceEquals(tab, AppearanceTab) => AppearanceFirstFocusable,
+            _ when ReferenceEquals(tab, InputTab) => InputFirstFocusable,
+            _ when ReferenceEquals(tab, BehaviorTab) => BehaviorFirstFocusable,
+            _ when ReferenceEquals(tab, A11yTab) => A11yFirstFocusable,
+            _ when ReferenceEquals(tab, AiTab) => AiFirstFocusable,
+            _ when ReferenceEquals(tab, AdvancedTab) => AdvancedFirstFocusable,
             _ => null
         };
 

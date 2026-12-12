@@ -12,7 +12,7 @@
   "DwellTimeMs": 800,
   "StickyKeysEnabled": true,
   "Theme": "system",
-  "AutoProfileSwitch": true,
+  "AutoProfileSwitch": false,
   "Profiles": {},
   "Window": {
     "Left": -1,

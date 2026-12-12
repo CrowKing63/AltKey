@@ -39,7 +39,7 @@ public class AppConfig
 
     public string Material          { get; set; } = "plastic";
     
-    public bool   AutoProfileSwitch { get; set; } = true;
+    public bool   AutoProfileSwitch { get; set; } = false;
     
     public Dictionary<string, string> Profiles { get; set; } = [];
     
