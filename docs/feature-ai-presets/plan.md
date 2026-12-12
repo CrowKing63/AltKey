@@ -1,7 +1,7 @@
 # AI 텍스트 처리 프리셋
 
 > **프로젝트**: AltKey — AI 도구 탭 프리셋 (방식 A: 설정에서 프리셋 선택)
-> **상태**: 계획 (미구현)
+> **상태**: 구현 완료 (수동 검증 대기)
 > **관련 문서**: `docs/archive/feature-ai/FUTURE-layout-editor-action.md` (레이아웃 키 AI 액션 할당 — 이번 범위 밖, 그대로 유효)
 
 ## 배경 (현재 동작)
@@ -70,7 +70,7 @@ public string AiPresetId { get; set; } = "translate";
 `MigrateAiBackend`(`ConfigService.cs:84-102`)의 "JSON 키 존재 여부 검사" 패턴을 따르고, 저장 트리거는 `SoundPresetMigratedV2` 패턴(`:33-38,56-59`)을 따른다:
 
 - JSON에 `ai_preset_id` 키 있음 → no-op.
-- 키 없음 + `AiDefaultPrompt`가 비어 있거나 레거시 번역 문구(`LegacyTranslatePrompt`)와 동일 → "translate" 유지 (저장 불필요 — 키 없으면 매 로드 시 같은 결론, 멱등). 이 경우 실행 문구는 새 번역 문구로 동작한다: 기존 기본값 사용자는 업그레이드 후 새 문구를 받는다 (의도된 개선).
+- 키 없음 + `AiDefaultPrompt`가 비어 있거나 레거시 번역 문구(`LegacyTranslatePrompt`)·새 번역 문구(`TranslatePrompt`)와 동일 → "translate" 유지 (저장 불필요 — 키 없으면 매 로드 시 같은 결론, 멱등). 프롬프트 키가 아예 없는 설정은 역직렬화 초기값(새 번역 문구)을 받으므로 새 문구 비교도 필요하다 — 없으면 `{}` 최소 설정이 오탐으로 custom에 묶인다. 이 경우 실행 문구는 새 번역 문구로 동작한다: 기존 기본값 사용자는 업그레이드 후 새 문구를 받는다 (의도된 개선).
 - 키 없음 + `AiDefaultPrompt`가 다름 (사용자 커스텀) → `AiPresetId = "custom"` + changed 표시 → 저장 (기존 커스텀 동작 보존).
 
 별도 마이그레이션 플래그는 두지 않는다 — 키 존재 자체가 마커다 (첫 저장 후 키 생김).
@@ -142,7 +142,7 @@ public string AiPresetId { get; set; } = "translate";
 신규 파일 (기능별 폴더 분리, 각 400줄 이하):
 
 1. `AltKey.Tests/Services/AiPresetCatalogTests.cs` — `ResolvePrompt` 순수 함수: 내장 ID → 카탈로그 프롬프트, `custom` → `AiDefaultPrompt`, 명시 프롬프트 우선, 미지/빈 ID → `AiDefaultPrompt` 폴백. 네트워크 불요.
-2. `AltKey.Tests/Services/AiPresetMigrationTests.cs` — `AiBackendMigrationTests` 하네스(`PathResolver.OverrideDataDir` + 임시 디렉터리 + `ConfigService`) 그대로: 구 설정 + 레거시 기본 번역 문구 → translate, 구 설정 + 커스텀 프롬프트 → custom(저장 반영), `ai_preset_id` 명시된 설정 → 그대로 보존.
+2. `AltKey.Tests/Services/AiPresetMigrationTests.cs` — `AiBackendMigrationTests` 하네스(`PathResolver.OverrideDataDir` + 임시 디렉터리 + `ConfigService`) 그대로: 구 설정 + 레거시 기본 번역 문구 → translate, 구 설정 + 커스텀 프롬프트 → custom(저장 반영), `ai_preset_id` 명시된 설정 → 그대로 보존, 빈 프롬프트/`{}` 최소 설정 → translate.
 3. `AltKey.Tests/Settings/AiPresetSegmentProxyTests.cs` — `SettingsSegmentProxyTests` 하네스(`CreateSettingsViewModel` 헬퍼는 로컬 사본): 프록시 set → `AiPresetId` + config 기록, `AiPresetId` set → 프록시 7개 반영, `IsAiPresetCustom` 전환 확인.
 
 기존 테스트 조사 결과: `AiDefaultPrompt`/`ai_default_prompt`를 참조하는 테스트는 없다 (grep 확인) → 기존 테스트 수정 불요. `MainViewModel.cs:645` 공지 문구가 테스트에서 참조 여부는 구현 시 grep로 재확인한다.
