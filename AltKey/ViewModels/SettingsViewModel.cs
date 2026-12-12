@@ -242,6 +242,20 @@ public partial class SettingsViewModel : ObservableObject
      public bool CanUseIdleOpacity => ActiveOpacityEnabled;
      public bool CanEditIdleOpacity => ActiveOpacityEnabled && IdleOpacityEnabled;
 
+     public double OpacityActivePercent
+     {
+         get => Math.Round(OpacityActive * 100);
+         set => OpacityActive = Math.Clamp(value / 100.0, 0.1, 1.0);
+     }
+
+     public double OpacityIdlePercent
+     {
+         get => Math.Round(OpacityIdle * 100);
+         set => OpacityIdle = Math.Clamp(value / 100.0, 0.1, 1.0);
+     }
+
+     public double IdleOpacityMaximumPercent => Math.Round(IdleOpacityMaximum * 100);
+
     [ObservableProperty] private bool isLocalAi;
     [ObservableProperty] private string localAiDownloadStatusMessage = "";
     [ObservableProperty] private double localAiDownloadProgress;
@@ -472,6 +486,7 @@ public partial class SettingsViewModel : ObservableObject
     {
         if (_isLoading) return;
         OnPropertyChanged(nameof(IdleOpacityMaximum));
+        OnPropertyChanged(nameof(IdleOpacityMaximumPercent));
         OnPropertyChanged(nameof(CanUseIdleOpacity));
         OnPropertyChanged(nameof(CanEditIdleOpacity));
 
@@ -488,6 +503,7 @@ public partial class SettingsViewModel : ObservableObject
     {
         if (_isLoading) return;
         OnPropertyChanged(nameof(IdleOpacityMaximum));
+        OnPropertyChanged(nameof(IdleOpacityMaximumPercent));
         OnPropertyChanged(nameof(CanUseIdleOpacity));
         OnPropertyChanged(nameof(CanEditIdleOpacity));
         ClampIdleOpacityIfNeeded(saveIfChanged: true);
@@ -943,6 +959,39 @@ public partial class SettingsViewModel : ObservableObject
         LocalAiDownloadProgress = 100;
         LocalAiDownloadStatusMessage = "엔진 + 모델 설치 완료";
         UpdateLocalAiReady();
+    }
+
+    [RelayCommand]
+    private async Task UninstallLocalAiAsync()
+    {
+        var result = WpfMsgBox.Show(
+            "로컬 AI 엔진과 모델(약 3.2GB)을 삭제합니다.\n삭제 후에는 '엔진 + 모델 다운로드'로 다시 받을 수 있습니다.\n\n계속하시겠습니까?",
+            "로컬 AI 삭제",
+            WpfMsgBoxButton.YesNo,
+            WpfMsgBoxImage.Warning);
+        if (result != WpfMsgBoxResult.Yes) return;
+
+        try
+        {
+            await _localBackend.UnloadAsync();
+            LocalAiStateText = "미로드";
+
+            var engineDir = Path.GetDirectoryName(_modelStore.EnginePath)!;
+            if (Directory.Exists(engineDir))
+                Directory.Delete(engineDir, recursive: true);
+
+            var modelFile = _modelStore.ModelPath("gemma-4-E2B_q4_0-it.gguf");
+            if (File.Exists(modelFile))
+                File.Delete(modelFile);
+
+            LocalAiDownloadProgress = 0;
+            LocalAiDownloadStatusMessage = "엔진 + 모델 제거됨";
+            UpdateLocalAiReady();
+        }
+        catch (Exception ex)
+        {
+            WpfMsgBox.Show($"로컬 AI 삭제에 실패했습니다: {ex.Message}", "로컬 AI", WpfMsgBoxButton.OK, WpfMsgBoxImage.Error);
+        }
     }
 
     [RelayCommand]

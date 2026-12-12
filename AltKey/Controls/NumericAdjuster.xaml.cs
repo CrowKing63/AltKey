@@ -75,6 +75,17 @@ public partial class NumericAdjuster : System.Windows.Controls.UserControl
         set => SetValue(DecimalPlacesProperty, value);
     }
 
+    public string UnitText
+    {
+        get => (string)GetValue(UnitTextProperty);
+        set => SetValue(UnitTextProperty, value);
+    }
+
+    public static readonly DependencyProperty UnitTextProperty =
+        DependencyProperty.Register(
+            nameof(UnitText), typeof(string), typeof(NumericAdjuster),
+            new PropertyMetadata(string.Empty));
+
     public static readonly DependencyProperty DecimalPlacesProperty =
         DependencyProperty.Register(
             nameof(DecimalPlaces), typeof(int), typeof(NumericAdjuster),
@@ -157,11 +168,14 @@ public partial class NumericAdjuster : System.Windows.Controls.UserControl
         return Math.Clamp(v, ctrl.Minimum, ctrl.Maximum);
     }
 
+    private string FormatValue() =>
+        Value.ToString(DecimalPlaces <= 0 ? "F0" : $"F{DecimalPlaces}", CultureInfo.CurrentCulture) + UnitText;
+
     private void UpdateTextBox()
     {
         if (ValueTextBox == null) return;
         _isUpdating = true;
-        ValueTextBox.Text = Value.ToString(DecimalPlaces <= 0 ? "F0" : $"F{DecimalPlaces}", CultureInfo.CurrentCulture);
+        ValueTextBox.Text = FormatValue();
         _isUpdating = false;
     }
 
@@ -170,13 +184,17 @@ public partial class NumericAdjuster : System.Windows.Controls.UserControl
         if (_isUpdating) return;
         _isUpdating = true;
 
-        if (double.TryParse(ValueTextBox.Text, NumberStyles.Float, CultureInfo.CurrentCulture, out var parsed)
-            || double.TryParse(ValueTextBox.Text, NumberStyles.Float, CultureInfo.InvariantCulture, out parsed))
+        var text = ValueTextBox.Text.Trim();
+        if (UnitText.Length > 0 && text.EndsWith(UnitText, StringComparison.Ordinal))
+            text = text[..^UnitText.Length].Trim();
+
+        if (double.TryParse(text, NumberStyles.Float, CultureInfo.CurrentCulture, out var parsed)
+            || double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out parsed))
         {
             Value = Clamp(this, Math.Round(parsed, DecimalPlaces));
         }
 
-        ValueTextBox.Text = Value.ToString(DecimalPlaces <= 0 ? "F0" : $"F{DecimalPlaces}", CultureInfo.CurrentCulture);
+        ValueTextBox.Text = FormatValue();
         _isUpdating = false;
     }
 
