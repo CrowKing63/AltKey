@@ -22,6 +22,7 @@ public class ConfigService
     {
         var fileExists = File.Exists(PathResolver.ConfigPath);
         var migratedSoundPreset = false;
+        var migratedAiPreset = false;
         if (fileExists)
         {
             try
@@ -39,6 +40,10 @@ public class ConfigService
 
                 MigrateWindowConfig(json);
                 MigrateAiBackend(json);
+                if (MigrateAiPreset(json))
+                {
+                    migratedAiPreset = true;
+                }
             }
             catch
             {
@@ -54,6 +59,11 @@ public class ConfigService
         }
 
         if (migratedSoundPreset)
+        {
+            changed = true;
+        }
+
+        if (migratedAiPreset)
         {
             changed = true;
         }
@@ -98,6 +108,42 @@ public class ConfigService
         }
         catch
         {
+        }
+    }
+
+    private bool MigrateAiPreset(string json)
+    {
+        try
+        {
+            var node = JsonNode.Parse(json)?.AsObject();
+            if (node == null)
+                return false;
+
+            if (node.Any(k => string.Equals(k.Key, "ai_preset_use_enabled", StringComparison.OrdinalIgnoreCase)))
+                return false;
+
+            if (node.Any(k => string.Equals(k.Key, "ai_preset_id", StringComparison.OrdinalIgnoreCase)))
+            {
+                if (!string.Equals(Current.AiPresetId, AiPresetCatalog.CustomId, StringComparison.Ordinal))
+                    return false;
+
+                Current.AiPresetId = "translate";
+                Current.AiPresetUseEnabled = false;
+                return true;
+            }
+
+            var prompt = Current.AiDefaultPrompt;
+            if (string.IsNullOrWhiteSpace(prompt)
+                || string.Equals(prompt, AiPresetCatalog.LegacyTranslatePrompt, StringComparison.Ordinal)
+                || string.Equals(prompt, AiPresetCatalog.TranslatePrompt, StringComparison.Ordinal))
+                return false;
+
+            Current.AiPresetUseEnabled = false;
+            return true;
+        }
+        catch
+        {
+            return false;
         }
     }
 

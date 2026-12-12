@@ -30,9 +30,9 @@ public class AiService : IDisposable
 
         if (string.Equals(config.AiBackend, "local", StringComparison.OrdinalIgnoreCase))
         {
-            var localBasePrompt = string.IsNullOrWhiteSpace(prompt) ? config.AiDefaultPrompt : prompt;
+            var localBasePrompt = AiPresetCatalog.ResolvePrompt(config, prompt);
             if (string.IsNullOrWhiteSpace(localBasePrompt))
-                throw new AiServiceException("프롬프트가 설정되지 않았습니다. 설정 → AI 탭에서 기본 프롬프트를 입력하세요.");
+                throw new AiServiceException("커스텀 프롬프트가 비어 있습니다. 설정 → AI 도구 탭에서 프롬프트를 입력하거나 프리셋 사용을 켜세요.");
             return await _localBackend.ProcessTextAsync(inputText, BuildSystemPromptWithGuardrail(localBasePrompt), ct);
         }
 
@@ -43,12 +43,10 @@ public class AiService : IDisposable
         if (string.IsNullOrWhiteSpace(config.AiModel))
             throw new AiServiceException("모델 이름이 비어 있습니다. 설정 → AI 도구 탭에서 모델 이름(예: llama3, gpt-4o-mini)을 입력하세요.");
 
-        var basePrompt = string.IsNullOrWhiteSpace(prompt)
-            ? config.AiDefaultPrompt
-            : prompt;
+        var basePrompt = AiPresetCatalog.ResolvePrompt(config, prompt);
 
         if (string.IsNullOrWhiteSpace(basePrompt))
-            throw new AiServiceException("프롬프트가 설정되지 않았습니다. 설정 → AI 탭에서 기본 프롬프트를 입력하세요.");
+            throw new AiServiceException("커스텀 프롬프트가 비어 있습니다. 설정 → AI 도구 탭에서 프롬프트를 입력하거나 프리셋 사용을 켜세요.");
 
         var systemPrompt = BuildSystemPromptWithGuardrail(basePrompt);
 

@@ -38,6 +38,7 @@ public partial class SettingsViewModel : ObservableObject
     private readonly EnglishDictionary     _englishDictionary;
 
     private CancellationTokenSource?      _downloadCts;
+    private CancellationTokenSource?      _localAiDownloadCts;
 
     private AltKey.Views.SettingsWindow? _settingsWindow;
     private AltKey.Views.SwitchScanSettingsWindow? _switchScanSettingsWindow;
@@ -156,8 +157,17 @@ public partial class SettingsViewModel : ObservableObject
     [ObservableProperty] private string aiEndpoint = "";
     [ObservableProperty] private string aiApiKey = "";
     [ObservableProperty] private string aiModel = "";
+    [ObservableProperty] private string aiPresetId = "translate";
+    [ObservableProperty] private bool aiPresetUseEnabled = true;
     [ObservableProperty] private string aiDefaultPrompt = "";
     [ObservableProperty] private int aiTimeoutSeconds;
+
+    public bool AiPresetIsTranslate { get => AiPresetId == "translate"; set { if (value) AiPresetId = "translate"; } }
+    public bool AiPresetIsProofread { get => AiPresetId == "proofread"; set { if (value) AiPresetId = "proofread"; } }
+    public bool AiPresetIsExpand { get => AiPresetId == "expand"; set { if (value) AiPresetId = "expand"; } }
+    public bool AiPresetIsToneCasual { get => AiPresetId == "tone_casual"; set { if (value) AiPresetId = "tone_casual"; } }
+    public bool AiPresetIsToneProfessional { get => AiPresetId == "tone_professional"; set { if (value) AiPresetId = "tone_professional"; } }
+    public bool AiPresetIsToneFormal { get => AiPresetId == "tone_formal"; set { if (value) AiPresetId = "tone_formal"; } }
 
     [ObservableProperty]
     private ObservableCollection<HeaderButtonConfig> headerButtons = [];
@@ -257,11 +267,22 @@ public partial class SettingsViewModel : ObservableObject
      public double IdleOpacityMaximumPercent => Math.Round(IdleOpacityMaximum * 100);
 
     [ObservableProperty] private bool isLocalAi;
-    [ObservableProperty] private string localAiDownloadStatusMessage = "";
     [ObservableProperty] private double localAiDownloadProgress;
-    [ObservableProperty] private bool localAiReady;
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(ToggleLocalAiDownloadCommand))]
+    private bool localAiDownloading;
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(ToggleLocalAiDownloadCommand))]
+    private bool localAiReady;
     [ObservableProperty] private string localAiStateText = "미로드";
     [ObservableProperty] private int aiLocalIdleUnloadMinutes = 10;
+
+    public string LocalAiDownloadButtonLabel => LocalAiDownloading ? "일시정지" : "엔진 + 모델 다운로드";
+
+    partial void OnLocalAiDownloadingChanged(bool value)
+    {
+        OnPropertyChanged(nameof(LocalAiDownloadButtonLabel));
+    }
 
 
     public SettingsViewModel(
@@ -315,6 +336,8 @@ public partial class SettingsViewModel : ObservableObject
     private void OnConfigChanged(string? propertyName)
     {
         if (propertyName is not nameof(AppConfig.AiDefaultPrompt)
+            and not nameof(AppConfig.AiPresetId)
+            and not nameof(AppConfig.AiPresetUseEnabled)
             and not nameof(AppConfig.AskBeforeHideToTray)
             and not nameof(AppConfig.Profiles)
             and not nameof(AppConfig.HeaderButtons))
@@ -416,6 +439,8 @@ public partial class SettingsViewModel : ObservableObject
              AiEndpoint = c.AiEndpoint;
              AiApiKey = SecureStorage.Decrypt(c.AiApiKeyEncrypted);
              AiModel = c.AiModel;
+             AiPresetId = c.AiPresetId;
+             AiPresetUseEnabled = c.AiPresetUseEnabled;
              AiDefaultPrompt = c.AiDefaultPrompt;
              AiTimeoutSeconds = c.AiTimeoutSeconds <= 0 ? 30 : c.AiTimeoutSeconds;
              IsLocalAi = c.AiBackend == "local";
@@ -897,6 +922,23 @@ public partial class SettingsViewModel : ObservableObject
     partial void OnAiApiKeyChanged(string value) { if (_isLoading) return; _configService.Update(c => c.AiApiKeyEncrypted = SecureStorage.Encrypt(value)); }
     partial void OnAiModelChanged(string value) { if (_isLoading) return; _configService.Update(c => c.AiModel = value); }
     partial void OnAiDefaultPromptChanged(string value) { if (_isLoading) return; _configService.Update(c => c.AiDefaultPrompt = value); }
+    partial void OnAiPresetIdChanged(string value)
+    {
+        if (_isLoading) return;
+        _configService.Update(c => c.AiPresetId = value);
+        OnPropertyChanged(nameof(AiPresetIsTranslate));
+        OnPropertyChanged(nameof(AiPresetIsProofread));
+        OnPropertyChanged(nameof(AiPresetIsExpand));
+        OnPropertyChanged(nameof(AiPresetIsToneCasual));
+        OnPropertyChanged(nameof(AiPresetIsToneProfessional));
+        OnPropertyChanged(nameof(AiPresetIsToneFormal));
+    }
+
+    partial void OnAiPresetUseEnabledChanged(bool value)
+    {
+        if (_isLoading) return;
+        _configService.Update(c => c.AiPresetUseEnabled = value);
+    }
     partial void OnAiTimeoutSecondsChanged(int value)
     {
         if (_isLoading) return;
@@ -930,12 +972,23 @@ public partial class SettingsViewModel : ObservableObject
     {
         LocalAiReady = File.Exists(_modelStore.EnginePath)
                      && File.Exists(_modelStore.ModelPath("gemma-4-E2B_q4_0-it.gguf"));
-        if (LocalAiReady)
-            LocalAiDownloadStatusMessage = "엔진 + 모델 설치됨";
     }
 
-    [RelayCommand]
-    private async Task DownloadLocalAiAsync()
+    [RelayCommand(CanExecute = nameof(CanToggleLocalAiDownload))]
+    private void ToggleLocalAiDownload()
+    {
+        if (LocalAiDownloading)
+        {
+            _localAiDownloadCts?.Cancel();
+            return;
+        }
+
+        _ = DownloadLocalAiCoreAsync();
+    }
+
+    private bool CanToggleLocalAiDownload() => !LocalAiReady;
+
+    private async Task DownloadLocalAiCoreAsync()
     {
         var manifest = ModelManifest.Default;
         var engineEntry = manifest.GetEntry("engine")!;
@@ -943,22 +996,38 @@ public partial class SettingsViewModel : ObservableObject
 
         string engineDir = Path.GetDirectoryName(_modelStore.EnginePath)!;
 
+        _localAiDownloadCts = new CancellationTokenSource();
+        var ct = _localAiDownloadCts.Token;
+        LocalAiDownloading = true;
+
         LocalAiDownloadProgress = 0;
         var progress = new Progress<double>(p => LocalAiDownloadProgress = p);
 
-        LocalAiDownloadStatusMessage = "엔진 다운로드 중...";
-        string engineZip = Path.Combine(engineDir, engineEntry.FileName);
-        await _modelStore.DownloadAsync(engineEntry.SourceUrl, engineZip, engineEntry.Sha256);
+        try
+        {
+            string engineZip = Path.Combine(engineDir, engineEntry.FileName);
+            await _modelStore.DownloadAsync(engineEntry.SourceUrl, engineZip, engineEntry.Sha256, ct: ct);
 
-        LocalAiDownloadStatusMessage = "엔진 설치 중...";
-        System.IO.Compression.ZipFile.ExtractToDirectory(engineZip, engineDir, overwriteFiles: true);
+            System.IO.Compression.ZipFile.ExtractToDirectory(engineZip, engineDir, overwriteFiles: true);
 
-        LocalAiDownloadStatusMessage = "모델 다운로드 중...";
-        await _modelStore.DownloadAsync(modelEntry.SourceUrl, _modelStore.ModelPath(modelEntry.FileName), modelEntry.Sha256, progress);
+            await _modelStore.DownloadAsync(modelEntry.SourceUrl, _modelStore.ModelPath(modelEntry.FileName), modelEntry.Sha256, progress, ct);
 
-        LocalAiDownloadProgress = 100;
-        LocalAiDownloadStatusMessage = "엔진 + 모델 설치 완료";
-        UpdateLocalAiReady();
+            LocalAiDownloadProgress = 100;
+            UpdateLocalAiReady();
+        }
+        catch (OperationCanceledException) when (_localAiDownloadCts?.IsCancellationRequested == true)
+        {
+        }
+        catch (Exception ex)
+        {
+            WpfMsgBox.Show($"다운로드에 실패했습니다: {ex.Message}", "로컬 AI", WpfMsgBoxButton.OK, WpfMsgBoxImage.Error);
+        }
+        finally
+        {
+            LocalAiDownloading = false;
+            _localAiDownloadCts?.Dispose();
+            _localAiDownloadCts = null;
+        }
     }
 
     [RelayCommand]
@@ -984,8 +1053,11 @@ public partial class SettingsViewModel : ObservableObject
             if (File.Exists(modelFile))
                 File.Delete(modelFile);
 
+            var modelPartFile = modelFile + ".part";
+            if (File.Exists(modelPartFile))
+                File.Delete(modelPartFile);
+
             LocalAiDownloadProgress = 0;
-            LocalAiDownloadStatusMessage = "엔진 + 모델 제거됨";
             UpdateLocalAiReady();
         }
         catch (Exception ex)

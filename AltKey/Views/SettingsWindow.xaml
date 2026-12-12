@@ -682,16 +682,42 @@
                                 <TextBlock Text="AI 텍스트 처리" Foreground="{DynamicResource SettingsFg}" FontWeight="SemiBold" VerticalAlignment="Center" TextWrapping="Wrap"/>
                             </DockPanel>
                             <StackPanel>
-                                <TextBlock Text="공통 설정" Style="{StaticResource SectionTitleStyle}"/>
-                                <TextBlock Text="기본 프롬프트 (AI 동작 지시)" Foreground="{DynamicResource SettingsFgSub}" FontSize="{DynamicResource ScaledSettingsSubFontSize}" Margin="0,0,0,4"/>
-                                <TextBox Text="{Binding AiDefaultPrompt, UpdateSourceTrigger=LostFocus}" Height="60" TextWrapping="Wrap" AcceptsReturn="True" Margin="0,0,0,8" Padding="8,4" Background="{DynamicResource SettingsHighlight}" Foreground="{DynamicResource SettingsFg}" BorderBrush="{DynamicResource SettingsBorder}"/>
-                                <Button Content="프롬프트 편집기 열기"
-                                        Command="{Binding OpenAiPromptEditorCommand}"
-                                        Style="{StaticResource SettingsActionButtonStyle}"
-                                        Margin="0,0,0,16"
-                                        HorizontalAlignment="Left"
-                                        AutomationProperties.Name="AI 프롬프트 편집기 열기"
-                                        ToolTip="한글 조합이 긴 프롬프트는 AltKey.Tools의 독립 편집기에서 더 안정적으로 입력할 수 있습니다."/>
+                                <DockPanel Margin="0,0,0,8">
+                                    <Border DockPanel.Dock="Right" Style="{StaticResource SegmentGroupStyle}" VerticalAlignment="Center">
+                                        <StackPanel Orientation="Horizontal">
+                                            <RadioButton GroupName="AiPresetUse" Style="{StaticResource SegmentCellStyle}" Content="켜기" IsChecked="{Binding AiPresetUseEnabled}" KeyboardNavigation.TabIndex="68" AutomationProperties.Name="프리셋 사용 켜기"/>
+                                            <RadioButton GroupName="AiPresetUse" Style="{StaticResource SegmentCellStyle}" Content="끄기" IsChecked="{Binding AiPresetUseEnabled, Converter={StaticResource InvBool}}" KeyboardNavigation.TabIndex="69" AutomationProperties.Name="프리셋 사용 끄기"/>
+                                        </StackPanel>
+                                    </Border>
+                                    <TextBlock Text="프리셋 사용" Foreground="{DynamicResource SettingsFg}" FontWeight="SemiBold" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                                </DockPanel>
+                                <DockPanel Margin="0,0,0,16">
+                                    <Border DockPanel.Dock="Right" Style="{StaticResource SegmentGroupStyle}" VerticalAlignment="Center" IsEnabled="{Binding AiPresetUseEnabled}">
+                                        <StackPanel>
+                                            <WrapPanel>
+                                                <RadioButton GroupName="AiPreset" Style="{StaticResource SegmentCellStyle}" Content="영번역" IsChecked="{Binding AiPresetIsTranslate}" Margin="0,2" KeyboardNavigation.TabIndex="70" AutomationProperties.Name="AI 프리셋: 영번역"/>
+                                                <RadioButton GroupName="AiPreset" Style="{StaticResource SegmentCellStyle}" Content="다듬기" IsChecked="{Binding AiPresetIsProofread}" Margin="0,2" KeyboardNavigation.TabIndex="71" AutomationProperties.Name="AI 프리셋: 다듬기"/>
+                                                <RadioButton GroupName="AiPreset" Style="{StaticResource SegmentCellStyle}" Content="늘리기" IsChecked="{Binding AiPresetIsExpand}" Margin="0,2" KeyboardNavigation.TabIndex="72" AutomationProperties.Name="AI 프리셋: 늘리기"/>
+                                            </WrapPanel>
+                                            <WrapPanel>
+                                                <RadioButton GroupName="AiPreset" Style="{StaticResource SegmentCellStyle}" Content="캐주얼" IsChecked="{Binding AiPresetIsToneCasual}" Margin="0,2" KeyboardNavigation.TabIndex="73" AutomationProperties.Name="AI 프리셋: 캐주얼"/>
+                                                <RadioButton GroupName="AiPreset" Style="{StaticResource SegmentCellStyle}" Content="전문적" IsChecked="{Binding AiPresetIsToneProfessional}" Margin="0,2" KeyboardNavigation.TabIndex="74" AutomationProperties.Name="AI 프리셋: 전문적"/>
+                                                <RadioButton GroupName="AiPreset" Style="{StaticResource SegmentCellStyle}" Content="공식적" IsChecked="{Binding AiPresetIsToneFormal}" Margin="0,2" KeyboardNavigation.TabIndex="75" AutomationProperties.Name="AI 프리셋: 공식적"/>
+                                            </WrapPanel>
+                                        </StackPanel>
+                                    </Border>
+                                    <TextBlock Text="프리셋" Foreground="{DynamicResource SettingsFgSub}" FontSize="{DynamicResource ScaledSettingsSubFontSize}" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                                </DockPanel>
+                                <StackPanel IsEnabled="{Binding AiPresetUseEnabled, Converter={StaticResource InvBool}}" Margin="0,0,0,16">
+                                    <TextBlock Text="커스텀 프롬프트 (AI 동작 지시)" Foreground="{DynamicResource SettingsFgSub}" FontSize="{DynamicResource ScaledSettingsSubFontSize}" Margin="0,0,0,4"/>
+                                    <TextBox Text="{Binding AiDefaultPrompt, UpdateSourceTrigger=LostFocus}" Height="60" TextWrapping="Wrap" AcceptsReturn="True" Margin="0,0,0,8" Padding="8,4" Background="{DynamicResource SettingsHighlight}" Foreground="{DynamicResource SettingsFg}" BorderBrush="{DynamicResource SettingsBorder}"/>
+                                    <Button Content="프롬프트 편집기 열기"
+                                            Command="{Binding OpenAiPromptEditorCommand}"
+                                            Style="{StaticResource SettingsActionButtonStyle}"
+                                            HorizontalAlignment="Left"
+                                            AutomationProperties.Name="AI 프롬프트 편집기 열기"
+                                            ToolTip="한글 조합이 긴 프롬프트는 AltKey.Tools의 독립 편집기에서 더 안정적으로 입력할 수 있습니다."/>
+                                </StackPanel>
                             </StackPanel>
 
                             <Separator Background="{DynamicResource SettingsHighlight}" Margin="0,0,0,16"/>
@@ -714,24 +740,23 @@
 
                             <StackPanel Visibility="{Binding IsLocalAi, Converter={StaticResource BoolToVis}}">
                                 <TextBlock Text="로컬 AI (CPU 전용)" Style="{StaticResource SectionTitleStyle}"/>
-                                <Button Content="엔진 + 모델 다운로드"
-                                        Command="{Binding DownloadLocalAiCommand}"
-                                        Style="{StaticResource SettingsActionButtonStyle}"
-                                        IsEnabled="{Binding LocalAiReady, Converter={StaticResource InvBool}}"
-                                        Margin="0,0,0,8"
-                                        HorizontalAlignment="Left"
-                                        AutomationProperties.Name="로컬 AI 엔진과 모델 다운로드"
-                                        ToolTip="llama.cpp 엔진(약 25MB)과 Gemma 4 E2B 모델(약 3.2GB)을 한 번에 내려받습니다."/>
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                    <Button Content="{Binding LocalAiDownloadButtonLabel}"
+                                            Command="{Binding ToggleLocalAiDownloadCommand}"
+                                            Style="{StaticResource SettingsActionButtonStyle}"
+                                            HorizontalAlignment="Left"
+                                            AutomationProperties.Name="{Binding LocalAiDownloadButtonLabel}"
+                                            ToolTip="llama.cpp 엔진(약 25MB)과 Gemma 4 E2B 모델(약 3.2GB)을 한 번에 내려받습니다."/>
+                                    <Button Content="엔진 + 모델 제거"
+                                            Command="{Binding UninstallLocalAiCommand}"
+                                            Style="{StaticResource SettingsActionButtonStyle}"
+                                            IsEnabled="{Binding LocalAiDownloading, Converter={StaticResource InvBool}}"
+                                            Margin="8,0,0,0"
+                                            HorizontalAlignment="Left"
+                                            AutomationProperties.Name="로컬 AI 엔진과 모델 제거"
+                                            ToolTip="로컬 AI 엔진과 모델을 삭제합니다. 삭제 후 '엔진 + 모델 다운로드'로 다시 받을 수 있습니다."/>
+                                </StackPanel>
                                 <ProgressBar Value="{Binding LocalAiDownloadProgress}" Maximum="100" Height="6" Margin="0,0,0,4"/>
-                                <TextBlock Text="{Binding LocalAiDownloadStatusMessage}" Foreground="{DynamicResource SettingsFgSub}" FontSize="{DynamicResource ScaledSettingsSubFontSize}" TextWrapping="Wrap"/>
-                                <Button Content="엔진 + 모델 제거"
-                                        Command="{Binding UninstallLocalAiCommand}"
-                                        Style="{StaticResource SettingsActionButtonStyle}"
-                                        IsEnabled="{Binding LocalAiReady}"
-                                        Margin="0,8,0,8"
-                                        HorizontalAlignment="Left"
-                                        AutomationProperties.Name="로컬 AI 엔진과 모델 제거"
-                                        ToolTip="로컬 AI 엔진과 모델을 삭제합니다. 삭제 후 '엔진 + 모델 다운로드'로 다시 받을 수 있습니다."/>
 
                                 <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
                                     <TextBlock Text="{Binding LocalAiStateText}" Foreground="{DynamicResource SettingsFgSub}" FontSize="{DynamicResource ScaledSettingsSubFontSize}" VerticalAlignment="Center"/>

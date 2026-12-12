@@ -88,7 +88,11 @@ public class AppConfig
 
     public string AiModel { get; set; } = "";
 
-    public string AiDefaultPrompt { get; set; } = "너는 전문 번역가야. 문맥을 파악해서 영어 정서에 맞게 자연스럽게 의역해 줘.";
+    public string AiPresetId { get; set; } = "translate";
+
+    public bool AiPresetUseEnabled { get; set; } = true;
+
+    public string AiDefaultPrompt { get; set; } = AiPresetCatalog.TranslatePrompt;
 
     public int AiTimeoutSeconds { get; set; } = 30;
 

@@ -34,10 +34,10 @@
 
             <Border Grid.Row="1" Style="{StaticResource FluentCardBorderStyle}" Margin="0,0,0,10">
                 <StackPanel>
-                    <TextBlock Text="기본 AI 프롬프트를 아래 입력창에서 편집한 뒤 저장하세요."
+                    <TextBlock Text="커스텀 프롬프트를 아래 입력창에서 편집한 뒤 저장하세요."
                                TextWrapping="Wrap"
                                AutomationProperties.Name="AI 프롬프트 편집 안내"/>
-                    <TextBlock Text="저장하면 메인 앱이 설정 파일을 다시 불러와 최신 프롬프트를 사용합니다."
+                    <TextBlock Text="저장하면 메인 앱이 설정 파일을 다시 불러오며, '프리셋 사용'이 꺼져 있을 때 실행에 반영됩니다."
                                Margin="0,4,0,0"
                                Foreground="{DynamicResource SettingsFgSub}"
                                TextWrapping="Wrap"
@@ -55,7 +55,7 @@
                          Padding="12,10"
                          FontSize="{DynamicResource ScaledSettingsBodyLargeFontSize}"
                          KeyboardNavigation.TabIndex="0"
-                         AutomationProperties.Name="AI 기본 프롬프트 입력"/>
+                         AutomationProperties.Name="AI 커스텀 프롬프트 입력"/>
             </Border>
 
             <StackPanel Grid.Row="3"

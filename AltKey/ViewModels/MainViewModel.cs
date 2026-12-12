@@ -642,7 +642,7 @@ public partial class MainViewModel : ObservableObject
             }
 
             if (string.IsNullOrWhiteSpace(selectedText))
-            { _liveRegion.Announce("선택된 텍스트를 읽을 수 없습니다. 다시 선택한 뒤 AI 버튼(번역)을 누르세요."); return; }
+            { _liveRegion.Announce("선택된 텍스트를 읽을 수 없습니다. 텍스트를 선택한 뒤 AI 버튼을 다시 누르세요."); return; }
 
             _liveRegion.Announce("AI 처리 중...");
             var result = await _aiService.ProcessTextAsync(selectedText, prompt, ct);
