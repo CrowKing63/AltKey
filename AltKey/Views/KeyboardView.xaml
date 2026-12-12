@@ -348,8 +348,7 @@
             <Border x:Name="KeyboardBorder"
                     Background="Transparent"
                     CornerRadius="0" Padding="6,4"
-                    SizeChanged="KeyboardBorder_SizeChanged"
-                    MouseLeftButtonDown="KeyboardBorder_MouseLeftButtonDown">
+                    SizeChanged="KeyboardBorder_SizeChanged">
                 <ItemsControl ItemsSource="{Binding Keyboard.Columns}"
                               HorizontalAlignment="Center"
                               VerticalAlignment="Center">

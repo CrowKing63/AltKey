@@ -208,12 +208,6 @@ public partial class KeyboardView : System.Windows.Controls.UserControl
     private void OnWindowSizeChanged(object sender, SizeChangedEventArgs e)
         => UpdateKeyUnit(e.NewSize.Width);
 
-    private void KeyboardBorder_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
-    {
-        if (DataContext is MainViewModel vm)
-            vm.CloseAnchoredPanels();
-    }
-
     private void KeyboardBorder_SizeChanged(object sender, SizeChangedEventArgs e)
         => UpdateKeyUnit(Window.GetWindow(this)?.Width ?? ActualWidth);
 

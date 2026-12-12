@@ -537,12 +537,6 @@ public partial class MainViewModel : ObservableObject
     [RelayCommand]
     private void ToggleScratchPad() => _anchoredPanels.Toggle("scratchpad");
 
-    public void CloseAnchoredPanels()
-    {
-        _anchoredPanels.Hide("clipboard");
-        _anchoredPanels.Hide("scratchpad");
-    }
-
     [RelayCommand]
     private void SendOsk()
     {
