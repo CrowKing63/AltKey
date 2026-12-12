@@ -28,11 +28,6 @@ if ($BuildDir -and (Test-Path $BuildDir)) {
     Pop-Location
 }
 
-$layoutsSrc = Join-Path $root "AltKey/layouts"
-if (Test-Path $layoutsSrc) {
-    Copy-Item -Recurse $layoutsSrc "$out/layouts" -Force
-}
-
 $defaultConfig = @{
     version        = "1.0.0"
     language       = "ko"
