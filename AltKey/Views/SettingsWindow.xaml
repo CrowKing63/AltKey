@@ -10,8 +10,8 @@
         mc:Ignorable="d"
         ctrl:SegmentFocusRing.TrackWindow="True"
         Title="설정"
-        Width="694" Height="780"
-        MinWidth="600" MinHeight="640"
+        Width="760" Height="780"
+        MinWidth="640" MinHeight="640"
         WindowStartupLocation="Manual"
         Background="{DynamicResource SettingsBg}"
         FontSize="{DynamicResource ScaledSettingsBaseFontSize}"
@@ -24,7 +24,61 @@
         <Style TargetType="Button" BasedOn="{StaticResource FluentButtonStyle}"/>
         <Style TargetType="TextBox" BasedOn="{StaticResource FluentTextBoxStyle}"/>
         <Style TargetType="ComboBox" BasedOn="{StaticResource FluentComboBoxStyle}"/>
-        <Style TargetType="TabControl" BasedOn="{StaticResource FluentTabControlStyle}"/>
+        <Style TargetType="TabControl" BasedOn="{StaticResource FluentTabControlStyle}">
+            <Setter Property="TabStripPlacement" Value="Left"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TabControl">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <ScrollViewer Grid.Column="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Margin="0,0,12,0">
+                                <TabPanel IsItemsHost="True" VerticalAlignment="Top"/>
+                            </ScrollViewer>
+                            <Border Grid.Column="1" Width="1" Background="{DynamicResource SettingsBorder}" Margin="0,4,12,4"/>
+                            <ContentPresenter Grid.Column="2" ContentSource="SelectedContent"/>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style TargetType="TabItem">
+            <Setter Property="Foreground" Value="{DynamicResource SettingsFg}"/>
+            <Setter Property="MinWidth" Value="44"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="ctrl:SegmentFocusRing.TrackCell" Value="True"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TabItem">
+                        <Grid Background="Transparent">
+                            <Border x:Name="ItemBg" Margin="0,1" Background="Transparent" CornerRadius="8" Padding="14,10">
+                                <ContentPresenter ContentSource="Header"
+                                                  HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                                  VerticalAlignment="Center"/>
+                            </Border>
+                            <Border x:Name="HoverTint" Margin="0,1" Background="{DynamicResource SettingsFg}" Opacity="0" CornerRadius="8" IsHitTestVisible="False"/>
+                            <Border x:Name="FocusRing" Margin="0,1" BorderBrush="{DynamicResource SettingsFg}" BorderThickness="2" CornerRadius="8" Visibility="Collapsed" IsHitTestVisible="False"/>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="ItemBg" Property="Background" Value="{DynamicResource AccentBrush}"/>
+                                <Setter Property="FontWeight" Value="SemiBold"/>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="HoverTint" Property="Opacity" Value="0.08"/>
+                            </Trigger>
+                            <Trigger Property="ctrl:SegmentFocusRing.ShowRing" Value="True">
+                                <Setter TargetName="FocusRing" Property="Visibility" Value="Visible"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
         <Style TargetType="{x:Type ctrl:NumericAdjuster}">
             <Setter Property="ButtonBackground" Value="{DynamicResource SettingsHighlight}"/>
             <Setter Property="ButtonForeground" Value="{DynamicResource SettingsFg}"/>
@@ -669,7 +723,7 @@
                                         AutomationProperties.Name="로컬 AI 엔진과 모델 다운로드"
                                         ToolTip="llama.cpp 엔진(약 25MB)과 Gemma 4 E2B 모델(약 3.2GB)을 한 번에 내려받습니다."/>
                                 <ProgressBar Value="{Binding LocalAiDownloadProgress}" Maximum="100" Height="6" Margin="0,0,0,4"/>
-                                <TextBlock Text="{Binding LocalAiDownloadStatusMessage}" Foreground="{DynamicResource SettingsFgSub}" FontSize="{StaticResource ScaledSettingsSubFontSize}" TextWrapping="Wrap"/>
+                                <TextBlock Text="{Binding LocalAiDownloadStatusMessage}" Foreground="{DynamicResource SettingsFgSub}" FontSize="{DynamicResource ScaledSettingsSubFontSize}" TextWrapping="Wrap"/>
                                 <Button Content="엔진 + 모델 제거"
                                         Command="{Binding UninstallLocalAiCommand}"
                                         Style="{StaticResource SettingsActionButtonStyle}"
@@ -680,7 +734,7 @@
                                         ToolTip="로컬 AI 엔진과 모델을 삭제합니다. 삭제 후 '엔진 + 모델 다운로드'로 다시 받을 수 있습니다."/>
 
                                 <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
-                                    <TextBlock Text="{Binding LocalAiStateText}" Foreground="{DynamicResource SettingsFgSub}" FontSize="{StaticResource ScaledSettingsSubFontSize}" VerticalAlignment="Center"/>
+                                    <TextBlock Text="{Binding LocalAiStateText}" Foreground="{DynamicResource SettingsFgSub}" FontSize="{DynamicResource ScaledSettingsSubFontSize}" VerticalAlignment="Center"/>
                                     <Button Content="모델 언로드"
                                             Command="{Binding UnloadLocalAiCommand}"
                                             Style="{StaticResource SettingsActionButtonStyle}"

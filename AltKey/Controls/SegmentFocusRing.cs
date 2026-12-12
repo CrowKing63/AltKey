@@ -1,6 +1,5 @@
 using System.Windows;
 using System.Windows.Input;
-using WpfRadioButton = System.Windows.Controls.RadioButton;
 
 namespace AltKey.Controls;
 
@@ -38,7 +37,7 @@ public static class SegmentFocusRing
 
     private static void OnTrackCellChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
-        if (d is not WpfRadioButton cell)
+        if (d is not UIElement cell)
             return;
 
         if ((bool)e.OldValue)
@@ -56,13 +55,13 @@ public static class SegmentFocusRing
 
     private static void OnCellGotKeyboardFocus(object sender, KeyboardFocusChangedEventArgs e)
     {
-        if (sender is WpfRadioButton cell)
+        if (sender is UIElement cell)
             cell.SetValue(ShowRingProperty, !_lastInputWasMouse);
     }
 
     private static void OnCellLostKeyboardFocus(object sender, RoutedEventArgs e)
     {
-        if (sender is WpfRadioButton cell)
+        if (sender is UIElement cell)
             cell.SetValue(ShowRingProperty, false);
     }
 }

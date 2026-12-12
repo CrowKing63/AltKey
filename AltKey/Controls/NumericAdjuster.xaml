@@ -44,7 +44,7 @@
         <TextBlock x:Name="LabelTextBlock"
                    Grid.Column="0"
                    Foreground="{DynamicResource SettingsFgSub}"
-                   FontSize="{StaticResource ScaledSettingsSubFontSize}"
+                   FontSize="{DynamicResource ScaledSettingsBaseFontSize}"
                    VerticalAlignment="Center"
                    TextWrapping="Wrap"
                    Visibility="Collapsed"/>
