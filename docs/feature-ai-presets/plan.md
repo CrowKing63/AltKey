@@ -1,0 +1,184 @@
+# AI 텍스트 처리 프리셋
+
+> **프로젝트**: AltKey — AI 도구 탭 프리셋 (방식 A: 설정에서 프리셋 선택)
+> **상태**: 계획 (미구현)
+> **관련 문서**: `docs/archive/feature-ai/FUTURE-layout-editor-action.md` (레이아웃 키 AI 액션 할당 — 이번 범위 밖, 그대로 유효)
+
+## 배경 (현재 동작)
+
+| 항목 | 현재 동작 | 코드 위치 |
+|---|---|---|
+| AI 버튼(✨) 실행 | 선택 텍스트 캡처 → 단일 고정 프롬프트 → 결과를 선택 영역 대체 | `MainViewModel.cs:593` `ExecuteAiCoreAsync` |
+| 프롬프트 출처 | `AiDefaultPrompt` 단일 문자열 (기본값: 한→영 번역 지시) | `AppConfig.cs:91` |
+| 프롬프트 편집 | 설정 → AI 도구 탭 TextBox + AltKey.Tools 독립 편집기 | `SettingsWindow.xaml:687`, `AiPromptEditorWindow.xaml.cs:45,52` |
+| 프롬프트 동기화 | Tools 편집기 저장 → `ToolsReloadSignalService` 알림 → 설정 VM 갱신 | `ToolsReloadSignalService.cs:88`, `SettingsViewModel.cs:327-338` |
+| 레이아웃 키 AI 액션 | `AiAction(prompt)` 모델 존재, 명시 프롬프트 우선 경로 | `MainViewModel.cs:676-682` |
+| 가드레일 | 모든 프롬프트에 `OutputOnlyGuardrail` 자동 추가 | `AiService.cs:16-18,138-141` |
+
+문제: AI 버튼이 항상 번역 프롬프트 하나로만 동작한다. 교정·늘려 쓰기·말투 조절 같은 고정 작업도 사용자가 프롬프트를 직접 편집해야 한다.
+
+## 목표
+
+- 자주 쓰이는 고정 작업을 설정(AI 도구 탭)에서 고르는 프리셋으로 제공한다.
+- v1 프리셋: 번역(한→영), 교정, 늘려 쓰기, 톤 3종(캐주얼·전문적·공식적), 직접 입력(커스텀).
+- AI 버튼(✨)은 단일 버튼 그대로 유지하고, 선택된 프리셋의 프롬프트로 실행한다.
+- 기존 사용자 동작을 보존한다: 기본 프리셋은 번역이고, 프롬프트를 커스텀으로 바꿔 둔 사용자는 "직접 입력"으로 이어간다. 단, 번역 문구 자체는 새 문구로 개선된다 (의도된 변경 — 설계 결정 기록 참조).
+
+비목표 (v1):
+- AI 버튼 길게 누르기식 버튼 패널(방식 B) — v1 후 프리셋 전환 빈도가 높으면 승격 후보.
+- 영어→한국어 번역 방향.
+- 레이아웃 키에 프리셋 할당(`AiAction`) — 위 관련 문서의 미래 계획으로 둔다.
+
+## 설계
+
+### 1. 설정 모델 — `AppConfig.AiPresetId`
+
+```csharp
+public string AiPresetId { get; set; } = "translate";
+```
+
+- 문자열 ID: `translate` / `proofread` / `expand` / `tone_casual` / `tone_professional` / `tone_formal` / `custom`.
+- `AiBackend`(문자열) 선례를 따른다. JSON에 키가 없는 구 설정은 역직렬화 시 속성 초기값("translate")을 받는다.
+
+### 2. `AiPresetCatalog` (신규 — `AltKey/Models/AiPresetCatalog.cs`)
+
+| ID | 라벨 | 프롬프트 (초안) |
+|---|---|---|
+| `translate` | 번역 | "너는 전문 번역가야. 다음 한국어 텍스트를 문맥에 맞게 자연스러운 영어로 번역해 줘. 의미와 어조는 유지하고, 직역보다 자연스럽게 읽히는 표현을 써." (재작성) |
+| `proofread` | 교정 | "다음 텍스트의 맞춤법, 문법, 띄어쓰기를 바로잡아 줘. 의미는 유지하고 틀린 부분만 고쳐." |
+| `expand` | 늘려 쓰기 | "다음 짧은 메모를 완전한 문장과 자연스러운 단락으로 늘려 써 줘. 핵심 의미는 유지해." |
+| `tone_casual` | 캐주얼 | "다음 텍스트의 말투를 친근하고 캐주얼하게 바꿔 줘. 의미는 유지해." |
+| `tone_professional` | 전문적 | "다음 텍스트를 전문적이고 깔끔한 비즈니스 말투로 다듬어 줘. 의미는 유지해." |
+| `tone_formal` | 공식적 | "다음 텍스트를 공식하고 격식 있는 문체로 바꿔 줘. 의미는 유지해." |
+| `custom` | 직접 입력 | 사용자 입력 (`AiDefaultPrompt` 재사용) |
+
+- `AiPresetCatalog`는 ID·라벨·프롬프트 상수와 `ResolvePrompt(AppConfig config, string explicitPrompt)` 순수 함수를 정의한다.
+- `ResolvePrompt` 우선순위: 명시 프롬프트(비어 있지 않음) → 내장 ID 조회 → 그 외(`custom`/미지/빈 ID) `AiDefaultPrompt`.
+- 가드레일은 카탈로그에 포함하지 않는다 — `AiService.BuildSystemPromptWithGuardrail`이 종래대로 추가.
+- 번역 문구는 재작성본이다. 구 기본값("너는 전문 번역가야. 문맥을 파악해서 영어 정서에 맞게 자연스럽게 의역해 줘.")은 마이그레이션 비교용 레거시 상수(`LegacyTranslatePrompt`)로만 카탈로그에 보존한다.
+- `AppConfig.AiDefaultPrompt` 초기값도 새 번역 문구로 교체 — 직접 입력 상자의 기본 내용. 기존 설정의 저장본은 역직렬리로 그대로 들어오므로 영향 없다.
+- 라벨의 정본은 카탈로그, XAML의 `Content`는 이 라벨과 일치시켜야 한다 (일치 검증은 수동 체크리스트).
+
+### 3. `AiService` 프롬프트 해석
+
+- 현재 `AiDefaultPrompt`를 직접 읽는 두 지점 — 로컬 경로(`AiService.cs:33`)와 API 경로(`AiService.cs:46-51`) — 를 `AiPresetCatalog.ResolvePrompt` 호출로 교체.
+- 빈 프롬프트 오류 문구(`:35,:51`)를 프리셋 맥락에 맞게 개정: "직접 입력 프롬프트가 비어 있습니다. 설정 → AI 도구 탭에서 프롬프트를 입력하거나 다른 프리셋을 선택하세요." (직접 입력 선택 + 입력 비어 있는 상황에서 발생)
+- `TestConnectionAsync`(`:121-125`)는 명시 프롬프트를 넘기므로 프리셋 해석의 영향을 받지 않는다.
+
+### 4. 마이그레이션 (`ConfigService.Load`)
+
+`MigrateAiBackend`(`ConfigService.cs:84-102`)의 "JSON 키 존재 여부 검사" 패턴을 따르고, 저장 트리거는 `SoundPresetMigratedV2` 패턴(`:33-38,56-59`)을 따른다:
+
+- JSON에 `ai_preset_id` 키 있음 → no-op.
+- 키 없음 + `AiDefaultPrompt`가 비어 있거나 레거시 번역 문구(`LegacyTranslatePrompt`)와 동일 → "translate" 유지 (저장 불필요 — 키 없으면 매 로드 시 같은 결론, 멱등). 이 경우 실행 문구는 새 번역 문구로 동작한다: 기존 기본값 사용자는 업그레이드 후 새 문구를 받는다 (의도된 개선).
+- 키 없음 + `AiDefaultPrompt`가 다름 (사용자 커스텀) → `AiPresetId = "custom"` + changed 표시 → 저장 (기존 커스텀 동작 보존).
+
+별도 마이그레이션 플래그는 두지 않는다 — 키 존재 자체가 마커다 (첫 저장 후 키 생김).
+
+### 5. 설정 UI (`SettingsWindow.xaml` AI 도구 탭)
+
+공통 설정 섹션(`:684-695`) 상단에 프리셋 선택 그룹을 넣는다:
+
+- 라벨 "프리셋" + `SegmentGroupStyle` Border → 안에 `WrapPanel`로 `SegmentCellStyle` RadioButton 7개.
+  - 사운드 스타일의 7셀 선례(`:553-561`)는 가로 StackPanel이지만, 여기 라벨이 한글 단어라 폭이 넓어 줄바꿈이 필요하다 — WrapPanel로 셀이 2줄 정도로 흐른다.
+- 순서: 번역, 교정, 늘려 쓰기, 캐주얼, 전문적, 공식적, 직접 입력 (동작 → 톤 → 직접 입력).
+- `GroupName="AiPreset"`, 프록시 bool 바인딩(아래 6번). TabIndex는 AI 탭 기존 66·67(`:675,:679`) 이어서 68~74 (탭 간 중복은 기존 패턴 — 동작 탭 45~56과 보조기능 탭 50~56이 이미 겹침).
+- 각 셀 `AutomationProperties.Name`: "AI 프리셋: 번역" 등.
+- "직접 입력" 선택 시에만 기존 프롬프트 TextBox(`:687`) + "프롬프트 편집기 열기" 버튼(`:688-694`) 노출 — `IsAiPresetCustom` → `BoolToVis` Visibility. 내장 선택 시에는 Collapsed (트래버서에서도 제외).
+- 기존 라벨 "기본 프롬프트 (AI 동작 지시)"(`:686`) → "커스텀 프롬프트 (AI 동작 지시)".
+
+### 6. `SettingsViewModel`
+
+- `[ObservableProperty] private string aiPresetId = "translate";`
+- 프록시 bool 7개 — `SoundIsOne`... 패턴(`:72-78`) 그대로: `AiPresetIsTranslate`, `AiPresetIsProofread`, `AiPresetIsExpand`, `AiPresetIsToneCasual`, `AiPresetIsToneProfessional`, `AiPresetIsToneFormal`, `AiPresetIsCustom` + `IsAiPresetCustom => AiPresetId == "custom"` (Visibility 용, 설정 변경 시 OnPropertyChanged).
+- `OnAiPresetIdChanged`: `_isLoading` 가드 → `_configService.Update(c => c.AiPresetId = value)` → 프록시 7개 전부 fan-out OnPropertyChanged (`OnSoundPresetChanged` `:631-646` 선례 — fan-out 누락 시 프록시 선택이 낡아 보인다).
+- `LoadFromConfig`(`:431` 부근): `AiPresetId = c.AiPresetId;` 추가.
+- `OnConfigChanged` 필터(`:329-332`): `nameof(AppConfig.AiPresetId)` 추가.
+- `OnAiDefaultPromptChanged`(`:911`)는 그대로 유지 — 커스텀 프롬프트 저장 경로.
+
+### 7. `MainViewModel` 공지 문구
+
+- `:645` "선택된 텍스트를 읽을 수 없습니다. 다시 선택한 뒤 AI 버튼(번역)을 누르세요." → "선택된 텍스트를 읽을 수 없습니다. 텍스트를 선택한 뒤 AI 버튼을 다시 누르세요."
+- 이유: "(번역)"은 활성 프리셋이 번역이 아닌 경우 거짓이 된다.
+
+### 8. AltKey.Tools 프롬프트 편집기 문구
+
+- `AiPromptEditorWindow.xaml:37,40,58`의 "기본 AI 프롬프트" 표현 → "커스텀 프롬프트"로 (이 필드는 직접 입력 프리셋의 저장소다).
+- 바인딩·저장은 불변 (`:45,52`가 종래대로 `AiDefaultPrompt` 읽기/쓰기).
+- 동기화 흐름(Tools 저장 → `ToolsReloadSignalService` → 메인 앱)은 그대로 동작: 내장 프리셋 선택 중에는 편집해도 실행에 영향 없고, 직접 입력 선택 시 반영된다.
+
+### 실행 상태 흐름 (AI 버튼)
+
+1. ✨ 누름 → `ExecuteAiCoreAsync("")` (명시 프롬프트 빈 문자열)
+2. 선택 텍스트 캡처 — 기존 로직 무변경 (`MainViewModel.cs:604-642`)
+3. `AiService.ProcessTextAsync(text, "")` → `ResolvePrompt`: `AiPresetId` → 내장 프롬프트 또는 `AiDefaultPrompt`
+4. 가드레일 추가 → 로컬/API 호출 → 결과로 대체 — 무변경
+- 레이아웃 키 `AiAction(prompt)` 경로: 명시 프롬프트가 우선이라 프리셋 해석을 우회 — 무변경.
+
+## 제약
+
+- 자동완성·한글 조합·제안 바 무변경 → `CORE-LOGIC-PROTECTION.md` §2 freeze 규칙 해당 없음 (컴플라이언스 표 불요).
+- 구현 코드는 주석 금지(AGENTS.md §8) — 커밋 전 `python tools/check_comments.py`.
+- 작업 트리에 사용자의 미커밋 수정이 `SettingsViewModel.cs`·`SettingsWindow.xaml`에 있다 (로컬 AI 다운로드 버튼 토글 영역). 이번 플랜의 수정 영역(공통 설정 섹션, AI 프록시)과 겹치는 파일이므로 구현 시 해당 수정 위에 merge하고, 커밋은 이번 작업 파일만 명시적 `git add`로 staged 한다.
+
+## 수정 파일
+
+| 파일 | 변경 |
+|---|---|
+| `AltKey/Models/AppConfig.cs` | `AiPresetId` 속성 추가 |
+| `AltKey/Models/AiPresetCatalog.cs` (신규) | ID·라벨·프롬프트 카탈로그 + `ResolvePrompt` |
+| `AltKey/Services/ConfigService.cs` | `ai_preset_id` 키 부재 마이그레이션 |
+| `AltKey/Services/AiService.cs` | 프롬프트 해석 2지점 → 카탈로그, 오류 문구 |
+| `AltKey/ViewModels/SettingsViewModel.cs` | `AiPresetId` + 프록시 7 + fan-out + LoadFromConfig + 필터 |
+| `AltKey/Views/SettingsWindow.xaml` | 프리셋 세그먼트 그룹 + 직접 입력 조건 노출 + 라벨 |
+| `AltKey/ViewModels/MainViewModel.cs` | `:645` 공지 문구 |
+| `AltKey.Tools/AiPromptEditorWindow.xaml` | 문구 ("커스텀 프롬프트") |
+| `AltKey.Tests/Services/AiPresetCatalogTests.cs` (신규) | `ResolvePrompt` 단위 테스트 |
+| `AltKey.Tests/Services/AiPresetMigrationTests.cs` (신규) | 마이그레이션 테스트 |
+| `AltKey.Tests/Settings/AiPresetSegmentProxyTests.cs` (신규) | 프록시 테스트 |
+
+## 테스트 계획
+
+신규 파일 (기능별 폴더 분리, 각 400줄 이하):
+
+1. `AltKey.Tests/Services/AiPresetCatalogTests.cs` — `ResolvePrompt` 순수 함수: 내장 ID → 카탈로그 프롬프트, `custom` → `AiDefaultPrompt`, 명시 프롬프트 우선, 미지/빈 ID → `AiDefaultPrompt` 폴백. 네트워크 불요.
+2. `AltKey.Tests/Services/AiPresetMigrationTests.cs` — `AiBackendMigrationTests` 하네스(`PathResolver.OverrideDataDir` + 임시 디렉터리 + `ConfigService`) 그대로: 구 설정 + 레거시 기본 번역 문구 → translate, 구 설정 + 커스텀 프롬프트 → custom(저장 반영), `ai_preset_id` 명시된 설정 → 그대로 보존.
+3. `AltKey.Tests/Settings/AiPresetSegmentProxyTests.cs` — `SettingsSegmentProxyTests` 하네스(`CreateSettingsViewModel` 헬퍼는 로컬 사본): 프록시 set → `AiPresetId` + config 기록, `AiPresetId` set → 프록시 7개 반영, `IsAiPresetCustom` 전환 확인.
+
+기존 테스트 조사 결과: `AiDefaultPrompt`/`ai_default_prompt`를 참조하는 테스트는 없다 (grep 확인) → 기존 테스트 수정 불요. `MainViewModel.cs:645` 공지 문구가 테스트에서 참조 여부는 구현 시 grep로 재확인한다.
+
+## 수동 검증 체크리스트
+
+(AGENTS.md §4 레시피로 `dist/AltKey-sandbox` 번들 생성 후 검증 — 샌드박스에 .NET 런타임 없으므로 self-contained publish)
+
+1. 설정 → AI 도구 탭: 프리셋 7셀이 창 폭 620px에서 줄바꿈되어도 모두 읽히고 터치 목표(≥32px) 유지.
+2. 각 프리셋 선택 → `config.json`의 `ai_preset_id` 값 갱신 확인.
+3. "직접 입력" 선택 → 프롬프트 상자 + 편집기 버튼 노출 / 내장 프리셋 선택 → 숨김.
+4. 늘려 쓰기 선택 → 메모장에 짧은 메모 선택 → AI 버튼 → 늘려 쓰기 결과 붙여넣기.
+5. 번역 선택 → 같은 절차 → 영어 번역 결과 (기존 동작 보존).
+6. 마이그레이션: (a) 커스텀 프롬프트 구 설정(`ai_preset_id` 키 없음) 복사 → 앱 시작 → `ai_preset_id=custom` + 프롬프트 보존, (b) 레거시 기본 번역 문구 구 설정 → `ai_preset_id=translate` + 새 번역 문어로 동작.
+7. AltKey.Tools 프롬프트 편집기: 저장 → 메인 앱 설정에 반영 (직접 입력 선택 시 실행에 반영).
+8. 공지: 선택 없이 AI 버튼 → "선택된 텍스트를 읽을 수 없습니다..." 공지 ("(번역)" 없음).
+9. 샌드박스 최초 설치: 기본 `config.json`에 `ai_preset_id=translate`로 생성.
+
+## 가정·오픈 질문
+
+가정:
+- v1 번역 방향은 한→영 단일 (영→한은 v2 후보).
+- 방식 A(설정 선택)로 v1 구현, 방식 B(AI 버튼 길게 누르기 패널)는 전환 빈도 검증 후 승격 후보.
+- `AiDefaultPrompt`를 직접 입력 저장소로 재사용 (Tools 편집기·동기화 흐름 보존).
+
+오픈 질문:
+- 내장 프롬프트 문구(표 초안) 최종 다듬기 — 구현 시 가능.
+- ⚠️ 작업 트리에 `SettingsViewModel.cs`/`SettingsWindow.xaml` 사용자 미커밋 수정 존재 — 구현 시 덮어쓰지 말고 위에 merge.
+
+## 설계 결정 기록
+
+- 요약 프리셋 → 늘려 쓰기로 대체: AltKey 용도는 타이핑 부담 감소이고 요약은 읽기 보조라 제품에 맞지 않음 (사용자).
+- 톤 세 번째 = 공식적: 친근한 톤은 캐주얼이 이미 맡고 중립 톤은 "원본 유지"에 가까움 (사용자 승인).
+- 번역 방향: v1은 한→영만 (사용자).
+- 방식 A 선택: 설정 단일 버튼으로 시작, 방식 B는 승격 후보 (사용자).
+- "커스텀" → UI 라벨 "직접 입력": 평이한 한글 이름 규칙 (사용자 확정).
+- 내장 프롬프트 미리보기: v1 미노출 (사용자, 제안 승인).
+- 번역 문구: 기존 기본값 그대로 유지안은 기각 → 새 문구 재작성 (사용자: "더 적절하게 새로 써"). 구 문구는 마이그레이션 비교용 레거시 상수로만 보존 — 이전의 "기존 동작 동일성(문구 보존)" 설계 안은 이 결정으로 대체된다.
+- 커스텀 저장소 = `AiDefaultPrompt` 재사용: Tools 편집기·설정 재로딩 동기화 무변경 (설계).
