@@ -92,6 +92,32 @@
     });
   }
 
+  function fetchReleaseInfo() {
+    const versionEls = document.querySelectorAll('.js-release-version');
+    const dateEls = document.querySelectorAll('.js-release-date');
+    if (!versionEls.length || !dateEls.length) {
+      return;
+    }
+    fetch('https://api.github.com/repos/CrowKing63/AltKey/releases/latest', {
+      headers: { Accept: 'application/vnd.github+json' }
+    })
+      .then((response) => {
+        if (!response.ok) throw new Error('release fetch failed: ' + response.status);
+        return response.json();
+      })
+      .then((release) => {
+        const tag = release.tag_name || '';
+        const published = release.published_at || '';
+        if (!tag || !published) return;
+        const date = new Date(published);
+        if (Number.isNaN(date.getTime())) return;
+        const dateText = `${date.getFullYear()}. ${date.getMonth() + 1}. ${date.getDate()}.`;
+        versionEls.forEach((el) => { el.textContent = tag; });
+        dateEls.forEach((el) => { el.textContent = dateText; });
+      })
+      .catch(() => {});
+  }
+
   function handleSystemThemeChange() {
     if ((root.dataset.themePreference || 'system') === 'system') {
       applyTheme('system', false);
@@ -100,4 +126,5 @@
 
   darkMedia.addEventListener('change', handleSystemThemeChange);
   forcedColorsMedia.addEventListener('change', handleSystemThemeChange);
+  fetchReleaseInfo();
 })();
