@@ -109,3 +109,6 @@ docs/Problems/
 
 # wiki
 Wiki/
+
+# impeccable serve-question 임시 아티팩트
+.impeccable/questions/

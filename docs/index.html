@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#f7f3ff" />
+  <meta name="theme-color" content="#f8f4ea" />
   <title>AltKey — 한국어 사용자를 위한 화상 키보드</title>
   <meta name="description"
     content="AltKey는 Windows에서 한국어 입력, 자동완성, 접근성 조작을 돕는 커스터마이징 화상 키보드입니다." />
@@ -13,11 +13,17 @@
   <meta property="og:type" content="website" />
   <link rel="icon" href="favicon.ico" />
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@500;600;700&display=swap"
+    rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 
 <body>
-  <!-- [버튼 아이콘 스프라이트] GitHub·Microsoft Store 마크 — fill="currentColor"로 각 버튼의 텍스트 색을 따라가며(라이트/다크/고대비 공통) 테마에 맞춘다 -->
+  <a class="skip-link" href="#main">본문 바로가기</a>
+
   <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
     <symbol id="icon-github" viewBox="0 0 24 24">
       <path fill="currentColor" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/>
@@ -28,7 +34,7 @@
   </svg>
 
   <header class="site-header">
-    <a class="brand" href="#" aria-label="AltKey 홈">
+    <a class="brand" href="index.html" aria-label="AltKey 홈">
       <img class="brand-mark" src="assets/altkey-logo.png" alt="" />
       <span>AltKey</span>
     </a>
@@ -44,8 +50,8 @@
     </nav>
 
     <div class="theme-switcher">
-      <label for="theme-select">테마</label>
-      <select id="theme-select" class="theme-select" aria-label="홈페이지 테마 선택">
+      <label for="theme-select" class="visually-hidden">테마</label>
+      <select id="theme-select" class="theme-select" aria-label="페이지 테마 선택">
         <option value="system">시스템</option>
         <option value="light">라이트</option>
         <option value="dark">다크</option>
@@ -54,182 +60,248 @@
     </div>
   </header>
 
-  <main>
-    <section class="hero section-shell" aria-labelledby="hero-title">
-      <div class="hero-copy">
-        <p class="eyebrow">Windows 10 / 11 · 한국어 전용 · AltKey.Tools 포함</p>
-        <h1 id="hero-title">한국어 입력을 더 편하게 만드는 화상 키보드</h1>
-        <p class="hero-lead">
-          AltKey는 마우스, 터치, 스위치만으로 한글 입력과 자주 쓰는 작업을 처리합니다.
-          자동완성·체류 클릭·TTS 등 입력 기능과 레이아웃 편집 도구가 함께 들어 있고,
-          선택한 문장은 CPU에서 돌아가는 로컬 AI가 요약·정리해 줍니다.
-        </p>
-        <div class="hero-actions" aria-label="주요 작업">
-          <a class="button primary" href="https://github.com/CrowKing63/AltKey/releases/latest"><svg class="btn-icon" aria-hidden="true"><use href="#icon-github"/></svg>최신 버전 다운로드</a>
-          <a class="button secondary" href="https://apps.microsoft.com/detail/9mztz1c990d7"><svg class="btn-icon" aria-hidden="true"><use href="#icon-mstore"/></svg>Microsoft Store</a>
-        </div>
-      </div>
-
-      <figure class="hero-visual glass-panel">
-        <img id="keyboard-shot" src="assets/AltKey_Basic_Light.png" width="1352" height="459"
-          alt="AltKey 기본 화상 키보드 화면" />
-        <figcaption>기본 레이아웃의 AltKey 화상 키보드</figcaption>
-      </figure>
-    </section>
-
-    <section class="quick-guide section-shell" id="guide" aria-labelledby="guide-title">
-      <div class="section-heading">
-        <p class="eyebrow">Essential</p>
-        <h2 id="guide-title">시작 전에 확인할 것들</h2>
-      </div>
-
-      <div class="guide-grid">
-        <article class="glass-panel guide-card">
-          <span class="step-number">1</span>
-          <h3>설치 후 실행</h3>
-          <p>설치 프로그램 또는 포터블 압축 파일을 받아 실행합니다. 편집 도구는 함께 포함됩니다.</p>
-        </article>
-        <article class="glass-panel guide-card">
-          <span class="step-number">2</span>
-          <h3>자동완성 켜기</h3>
-          <p>자동완성을 켜면 AltKey가 한글을 직접 조합해 보내고, 이전 홀드 입력 상태를 정리해 첫 입력 누락을 줄입니다.</p>
-        </article>
-        <article class="glass-panel guide-card">
-          <span class="step-number">3</span>
-          <h3>한/영 전환</h3>
-          <p><strong>한/영</strong> 키 하나로 한글/영문 입력을 전환합니다. 자동완성 사용 시에는 AltKey 내부 서브모드가 전환되고, 꺼져 있으면 Windows IME 상태가 바뀝니다.</p>
-        </article>
-      </div>
-    </section>
-
-    <section class="showcase section-shell" aria-labelledby="showcase-title">
-      <div class="section-heading">
-        <p class="eyebrow">Screens</p>
-        <h2 id="showcase-title">앱의 주요 화면</h2>
-      </div>
-
-      <div class="showcase-grid">
-        <figure class="glass-panel screenshot-card wide-screen">
-          <img src="assets/AltKey_BasicPlus_Light.png" width="1433" height="434" alt="AltKey BasicPlus 키보드 화면" />
-          <figcaption>한글 입력과 보조 키를 한 화면에서 조작</figcaption>
-        </figure>
-        <figure class="glass-panel screenshot-card">
-          <img src="assets/AltKey_SettingsWindow_01_외형.png" width="912" height="1048" alt="AltKey 설정 창 외형 탭" />
-          <figcaption>설정은 탭으로 정리</figcaption>
-        </figure>
-        <figure class="glass-panel screenshot-card">
-          <img src="assets/AltKey_Tools_00.png" width="883" height="843" alt="AltKey Tools 시작 화면" />
-          <figcaption>레이아웃과 단어 편집은 별도 도구에서</figcaption>
-        </figure>
-        <figure class="glass-panel screenshot-card">
-          <img src="assets/AltKey_Clipboard.png" width="540" height="600" alt="AltKey 클립보드 히스토리 패널" />
-          <figcaption>클립보드 히스토리를 빠르게 찾고 붙여넣는 패널</figcaption>
-        </figure>
-        <figure class="glass-panel screenshot-card">
-          <img src="assets/AltKey_Scratchpad.png" width="900" height="600" alt="AltKey 빠른 메모 패널" />
-          <figcaption>초안을 쓰고 바로 붙여넣는 빠른 메모</figcaption>
-        </figure>
-      </div>
-    </section>
-
-    <section class="video-section section-shell" id="video" aria-labelledby="video-title">
-      <div class="section-heading video-heading">
-        <div>
-          <p class="eyebrow">Video</p>
-          <h2 id="video-title">짧게 보고 흐름을 파악하세요</h2>
-        </div>
-        <!-- 유튜브 재생 목록 바로가기 -->
-        <a href="https://www.youtube.com/playlist?list=PLgMd9V3mFSIMveUd9FYfyUV-DJ-Q_Ixkx" class="youtube-shortcut"
-          target="_blank" rel="noopener" aria-label="YouTube 재생 목록 바로가기">
-          <span class="youtube-icon">🎬</span>
-          <span>Playlist</span>
-        </a>
-      </div>
-      <div class="video-frame glass-panel">
-        <!-- 메인 영상: AltKey 트레일러 (28초) — 자동재생·음소거·반복재생(loop) -->
-        <iframe src="https://www.youtube.com/embed/NsBbQWfZLIU?autoplay=1&mute=1&loop=1&playlist=NsBbQWfZLIU"
-          title="AltKey 트레일러"
-          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-          allowfullscreen></iframe>
-      </div>
-
-      <!-- 동영상 재생 목록 (주요 기능 3가지) -->
-      <div class="video-playlist-grid">
-        <a href="https://www.youtube.com/watch?v=LJGfowfc3Io&list=PLgMd9V3mFSIMveUd9FYfyUV-DJ-Q_Ixkx&index=3"
-          class="playlist-item glass-panel" target="_blank" rel="noopener" aria-label="다양한 입력 방식 설명 영상 재생">
-          <div class="playlist-thumb">
-            <img src="https://img.youtube.com/vi/LJGfowfc3Io/mqdefault.jpg" alt="입력 방식 및 접근성 설정 영상 썸네일">
-          </div>
-          <div class="playlist-info">
-            <h4>입력 방식 및 접근성 설정</h4>
-            <p>체류 클릭과 수식자 키 고정 같은 입력 옵션을 설명합니다.</p>
-          </div>
-        </a>
-        <a href="https://www.youtube.com/watch?v=u2zgNGrv5zU&list=PLgMd9V3mFSIMveUd9FYfyUV-DJ-Q_Ixkx&index=4"
-          class="playlist-item glass-panel" target="_blank" rel="noopener" aria-label="자동 완성 기능 설명 영상 재생">
-          <div class="playlist-thumb">
-            <img src="https://img.youtube.com/vi/u2zgNGrv5zU/mqdefault.jpg" alt="자동 완성 기능 활용 영상 썸네일">
-          </div>
-          <div class="playlist-info">
-            <h4>자동 완성 기능 활용</h4>
-            <p>한글/영어 자동 완성 시연 및 사전 등록 방법을 설명합니다.</p>
-          </div>
-        </a>
-        <a href="https://www.youtube.com/watch?v=4J8vhP7QlOg&list=PLgMd9V3mFSIMveUd9FYfyUV-DJ-Q_Ixkx&index=5"
-          class="playlist-item glass-panel" target="_blank" rel="noopener" aria-label="창 이동 및 관리 영상 재생">
-          <div class="playlist-thumb">
-            <img src="https://img.youtube.com/vi/4J8vhP7QlOg/mqdefault.jpg" alt="창 이동 및 관리 영상 썸네일">
-          </div>
-          <div class="playlist-info">
-            <h4>창 이동 및 관리</h4>
-            <p>화상 키보드의 위치 이동과 크기 조절 방법을 안내합니다.</p>
-          </div>
-        </a>
-      </div>
-    </section>
-
-    <section class="manual section-shell" id="manual" aria-labelledby="manual-title">
-      <div class="manual-panel glass-panel">
-        <div>
-          <p class="eyebrow">Manual Hub</p>
-          <h2 id="manual-title">자세한 사용법은 위키 매뉴얼에서 바로 이어집니다</h2>
-          <p>
-            기본 조작부터 접근성, 편집 도구, 문제 해결까지 필요한 페이지를 바로 열 수 있습니다.
+  <main id="main">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-inner">
+        <div class="hero-copy">
+          <h1 id="hero-title">한글을 직접 조립하는 화상 키보드</h1>
+          <p class="hero-lead">
+            AltKey는 마우스, 터치, 스위치만으로 한글 입력과 자주 쓰는 작업을 처리합니다.
+            자동완성·체류 클릭·TTS 등 입력 기능과 레이아웃 편집 도구가 함께 들어 있고,
+            선택한 문장은 CPU에서 돌아가는 로컬 AI가 요약·정리해 줍니다.
           </p>
+          <div class="hero-actions" aria-label="주요 작업">
+            <a class="button primary" href="https://github.com/CrowKing63/AltKey/releases/latest"><svg class="btn-icon" aria-hidden="true"><use href="#icon-github"/></svg>최신 버전 다운로드</a>
+            <a class="button secondary" href="https://apps.microsoft.com/detail/9mztz1c990d7"><svg class="btn-icon" aria-hidden="true"><use href="#icon-mstore"/></svg>Microsoft Store</a>
+          </div>
+          <dl class="honest-fields">
+            <div class="honest-field">
+              <dt>버전</dt>
+              <dd>v1.9.0</dd>
+            </div>
+            <div class="honest-field">
+              <dt>릴리스</dt>
+              <dd>2026. 12. 12.</dd>
+            </div>
+            <div class="honest-field">
+              <dt>플랫폼</dt>
+              <dd>Windows 10 / 11</dd>
+            </div>
+            <div class="honest-field">
+              <dt>언어</dt>
+              <dd>한국어 전용</dd>
+            </div>
+          </dl>
         </div>
-        <div class="manual-links" aria-label="위키 주요 페이지">
-          <a href="https://github.com/CrowKing63/AltKey/wiki/소개">소개</a>
-          <a href="https://github.com/CrowKing63/AltKey/wiki/시작하기">시작하기</a>
-          <a href="https://github.com/CrowKing63/AltKey/wiki/화상키보드-기본">화상키보드 기본</a>
-          <a href="https://github.com/CrowKing63/AltKey/wiki/한국어-입력">한국어 입력</a>
-          <a href="https://github.com/CrowKing63/AltKey/wiki/자동완성">자동완성</a>
-          <a href="https://github.com/CrowKing63/AltKey/wiki/자주-묻는-질문">FAQ</a>
-          <a href="https://github.com/CrowKing63/AltKey/wiki/수식자-고정">수식자 고정</a>
-          <a href="https://github.com/CrowKing63/AltKey/wiki/체류클릭">체류클릭</a>
-          <a href="https://github.com/CrowKing63/AltKey/wiki/키-반복">키 반복</a>
-          <a href="https://github.com/CrowKing63/AltKey/wiki/접근성-탐색">접근성 탐색</a>
-          <a href="https://github.com/CrowKing63/AltKey/wiki/레이아웃-커스터마이징">레이아웃</a>
-          <a href="https://github.com/CrowKing63/AltKey/wiki/앱별-레이아웃">앱별 레이아웃</a>
-          <a href="https://github.com/CrowKing63/AltKey/wiki/액션-키">액션 키</a>
-          <a href="https://github.com/CrowKing63/AltKey/wiki/설정">설정</a>
-          <a href="https://github.com/CrowKing63/AltKey/wiki/외부-편집-도구">외부 편집 도구</a>
-          <a href="https://github.com/CrowKing63/AltKey/wiki/테마와-외관">테마와 외관</a>
-          <a href="https://github.com/CrowKing63/AltKey/wiki/시스템-트레이">시스템 트레이</a>
-          <a href="https://github.com/CrowKing63/AltKey/wiki/클립보드-히스토리">클립보드</a>
-          <a href="https://github.com/CrowKing63/AltKey/wiki/빠른-메모">빠른 메모</a>
-          <a href="https://github.com/CrowKing63/AltKey/wiki/AI-도구">AI 도구</a>
-          <a href="https://github.com/CrowKing63/AltKey/wiki/단축키-모음">단축키</a>
-          <a href="https://github.com/CrowKing63/AltKey/wiki/문제해결">문제해결</a>
-          <a href="https://github.com/CrowKing63/AltKey/wiki/업데이트">업데이트</a>
-          <a href="https://github.com/CrowKing63/AltKey/wiki/관리자-권한">관리자 권한</a>
+
+        <figure class="assembly-plate">
+          <div class="assembly" role="img" aria-label="자모 ㄱ과 ㅏ가 합쳐져 음절 '가'로 조립되는 과정을 보여주는 다이어그램">
+            <div class="assembly-row" aria-hidden="true">
+              <div class="jamo-cell">
+                <span class="jamo-glyph">ㄱ</span>
+                <span class="jamo-label">초성</span>
+              </div>
+              <span class="jamo-op jamo-op-plus">+</span>
+              <div class="jamo-cell">
+                <span class="jamo-glyph">ㅏ</span>
+                <span class="jamo-label">중성</span>
+              </div>
+              <span class="jamo-op jamo-op-arrow">→</span>
+              <div class="jamo-cell jamo-cell-result">
+                <span class="jamo-glyph">가</span>
+                <span class="jamo-label">음절</span>
+              </div>
+            </div>
+            <span class="plate-tick plate-tick-tl" aria-hidden="true"></span>
+            <span class="plate-tick plate-tick-tr" aria-hidden="true"></span>
+            <span class="plate-tick plate-tick-bl" aria-hidden="true"></span>
+            <span class="plate-tick plate-tick-br" aria-hidden="true"></span>
+          </div>
+          <figcaption class="assembly-caption">
+            자동완성이 켜져 있으면 AltKey가 자모를 그대로 음절로 조립해 보냅니다 — AltKey 입력의 원리.
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="section" id="guide" aria-labelledby="guide-title">
+      <div class="section-shell">
+        <div class="section-head">
+          <h2 id="guide-title">시작 전에 확인할 것들</h2>
+        </div>
+        <ol class="step-list">
+          <li>
+            <span class="step-marker" aria-hidden="true">가</span>
+            <div>
+              <h3>설치 후 실행</h3>
+              <p>설치 프로그램 또는 포터블 압축 파일을 받아 실행합니다. 편집 도구는 함께 포함됩니다.</p>
+            </div>
+          </li>
+          <li>
+            <span class="step-marker" aria-hidden="true">나</span>
+            <div>
+              <h3>자동완성 켜기</h3>
+              <p>자동완성을 켜면 AltKey가 한글을 직접 조합해 보내고, 이전 홀드 입력 상태를 정리해 첫 입력 누락을 줄입니다.</p>
+            </div>
+          </li>
+          <li>
+            <span class="step-marker" aria-hidden="true">다</span>
+            <div>
+              <h3>한/영 전환</h3>
+              <p><strong>한/영</strong> 키 하나로 한글/영문 입력을 전환합니다. 자동완성 사용 시에는 AltKey 내부 서브모드가 전환되고, 꺼져 있으면 Windows IME 상태가 바뀝니다.</p>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="section" id="showcase" aria-labelledby="showcase-title">
+      <div class="section-shell">
+        <div class="section-head">
+          <h2 id="showcase-title">앱의 주요 화면</h2>
+          <p>기본 레이아웃부터 설정, 편집 도구, 보조 패널까지 실제 화면 그대로입니다.</p>
+        </div>
+
+        <figure class="shot shot-wide">
+          <div class="shot-frame">
+            <img id="keyboard-shot" src="assets/AltKey_Basic_Light.png" width="1352" height="459"
+              alt="AltKey 기본 화상 키보드 화면" />
+          </div>
+          <figcaption class="shot-caption">기본 레이아웃의 AltKey 화상 키보드</figcaption>
+        </figure>
+
+        <figure class="shot shot-wide">
+          <div class="shot-frame">
+            <img src="assets/AltKey_BasicPlus_Light.png" width="1433" height="434" alt="AltKey BasicPlus 키보드 화면" />
+          </div>
+          <figcaption class="shot-caption">한글 입력과 보조 키를 한 화면에서 조작</figcaption>
+        </figure>
+
+        <div class="shot-grid">
+          <figure class="shot">
+            <div class="shot-frame">
+              <img src="assets/AltKey_SettingsWindow_01_외형.png" width="912" height="1048" alt="AltKey 설정 창 외형 탭" />
+            </div>
+            <figcaption class="shot-caption">설정은 탭으로 정리</figcaption>
+          </figure>
+          <figure class="shot">
+            <div class="shot-frame">
+              <img src="assets/AltKey_Tools_00.png" width="883" height="843" alt="AltKey Tools 시작 화면" />
+            </div>
+            <figcaption class="shot-caption">레이아웃과 단어 편집은 별도 도구에서</figcaption>
+          </figure>
+          <figure class="shot">
+            <div class="shot-frame">
+              <img src="assets/AltKey_Clipboard.png" width="540" height="600" alt="AltKey 클립보드 히스토리 패널" />
+            </div>
+            <figcaption class="shot-caption">클립보드 히스토리를 빠르게 찾고 붙여넣는 패널</figcaption>
+          </figure>
+          <figure class="shot">
+            <div class="shot-frame">
+              <img src="assets/AltKey_Scratchpad.png" width="900" height="600" alt="AltKey 빠른 메모 패널" />
+            </div>
+            <figcaption class="shot-caption">초안을 쓰고 바로 붙여넣는 빠른 메모</figcaption>
+          </figure>
         </div>
       </div>
     </section>
 
-    <section class="faq section-shell" id="faq" aria-labelledby="faq-title">
-      <div class="faq-panel glass-panel">
-        <div class="section-heading">
-          <p class="eyebrow">FAQ</p>
+    <section class="section" id="video" aria-labelledby="video-title">
+      <div class="section-shell">
+        <div class="section-head video-heading">
+          <div>
+            <h2 id="video-title">짧게 보고 흐름을 파악하세요</h2>
+          </div>
+          <a class="playlist-shortcut" href="https://www.youtube.com/playlist?list=PLgMd9V3mFSIMveUd9FYfyUV-DJ-Q_Ixkx"
+            target="_blank" rel="noopener">YouTube 재생 목록</a>
+        </div>
+
+        <div class="video-frame">
+          <iframe src="https://www.youtube.com/embed/NsBbQWfZLIU?autoplay=1&mute=1&loop=1&playlist=NsBbQWfZLIU"
+            title="AltKey 트레일러"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowfullscreen></iframe>
+        </div>
+
+        <ul class="playlist-list">
+          <li>
+            <a class="playlist-item" href="https://www.youtube.com/watch?v=LJGfowfc3Io&list=PLgMd9V3mFSIMveUd9FYfyUV-DJ-Q_Ixkx&index=3"
+              target="_blank" rel="noopener" aria-label="다양한 입력 방식 설명 영상 재생">
+              <div class="playlist-thumb">
+                <img src="https://img.youtube.com/vi/LJGfowfc3Io/mqdefault.jpg" width="320" height="180" alt="입력 방식 및 접근성 설정 영상 썸네일" />
+              </div>
+              <div class="playlist-info">
+                <h3>입력 방식 및 접근성 설정</h3>
+                <p>체류 클릭과 수식자 키 고정 같은 입력 옵션을 설명합니다.</p>
+              </div>
+            </a>
+          </li>
+          <li>
+            <a class="playlist-item" href="https://www.youtube.com/watch?v=u2zgNGrv5zU&list=PLgMd9V3mFSIMveUd9FYfyUV-DJ-Q_Ixkx&index=4"
+              target="_blank" rel="noopener" aria-label="자동 완성 기능 설명 영상 재생">
+              <div class="playlist-thumb">
+                <img src="https://img.youtube.com/vi/u2zgNGrv5zU/mqdefault.jpg" width="320" height="180" alt="자동 완성 기능 활용 영상 썸네일" />
+              </div>
+              <div class="playlist-info">
+                <h3>자동 완성 기능 활용</h3>
+                <p>한글/영어 자동 완성 시연 및 사전 등록 방법을 설명합니다.</p>
+              </div>
+            </a>
+          </li>
+          <li>
+            <a class="playlist-item" href="https://www.youtube.com/watch?v=4J8vhP7QlOg&list=PLgMd9V3mFSIMveUd9FYfyUV-DJ-Q_Ixkx&index=5"
+              target="_blank" rel="noopener" aria-label="창 이동 및 관리 영상 재생">
+              <div class="playlist-thumb">
+                <img src="https://img.youtube.com/vi/4J8vhP7QlOg/mqdefault.jpg" width="320" height="180" alt="창 이동 및 관리 영상 썸네일" />
+              </div>
+              <div class="playlist-info">
+                <h3>창 이동 및 관리</h3>
+                <p>화상 키보드의 위치 이동과 크기 조절 방법을 안내합니다.</p>
+              </div>
+            </a>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section" id="manual" aria-labelledby="manual-title">
+      <div class="section-shell">
+        <div class="section-head">
+          <h2 id="manual-title">자세한 사용법은 위키 매뉴얼에서</h2>
+          <p>기본 조작부터 접근성, 편집 도구, 문제 해결까지 필요한 페이지를 바로 열 수 있습니다.</p>
+        </div>
+        <ul class="manual-index" aria-label="위키 주요 페이지">
+          <li><a href="https://github.com/CrowKing63/AltKey/wiki/소개">소개</a></li>
+          <li><a href="https://github.com/CrowKing63/AltKey/wiki/시작하기">시작하기</a></li>
+          <li><a href="https://github.com/CrowKing63/AltKey/wiki/화상키보드-기본">화상키보드 기본</a></li>
+          <li><a href="https://github.com/CrowKing63/AltKey/wiki/한국어-입력">한국어 입력</a></li>
+          <li><a href="https://github.com/CrowKing63/AltKey/wiki/자동완성">자동완성</a></li>
+          <li><a href="https://github.com/CrowKing63/AltKey/wiki/자주-묻는-질문">FAQ</a></li>
+          <li><a href="https://github.com/CrowKing63/AltKey/wiki/수식자-고정">수식자 고정</a></li>
+          <li><a href="https://github.com/CrowKing63/AltKey/wiki/체류클릭">체류클릭</a></li>
+          <li><a href="https://github.com/CrowKing63/AltKey/wiki/키-반복">키 반복</a></li>
+          <li><a href="https://github.com/CrowKing63/AltKey/wiki/접근성-탐색">접근성 탐색</a></li>
+          <li><a href="https://github.com/CrowKing63/AltKey/wiki/레이아웃-커스터마이징">레이아웃</a></li>
+          <li><a href="https://github.com/CrowKing63/AltKey/wiki/앱별-레이아웃">앱별 레이아웃</a></li>
+          <li><a href="https://github.com/CrowKing63/AltKey/wiki/액션-키">액션 키</a></li>
+          <li><a href="https://github.com/CrowKing63/AltKey/wiki/설정">설정</a></li>
+          <li><a href="https://github.com/CrowKing63/AltKey/wiki/외부-편집-도구">외부 편집 도구</a></li>
+          <li><a href="https://github.com/CrowKing63/AltKey/wiki/테마와-외관">테마와 외관</a></li>
+          <li><a href="https://github.com/CrowKing63/AltKey/wiki/시스템-트레이">시스템 트레이</a></li>
+          <li><a href="https://github.com/CrowKing63/AltKey/wiki/클립보드-히스토리">클립보드</a></li>
+          <li><a href="https://github.com/CrowKing63/AltKey/wiki/빠른-메모">빠른 메모</a></li>
+          <li><a href="https://github.com/CrowKing63/AltKey/wiki/AI-도구">AI 도구</a></li>
+          <li><a href="https://github.com/CrowKing63/AltKey/wiki/단축키-모음">단축키</a></li>
+          <li><a href="https://github.com/CrowKing63/AltKey/wiki/문제해결">문제해결</a></li>
+          <li><a href="https://github.com/CrowKing63/AltKey/wiki/업데이트">업데이트</a></li>
+          <li><a href="https://github.com/CrowKing63/AltKey/wiki/관리자-권한">관리자 권한</a></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section" id="faq" aria-labelledby="faq-title">
+      <div class="section-shell">
+        <div class="section-head">
           <h2 id="faq-title">자주 묻는 질문을 먼저 모아두었습니다</h2>
           <p>
             처음 설치할 때 많이 헷갈리는 부분과 입력 안정성에 직접 연결되는 질문을 우선 정리했습니다.
@@ -238,7 +310,6 @@
         </div>
 
         <div class="faq-list" aria-label="자주 묻는 질문 목록">
-          <!-- details/summary는 키보드와 스크린리더에서 기본 동작이 안정적이라 별도 스크립트 없이 FAQ에 적합합니다. -->
           <details class="faq-item" open>
             <summary class="faq-summary">한/영 전환은 어떻게 동작하나요?</summary>
             <div class="faq-answer">
@@ -281,8 +352,8 @@
           <details class="faq-item">
             <summary class="faq-summary">닫기 버튼을 누르면 앱이 종료되나요?</summary>
             <div class="faq-answer">
-              <p>기본값에서는 종료되지 않고, <strong>트레이로 숨길지 한 번 더 확인</strong>합니다. 여기서 “트레이로 숨기기”를 고르면 앱은 계속 실행되고, “취소”를 누르면 창이 그대로 남습니다.</p>
-              <p>다시 보이게 하려면 <strong>트레이 아이콘을 좌클릭 또는 우클릭해 메뉴의 “보이기/숨기기” 선택</strong> 또는 <strong>AltKey 재실행</strong>을 사용할 수 있습니다.</p>
+              <p>기본값에서는 종료되지 않고, <strong>트레이로 숨길지 한 번 더 확인</strong>합니다. 여기서 "트레이로 숨기기"를 고르면 앱은 계속 실행되고, "취소"를 누르면 창이 그대로 남습니다.</p>
+              <p>다시 보이게 하려면 <strong>트레이 아이콘을 좌클릭 또는 우클릭해 메뉴의 "보이기/숨기기" 선택</strong> 또는 <strong>AltKey 재실행</strong>을 사용할 수 있습니다.</p>
             </div>
           </details>
 
@@ -332,16 +403,38 @@
       </div>
     </section>
 
-    <section class="download section-shell" id="download" aria-labelledby="download-title">
-      <div class="download-panel glass-panel">
-        <p class="eyebrow">Download</p>
-        <h2 id="download-title">설치형 또는 포터블로 시작하세요</h2>
-        <p>Windows 10 22H2 이상에서 사용할 수 있으며, 최신 릴리스에는 AltKey.Tools가 함께 포함됩니다.</p>
+    <section class="section" id="download" aria-labelledby="download-title">
+      <div class="section-shell">
+        <div class="section-head">
+          <h2 id="download-title">설치형 또는 포터블로 시작하세요</h2>
+          <p>Windows 10 22H2 이상에서 사용할 수 있으며, 최신 릴리스에는 AltKey.Tools가 함께 포함됩니다.</p>
+        </div>
         <div class="download-actions">
           <a class="button primary" href="https://apps.microsoft.com/detail/9mztz1c990d7"><svg class="btn-icon" aria-hidden="true"><use href="#icon-mstore"/></svg>Microsoft Store</a>
           <a class="button primary" href="https://github.com/CrowKing63/AltKey/releases/latest"><svg class="btn-icon" aria-hidden="true"><use href="#icon-github"/></svg>GitHub Releases</a>
           <a class="button secondary" href="feedback.html">피드백 보내기</a>
           <a class="button ghost" href="https://github.com/CrowKing63/AltKey"><svg class="btn-icon" aria-hidden="true"><use href="#icon-github"/></svg>소스 코드</a>
+        </div>
+        <div class="colophon">
+          <dl class="colophon-fields">
+            <div class="colophon-field">
+              <dt>버전</dt>
+              <dd>v1.9.0</dd>
+            </div>
+            <div class="colophon-field">
+              <dt>릴리스</dt>
+              <dd>2026. 12. 12.</dd>
+            </div>
+            <div class="colophon-field">
+              <dt>라이선스</dt>
+              <dd>MIT</dd>
+            </div>
+            <div class="colophon-field">
+              <dt>저장소</dt>
+              <dd>CrowKing63/AltKey</dd>
+            </div>
+          </dl>
+          <div class="seal-stamp" aria-hidden="true">AltKey</div>
         </div>
       </div>
     </section>

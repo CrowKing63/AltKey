@@ -8,8 +8,8 @@
   const forcedColorsMedia = window.matchMedia('(forced-colors: active)');
 
   const themeColors = {
-    light: '#f7f3ff',
-    dark: '#071818',
+    light: '#f8f4ea',
+    dark: '#1a1712',
     'high-contrast': '#000000'
   };
 

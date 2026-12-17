@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "docs/*.html"
+        ],
+        "createdAt": "2026-12-17T02:12:23.490Z",
+        "reason": "Paper-ink editorial world is the chosen direction contract (PRODUCT.md); cream is the deliberate paper surface, not a reflexive default."
+      }
+    ]
+  }
+}
