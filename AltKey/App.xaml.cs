@@ -302,6 +302,7 @@ public partial class App : System.Windows.Application
             currentApp.Resources["ScaledSettingsHeadingFontSize"] = 16.0 * scalePercent / 100.0;
             currentApp.Resources["ScaledToolTitleFontSize"] = 22.0 * scalePercent / 100.0;
             currentApp.Resources["SettingsLogoSize"] = 40.0 * scalePercent / 100.0;
+            currentApp.Resources["SettingsTabIconSize"] = 20.0 * scalePercent / 100.0;
         }
 
         var percent = scalePercent;

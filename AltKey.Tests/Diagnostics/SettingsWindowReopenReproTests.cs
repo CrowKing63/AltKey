@@ -115,6 +115,7 @@ public class SettingsWindowReopenReproTests
         rd["ScaledSettingsHeadingFontSize"] = 16.0;
         rd["ScaledToolTitleFontSize"] = 22.0;
         rd["SettingsLogoSize"] = 40.0;
+        rd["SettingsTabIconSize"] = 20.0;
 
         app.Resources = rd;
     }
