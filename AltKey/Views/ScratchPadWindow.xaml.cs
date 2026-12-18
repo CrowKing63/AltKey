@@ -1,6 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using System.Windows;
 using System.Windows.Input;
+using System.Windows.Media;
 using AltKey.Services;
 using AltKey.ViewModels;
 using WpfPoint = System.Windows.Point;
@@ -40,6 +41,9 @@ public partial class ScratchPadWindow : AnchoredPanelWindowBase
 
     private void Host_PreviewMouseDown(object sender, MouseButtonEventArgs e)
     {
+        if (IsInsideSuggestionBar(e.OriginalSource as DependencyObject))
+            return;
+
         Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Input,
             new Action(() =>
             {
@@ -60,6 +64,21 @@ public partial class ScratchPadWindow : AnchoredPanelWindowBase
     }
 
     public System.Windows.Controls.TextBox InputBox => NoteTextBox;
+
+    private static bool IsInsideSuggestionBar(DependencyObject? source)
+    {
+        while (source is not null)
+        {
+            if (source is SuggestionBar)
+                return true;
+
+            source = source is Visual or System.Windows.Media.Media3D.Visual3D
+                ? VisualTreeHelper.GetParent(source)
+                : LogicalTreeHelper.GetParent(source);
+        }
+
+        return false;
+    }
 
     private void NoteTextBox_GotKeyboardFocus(object sender, KeyboardFocusChangedEventArgs e)
     {
