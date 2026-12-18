@@ -26,6 +26,8 @@ public partial class ClipboardViewModel : ObservableObject
     [ObservableProperty] private bool _hasAnyItems;
     [ObservableProperty] private string _emptyStateMessage = "아직 복사한 항목이 없습니다";
     [ObservableProperty] private bool _isDescending = true;
+    [ObservableProperty] private string _searchQuery = "";
+    [ObservableProperty] private bool _isSearchEmpty = true;
 
     private readonly ClipboardService _clipboardService;
     private readonly InputService _inputService;
@@ -35,6 +37,8 @@ public partial class ClipboardViewModel : ObservableObject
     public Func<bool>? PrepareInputTarget { get; set; }
 
     public Func<bool>? RestoreInputTarget { get; set; }
+
+    public Action? FinalizeCompositionBeforePaste { get; set; }
 
     internal Action RequestClose { get; set; } = () => { };
 
@@ -50,6 +54,19 @@ public partial class ClipboardViewModel : ObservableObject
         WpfApp.Current.Dispatcher.Invoke(() => RefreshItems());
     }
 
+    public static bool MatchesQuery(string text, string query)
+    {
+        var trimmed = query?.Trim() ?? "";
+        if (trimmed.Length == 0) return true;
+        return text.Contains(trimmed, StringComparison.OrdinalIgnoreCase)
+            || KoreanDictionary.MatchesJamoQuery(text, trimmed);
+    }
+
+    partial void OnSearchQueryChanged(string value)
+    {
+        IsSearchEmpty = string.IsNullOrEmpty(value);
+        RefreshItems();
+    }
 
     private void RefreshItems()
     {
@@ -58,10 +75,11 @@ public partial class ClipboardViewModel : ObservableObject
             Favorites.Clear();
             HistoryItems.Clear();
 
-            foreach (var text in _clipboardService.Favorites)
+            foreach (var text in _clipboardService.Favorites.Where(t => MatchesQuery(t, SearchQuery)))
                 Favorites.Add(CreateItem(text, isFavorite: true));
 
-            var history = _clipboardService.History.Where(t => !_clipboardService.IsFavorite(t));
+            var history = _clipboardService.History
+                .Where(t => !_clipboardService.IsFavorite(t) && MatchesQuery(t, SearchQuery));
             if (!IsDescending)
                 history = history.Reverse();
 
@@ -70,6 +88,9 @@ public partial class ClipboardViewModel : ObservableObject
 
             ShowFavoritesSection = Favorites.Count > 0;
             HasAnyItems = Favorites.Count + HistoryItems.Count > 0;
+            EmptyStateMessage = string.IsNullOrWhiteSpace(SearchQuery)
+                ? "아직 복사한 항목이 없습니다"
+                : "검색 결과가 없습니다";
         });
     }
 
@@ -103,6 +124,8 @@ public partial class ClipboardViewModel : ObservableObject
     [RelayCommand]
     private void PasteItem(string text)
     {
+        FinalizeCompositionBeforePaste?.Invoke();
+
         _clipboardService.PasteItem(text);
         bool ownTarget = PrepareInputTarget?.Invoke() ?? false;
 

@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>클립보드 패널 — 검색 필드 배치 후보</title>
+<style>
+  :root {
+    --panel-bg: rgba(38, 38, 40, 0.8);
+    --fg: rgba(255, 255, 255, 0.93);
+    --fg-sub: rgba(255, 255, 255, 0.67);
+    --fg-hint: rgba(255, 255, 255, 0.4);
+    --hover: rgba(95, 95, 97, 0.8);
+    --lavender: #C4B5FD;
+    --chip-bg: rgba(196, 181, 253, 0.12);
+    --chip-border: rgba(196, 181, 253, 0.2);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #17171a;
+    color: #e8e8ec;
+    font-family: "Segoe UI", "Malgun Gothic", sans-serif;
+    padding: 20px;
+  }
+  h1 { font-size: 16px; font-weight: 600; margin-bottom: 4px; }
+  .sub { font-size: 12px; color: #9a9aa2; margin-bottom: 14px; }
+  .controls {
+    display: flex; flex-wrap: wrap; gap: 14px; align-items: center;
+    background: #232328; border: 1px solid #34343c; border-radius: 10px;
+    padding: 10px 14px; margin-bottom: 16px;
+  }
+  .seg { display: flex; gap: 4px; flex-wrap: wrap; }
+  .seg button {
+    font: 12px "Segoe UI", "Malgun Gothic", sans-serif;
+    background: #2e2e36; color: #c9c9d2; border: 1px solid #3c3c46;
+    border-radius: 7px; padding: 6px 10px; cursor: pointer;
+  }
+  .seg button.on { background: rgba(196, 181, 253, 0.18); border-color: var(--lavender); color: #fff; }
+  .ctl { display: flex; align-items: center; gap: 8px; font-size: 12px; color: #b8b8c2; }
+  .ctl input[type=range] { width: 130px; accent-color: var(--lavender); }
+  .ctl output { min-width: 20px; text-align: right; color: #fff; }
+  .stage-wrap { display: flex; gap: 24px; align-items: flex-start; flex-wrap: wrap; }
+  .stage {
+    background: linear-gradient(160deg, #4a4a52, #35353c);
+    border-radius: 12px; padding: 28px;
+    display: inline-block;
+  }
+  .panel {
+    background: var(--panel-bg);
+    border-radius: 16px;
+    padding: 8px 10px;
+    display: flex; flex-direction: column;
+    box-shadow: 0 8px 28px rgba(0,0,0,0.45);
+  }
+  .hdr { height: 30px; display: flex; align-items: center; flex: none; }
+  .drag {
+    width: 52px; height: 30px; display: flex; align-items: center; justify-content: center;
+    cursor: grab; flex: none;
+  }
+  .drag i { width: 36px; height: 4px; border-radius: 2px; background: var(--fg); opacity: 0.45; }
+  .hdr .spacer { flex: 1; }
+  .hbtns { display: flex; flex: none; }
+  .hbtn {
+    font-size: 11px; color: var(--fg-sub); background: transparent; border: 0;
+    padding: 3px 8px; cursor: pointer; border-radius: 4px; white-space: nowrap;
+    font-family: inherit;
+  }
+  .hbtn:hover { background: var(--hover); color: #fff; }
+  .searchrow { height: 36px; display: flex; align-items: center; flex: none; }
+  .sbox {
+    width: 100%; height: 30px;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 8px;
+    color: var(--fg); font-size: 13px; font-family: inherit;
+    padding: 0 8px; outline: none;
+  }
+  .sbox::placeholder { color: var(--fg-hint); }
+  .sbox:focus { border-color: rgba(196,181,253,0.55); background: rgba(255,255,255,0.1); }
+  .sbox.hdrbox { height: 24px; margin: 0 4px; }
+  .chips {
+    height: 28px; display: flex; align-items: center; gap: 8px;
+    margin: 6px 0 4px; overflow-x: auto; flex: none; scrollbar-width: none;
+    padding: 0 10px;
+  }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip { display: flex; align-items: center; flex: none; }
+  .chip .body {
+    height: 28px; display: flex; align-items: center;
+    background: var(--chip-bg); border: 1px solid var(--chip-border);
+    border-radius: 8px; padding: 0 10px;
+    font-size: 12px; color: var(--fg); max-width: 150px;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer;
+  }
+  .chip .body:hover { background: rgba(196,181,253,0.2); }
+  .chip .x {
+    width: 18px; height: 28px; border: 0; background: transparent; color: var(--fg-sub);
+    font-size: 10px; cursor: pointer; margin-left: 4px; border-radius: 6px;
+  }
+  .chip .x:hover { background: var(--hover); }
+  .list { flex: 1; overflow-y: auto; min-height: 0; }
+  .row {
+    height: 44px; margin: 1px 0; display: flex; align-items: center;
+    border-radius: 8px; cursor: pointer; position: relative;
+  }
+  .row:hover { background: var(--hover); }
+  .row .txt {
+    flex: 1 1 auto; min-width: 0; font-size: 13px; color: var(--fg);
+    padding: 0 0 0 10px; line-height: 1.25;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .row .time {
+    flex: none; margin: 0 70px 0 8px;
+    font-size: 11px; color: var(--fg-hint); white-space: nowrap;
+  }
+  .row .star, .row .del {
+    position: absolute; top: 50%; transform: translateY(-50%);
+    width: 32px; height: 32px; border: 0; background: transparent;
+    cursor: pointer; border-radius: 6px; font-family: inherit;
+  }
+  .row .star { right: 36px; color: var(--lavender); font-size: 14px; }
+  .row .del { right: 0; color: var(--fg-sub); font-size: 12px; }
+  .row .star:hover, .row .del:hover { background: rgba(255,255,255,0.12); }
+  .empty {
+    height: 100%; display: flex; flex-direction: column; align-items: center;
+    justify-content: center; gap: 6px; color: var(--fg); opacity: 0.6; font-size: 13px;
+  }
+  .empty small { font-size: 11px; opacity: 0.75; }
+  .stats {
+    background: #232328; border: 1px solid #34343c; border-radius: 10px;
+    padding: 12px 16px; font-size: 12.5px; line-height: 1.9; color: #c9c9d2;
+    min-width: 300px; flex: 1;
+  }
+  .stats b { color: #fff; font-weight: 600; }
+  .stats .delta-good { color: #86e3a5; }
+  .stats .delta-bad { color: #f0a0a8; }
+  .stats .warn { color: #f5c77e; }
+  .ruler { display: flex; align-items: center; gap: 6px; margin-top: 10px; color: #9a9aa2; font-size: 11px; }
+  .ruler .bar { width: 100px; height: 6px; background: repeating-linear-gradient(90deg, #9a9aa2 0 1px, transparent 1px 10px), linear-gradient(#9a9aa2, #9a9aa2) center/100% 1px no-repeat; }
+  .note { font-size: 11.5px; color: #8b8b94; margin-top: 14px; line-height: 1.6; max-width: 760px; }
+</style>
+</head>
+<body>
+<h1>클립보드 패널 — 검색 필드 배치 후보</h1>
+<div class="sub">1:1 픽셀 · Dark 테마 + plastic 재질 실제 값 (배경 rgba(38,38,40,0.8), 행 pitch 46px, 헤더 30px) · <b>확정: 검색 행 안 — 패널 높이 436 (클립보드·빠른 메모 통일)</b></div>
+
+<div class="controls">
+  <div class="seg" id="variantSeg"></div>
+  <div class="ctl">
+    <label><input type="checkbox" id="favToggle" checked> 고정 항목 (칩 스트립)</label>
+  </div>
+  <div class="ctl">
+    <label>항목 수 <input type="range" id="countSlider" min="0" max="15" value="8"> <output id="countOut">8</output></label>
+  </div>
+</div>
+
+<div class="stage-wrap">
+  <div>
+    <div class="stage"><div id="panelHost"></div></div>
+    <div class="ruler"><div class="bar"></div><span>100px</span></div>
+  </div>
+  <div class="stats" id="stats"></div>
+</div>
+
+<div class="note">
+  목업은 레이아웃 검증용입니다 — 검색어 필터링·입력 라우팅 동작은 포함하지 않습니다.<br>
+  리스트 표시 행 = (패널 높이 − 16(여백) − 30(헤더) − [36(검색 행)] − [38(칩 행)]) ÷ 46 (행 44 + 간격 2).<br>
+  고정 항목 켜면 목록에서 제외되고 칩 스트립으로 이동 (현재 동작과 동일).
+</div>
+
+<script>
+const DATA = [
+  { t: "서울특별시 강남대로 123, 15층", time: "방금" },
+  { t: "https://learn.microsoft.com/ko-kr/dotnet/wpf/", time: "3분 전" },
+  { t: "내일 오전 10시 치과 예약 확인해주세요", time: "12분 전" },
+  { t: "dotnet test AltKey.Tests --filter ClipboardPanel", time: "25분 전" },
+  { t: "감사합니다. 좋은 하루 보내세요!", time: "1시간 전" },
+  { t: "임시 비밀번호: x7kQ2mP9 (24시간 내 변경)", time: "2시간 전" },
+  { t: "택배 조회: 5508-1234-5678 (CJ대한통운)", time: "3시간 전" },
+  { t: "Meeting moved to 3pm, please confirm", time: "5시간 전" },
+  { t: "장보기: 계란 10구, 우유, 커피 원두, 치약", time: "7시간 전" },
+  { t: "접근성 개선안 초안 v3 — 스크린 리더 점검", time: "12/15" },
+  { t: "Your password reset link expires in 24h", time: "12/16" },
+  { t: "주간 회고: 잘한 것 3가지, 아쉽던 것 2가지", time: "12/16" },
+  { t: "전기요금 고지서 납부 기한 12/25", time: "12/17" },
+  { t: "동네 카페 WiFi: guest / 2026-happy", time: "12/17" },
+  { t: "약 봉지: 식후 30분, 1정 (3일분)", time: "12/18" },
+];
+const FAV_COUNT = 2;
+
+const VARIANTS = [
+  { id: "current",   label: "현재",            w: 360, h: 400, search: null },
+  { id: "header360", label: "헤더 내장 · 폭 360",  w: 360, h: 400, search: { place: "header" } },
+  { id: "header440", label: "헤더 내장 · 폭 440",  w: 440, h: 400, search: { place: "header" } },
+  { id: "row436",    label: "검색 행 · 폭 360 · 높이 436 (확정)", w: 360, h: 436, search: { place: "row" } },
+  { id: "row400",    label: "검색 행 · 폭 360 · 높이 400", w: 360, h: 400, search: { place: "row" } },
+];
+
+let state = { variant: "row436", favs: true, count: 8 };
+
+const seg = document.getElementById("variantSeg");
+VARIANTS.forEach(v => {
+  const b = document.createElement("button");
+  b.textContent = v.label;
+  b.dataset.id = v.id;
+  b.onclick = () => { state.variant = v.id; render(); };
+  seg.appendChild(b);
+});
+document.getElementById("favToggle").onchange = e => { state.favs = e.target.checked; render(); };
+const slider = document.getElementById("countSlider");
+slider.oninput = e => { state.count = +e.target.value; document.getElementById("countOut").textContent = state.count; render(); };
+
+function el(tag, cls, html) {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (html !== undefined) n.innerHTML = html;
+  return n;
+}
+
+function buildPanel(v) {
+  const panel = el("div", "panel");
+  panel.style.width = v.w + "px";
+  panel.style.height = v.h + "px";
+
+  const hdr = el("div", "hdr");
+  hdr.appendChild(el("div", "drag", "<i></i>"));
+  let searchInput = null;
+  if (v.search && v.search.place === "header") {
+    searchInput = el("input", "sbox hdrbox");
+    searchInput.type = "text";
+    searchInput.placeholder = "검색";
+    searchInput.style.flex = "1";
+    searchInput.style.minWidth = "0";
+    if (v.id === "header440") searchInput.style.maxWidth = "190px";
+    hdr.appendChild(searchInput);
+  } else {
+    hdr.appendChild(el("div", "spacer"));
+  }
+  const hbtns = el("div", "hbtns");
+  ["최신순", "전체 삭제", "✕"].forEach(t => hbtns.appendChild(el("button", "hbtn", t)));
+  hdr.appendChild(hbtns);
+  panel.appendChild(hdr);
+
+  if (v.search && v.search.place === "row") {
+    const srow = el("div", "searchrow");
+    searchInput = el("input", "sbox");
+    searchInput.type = "text";
+    searchInput.placeholder = "검색";
+    srow.appendChild(searchInput);
+    panel.appendChild(srow);
+  }
+
+  const items = DATA.slice(0, state.count);
+  const favItems = state.favs ? items.slice(0, FAV_COUNT) : [];
+  const histItems = state.favs ? items.slice(FAV_COUNT) : items;
+
+  if (favItems.length) {
+    const chips = el("div", "chips");
+    favItems.forEach(it => {
+      const c = el("div", "chip");
+      c.appendChild(el("div", "body", escapeHtml(it.t)));
+      c.appendChild(el("button", "x", "✕"));
+      chips.appendChild(c);
+    });
+    panel.appendChild(chips);
+  }
+
+  const list = el("div", "list");
+  if (!histItems.length) {
+    list.appendChild(el("div", "empty",
+      "<span>아직 복사한 항목이 없습니다</span><small>Ctrl+C로 복사를 시작하세요</small>"));
+  } else {
+    histItems.forEach(it => {
+      const r = el("div", "row");
+      r.appendChild(el("div", "txt", escapeHtml(it.t)));
+      r.appendChild(el("span", "time", it.time));
+      r.appendChild(el("button", "star", "★"));
+      r.appendChild(el("button", "del", "✕"));
+      list.appendChild(r);
+    });
+  }
+  panel.appendChild(list);
+  return { panel, searchInput, list };
+}
+
+function escapeHtml(s) {
+  return s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+}
+
+function render() {
+  [...seg.children].forEach(b => b.classList.toggle("on", b.dataset.id === state.variant));
+  const v = VARIANTS.find(x => x.id === state.variant);
+  const host = document.getElementById("panelHost");
+  host.innerHTML = "";
+  const built = buildPanel(v);
+  host.appendChild(built.panel);
+  updateStats(v, built);
+}
+
+function updateStats(v, built) {
+  const listH = built.list.clientHeight;
+  const full = Math.floor(listH / 46);
+  const rem = listH - full * 46;
+  const baseListH = 400 - 16 - 30 - (state.favs ? 38 : 0);
+  const baseFull = Math.floor(baseListH / 46);
+
+  let s = `<b>패널</b> ${v.w}×${v.h} px<br>`;
+  if (built.searchInput) {
+    const sw = built.searchInput.offsetWidth, sh = built.searchInput.offsetHeight;
+    const chars = Math.max(0, Math.floor((sw - 16) / 13));
+    s += `<b>검색 필드</b> ${sw}×${sh} px — 한글 약 ${chars}자 (13px)<br>`;
+    if (sh < 28) s += `<span class="warn">터치 지향 28px 미만 — 탭 정확도 낮음</span><br>`;
+  } else {
+    s += `<b>검색 필드</b> 없음 (기준안)<br>`;
+  }
+  s += `<b>리스트</b> ${listH} px — 전체 ${full}행 + ${rem}px 남음<br>`;
+
+  const dRows = full - baseFull;
+  if (v.id === "current") {
+    s += `<span class="delta-good">현재 기준안 — 비교의 시작점</span>`;
+  } else {
+    const dw = v.w - 360, dh = v.h - 400;
+    s += `현재 대비: 행 <b class="${dRows >= 0 ? "delta-good" : "delta-bad"}">${dRows >= 0 ? "+" : ""}${dRows}</b>`;
+    s += ` · 폭 <b>${dw >= 0 ? "+" : ""}${dw}px</b> · 높이 <b>${dh >= 0 ? "+" : ""}${dh}px</b>`;
+    if (dRows < 0) s += `<br><span class="delta-bad">리스트 ${-dRows}행 감소 — 사용자가 배제한 손실</span>`;
+  }
+  document.getElementById("stats").innerHTML = s;
+}
+
+render();
+</script>
+</body>
+</html>

@@ -16,6 +16,7 @@ public sealed class AutoCompleteService
     private InputSubmode _scratchPadSubmode = InputSubmode.HangulJamo;
     private bool _scratchPadSessionActive;
     private long _padFocusSequence = -1;
+    private long _clipboardSearchFocusSequence = -1;
 
     public AutoCompleteService(IInputLanguageModule module, KoreanDictionary koDict, EnglishDictionary enDict, ConfigService config,
         InputService inputService, ImeStateService imeState, LiveRegionService? liveRegion = null)
@@ -113,10 +114,29 @@ public sealed class AutoCompleteService
         _padFocusSequence = -1;
     }
 
-    public void MarkScratchPadFocused(long externalForegroundSequence) => _padFocusSequence = externalForegroundSequence;
+    public void MarkScratchPadFocused(long externalForegroundSequence)
+    {
+        if (_padFocusSequence != externalForegroundSequence)
+            _module.CancelComposition();
+        _padFocusSequence = externalForegroundSequence;
+        _clipboardSearchFocusSequence = -1;
+    }
 
     public bool IsScratchPadTarget(long currentExternalForegroundSequence) =>
         _padFocusSequence >= 0 && _padFocusSequence == currentExternalForegroundSequence;
+
+    public void MarkClipboardSearchFocused(long externalForegroundSequence)
+    {
+        if (_clipboardSearchFocusSequence != externalForegroundSequence)
+            _module.CancelComposition();
+        _clipboardSearchFocusSequence = externalForegroundSequence;
+        _padFocusSequence = -1;
+    }
+
+    public bool IsClipboardSearchTarget(long currentExternalForegroundSequence) =>
+        _clipboardSearchFocusSequence >= 0 && _clipboardSearchFocusSequence == currentExternalForegroundSequence;
+
+    public void EndClipboardSearchSession() => _clipboardSearchFocusSequence = -1;
 
     public void ApplyScratchPadSubmode()
     {

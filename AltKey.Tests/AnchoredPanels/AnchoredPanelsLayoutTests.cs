@@ -8,8 +8,8 @@ public class AnchoredPanelsLayoutTests
 {
     private static readonly Rect WorkArea = new(0, 0, 1920, 1040);
 
-    private static AnchoredPanelsLayout.PanelSpec Clipboard() => new("clipboard", 0, 360, 400);
-    private static AnchoredPanelsLayout.PanelSpec ScratchPad() => new("scratchpad", 1, 600, 400);
+    private static AnchoredPanelsLayout.PanelSpec Clipboard() => new("clipboard", 0, 360, 436);
+    private static AnchoredPanelsLayout.PanelSpec ScratchPad() => new("scratchpad", 1, 600, 436);
 
 
     [Fact]
@@ -31,7 +31,7 @@ public class AnchoredPanelsLayoutTests
 
         var (left, top) = result["scratchpad"];
         Assert.Equal(810, left, 2);
-        Assert.Equal(296, top, 2);
+        Assert.Equal(260, top, 2);
     }
 
     [Fact]
@@ -60,7 +60,7 @@ public class AnchoredPanelsLayoutTests
         var keyboard = new Rect(660, WorkArea.Top + WorkArea.Height / 2, 900, 350);
         var result = AnchoredPanelsLayout.PlacePanels(keyboard, WorkArea, [ScratchPad()]);
 
-        Assert.Equal(520 - 400 - 4, result["scratchpad"].top, 2);
+        Assert.Equal(520 - 436 - 4, result["scratchpad"].top, 2);
     }
 
     [Fact]
@@ -88,9 +88,9 @@ public class AnchoredPanelsLayoutTests
         Assert.Equal(rowTop, result["clipboard"].top, 2);
         Assert.Equal(rowTop, result["scratchpad"].top, 2);
 
-        double rowBottom = rowTop + 400;
-        Assert.Equal(rowBottom, result["clipboard"].top + 400, 2);
-        Assert.Equal(rowBottom, result["scratchpad"].top + 400, 2);
+        double rowBottom = rowTop + 436;
+        Assert.Equal(rowBottom, result["clipboard"].top + 436, 2);
+        Assert.Equal(rowBottom, result["scratchpad"].top + 436, 2);
 
         Assert.True(result["clipboard"].left < result["scratchpad"].left);
     }
@@ -105,10 +105,10 @@ public class AnchoredPanelsLayoutTests
         Assert.Equal(992, result["scratchpad"].left, 2);
 
         double rowBottom = keyboard.Top - 4;
-        Assert.Equal(rowBottom, result["clipboard"].top + 400, 2);
-        Assert.Equal(rowBottom, result["scratchpad"].top + 400, 2);
+        Assert.Equal(rowBottom, result["clipboard"].top + 436, 2);
+        Assert.Equal(rowBottom, result["scratchpad"].top + 436, 2);
 
-        double rowTop = rowBottom - 400;
+        double rowTop = rowBottom - 436;
         Assert.Equal(rowTop, result["clipboard"].top, 2);
         Assert.Equal(rowTop, result["scratchpad"].top, 2);
     }

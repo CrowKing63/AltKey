@@ -513,6 +513,11 @@ public partial class KeyboardViewModel : ObservableObject, IDisposable
 
     public Func<System.Windows.Controls.TextBox?>? ScratchPadForegroundBox { get; set; }
 
+    public Func<System.Windows.Controls.TextBox?>? ClipboardSearchBox { get; set; }
+
+    public System.Windows.Controls.TextBox? ResolveInputBox() =>
+        ScratchPadForegroundBox?.Invoke() ?? ClipboardSearchBox?.Invoke();
+
     private void RaiseLiveRegionChanged()
     {
         LiveRegionChanged?.Invoke();
@@ -638,9 +643,11 @@ public partial class KeyboardViewModel : ObservableObject, IDisposable
         if (scratchPadBox is not null)
             _autoComplete.ApplyScratchPadSubmode();
 
+        var inputBox = scratchPadBox ?? ClipboardSearchBox?.Invoke();
+
         if (effectiveAction is SendKeyAction { Vk: "VK_HANGUL" })
         {
-            _autoComplete.ToggleInputLanguage(forceUnicode: scratchPadBox is not null);
+            _autoComplete.ToggleInputLanguage(forceUnicode: inputBox is not null);
             UpdateModifierState();
             KeyTapped?.Invoke();
             return;
@@ -658,7 +665,7 @@ public partial class KeyboardViewModel : ObservableObject, IDisposable
         }
 
 
-        if (_inputService.IsForegroundOwnWindow() && scratchPadBox is null)
+        if (_inputService.IsForegroundOwnWindow() && inputBox is null)
         {
             _autoComplete.CancelComposition();
 
@@ -685,8 +692,8 @@ public partial class KeyboardViewModel : ObservableObject, IDisposable
 
         if (IsSeparatorKey(slot))
         {
-            if (scratchPadBox is not null && !scratchPadBox.IsKeyboardFocused)
-                System.Windows.Input.Keyboard.Focus(scratchPadBox);
+            if (inputBox is not null && !inputBox.IsKeyboardFocused)
+                System.Windows.Input.Keyboard.Focus(inputBox);
 
             _autoComplete.OnSeparator();
             if (effectiveAction is not null)
@@ -698,14 +705,14 @@ public partial class KeyboardViewModel : ObservableObject, IDisposable
             return;
         }
 
-        var inputMode = scratchPadBox is not null || _inputService.Mode == InputMode.Unicode
+        var inputMode = inputBox is not null || _inputService.Mode == InputMode.Unicode
             ? InputMode.Unicode
             : InputMode.VirtualKey;
 
-        if (scratchPadBox is not null)
-            ScratchPadImePolicy.ConfigureTextBox(scratchPadBox, inputMode);
-        if (scratchPadBox is not null && !scratchPadBox.IsKeyboardFocused)
-            System.Windows.Input.Keyboard.Focus(scratchPadBox);
+        if (inputBox is not null)
+            ScratchPadImePolicy.ConfigureTextBox(inputBox, inputMode);
+        if (inputBox is not null && !inputBox.IsKeyboardFocused)
+            System.Windows.Input.Keyboard.Focus(inputBox);
 
         var ctx = new KeyContext(
             ShowUpperCase,
@@ -1151,12 +1158,15 @@ public partial class KeyboardViewModel : ObservableObject, IDisposable
     {
         System.Windows.Application.Current?.Dispatcher.BeginInvoke(() =>
         {
+            if (!_inputService.IsForegroundOwnWindow())
+                _autoComplete.CancelComposition();
+
             if (_inputService.Mode != InputMode.VirtualKey) return;
 
             bool wasOwn = _imeState.LastRefreshWasOwnProcess;
             _imeState.ForceRefresh();
             if (wasOwn && !_imeState.LastRefreshWasOwnProcess &&
-                ScratchPadForegroundBox?.Invoke() is null)
+                ResolveInputBox() is null)
                 _autoComplete.SyncFromImeStateWhenVirtualKey(_imeState.CurrentState);
         });
     }
@@ -1164,7 +1174,7 @@ public partial class KeyboardViewModel : ObservableObject, IDisposable
     private void OnImeStateChanged(ImeState state)
     {
         if (state == ImeState.Unknown) return;
-        if (ScratchPadForegroundBox?.Invoke() is not null) return;
+        if (ResolveInputBox() is not null) return;
         _autoComplete.SyncFromImeStateWhenVirtualKey(state);
     }
 

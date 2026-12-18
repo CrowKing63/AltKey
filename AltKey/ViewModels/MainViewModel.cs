@@ -112,7 +112,7 @@ public partial class MainViewModel : ObservableObject
             _autoCompleteService.ResetState();
             if (!value)
             {
-                if (Keyboard.ScratchPadForegroundBox?.Invoke() is not null)
+                if (Keyboard.ResolveInputBox() is not null)
                     _autoCompleteService.ApplyScratchPadSubmode();
                 else
                 {
@@ -250,6 +250,18 @@ public partial class MainViewModel : ObservableObject
                    ? pad.InputBox : null;
         };
 
+        keyboardViewModel.ClipboardSearchBox = () =>
+        {
+            if (_clipboardPanelWindow is not { IsVisible: true } clipboard) return null;
+
+            var fg = Win32.GetForegroundWindow();
+            if (fg == IntPtr.Zero) return null;
+
+            return AnchoredPanelWindowBase.IsOwnProcessWindow(fg) &&
+                   _autoCompleteService.IsClipboardSearchTarget(_profileService.ExternalForegroundSequence)
+                   ? clipboard.SearchBox : null;
+        };
+
         bool EnsureScratchPadInputTarget()
         {
             var padBox = keyboardViewModel.ScratchPadForegroundBox?.Invoke();
@@ -265,8 +277,26 @@ public partial class MainViewModel : ObservableObject
             return true;
         }
 
-        suggestionBarViewModel.PrepareInputTarget = EnsureScratchPadInputTarget;
+        bool EnsurePanelInputTarget()
+        {
+            if (EnsureScratchPadInputTarget()) return true;
+
+            var searchBox = keyboardViewModel.ClipboardSearchBox?.Invoke();
+            if (searchBox is null) return false;
+            if (_clipboardPanelWindow is not { IsVisible: true } clipboard) return false;
+
+            var clipboardHwnd = new WindowInteropHelper(clipboard).Handle;
+            if (!AnchoredPanelWindowBase.EnsureForeground(clipboardHwnd))
+                return false;
+
+            ScratchPadImePolicy.ConfigureTextBox(searchBox, _inputService.Mode);
+            if (!searchBox.IsKeyboardFocused) System.Windows.Input.Keyboard.Focus(searchBox);
+            return true;
+        }
+
+        suggestionBarViewModel.PrepareInputTarget = EnsurePanelInputTarget;
         clipboardViewModel.PrepareInputTarget = EnsureScratchPadInputTarget;
+        clipboardViewModel.FinalizeCompositionBeforePaste = () => _autoCompleteService.OnSeparator();
 
         _anchoredPanels.Register(
             "clipboard", order: 0,
@@ -274,6 +304,7 @@ public partial class MainViewModel : ObservableObject
             {
                 var w = _clipboardPanelWindow ??= new ClipboardPanelWindow(Clipboard);
                 w.OnCloseRequested += () => _anchoredPanels.Hide("clipboard");
+                w.OnSearchBoxFocused += () => _autoCompleteService.MarkClipboardSearchFocused(_profileService.ExternalForegroundSequence);
                 Clipboard.RestoreInputTarget = w.RestoreInputForeground;
                 w.GetInputTargetToPreserveOnHide = () => _scratchPadWindow is { IsVisible: true } scratchPad
                     ? new WindowInteropHelper(scratchPad).Handle
@@ -286,7 +317,8 @@ public partial class MainViewModel : ObservableObject
                     ? new WindowInteropHelper(pad).Handle
                     : IntPtr.Zero;
                 _clipboardPanelWindow?.CapturePreviousForeground(scratchPadHwnd);
-            });
+            },
+            onHide: () => _autoCompleteService.EndClipboardSearchSession());
 
         _anchoredPanels.Register(
             "scratchpad", order: 1,

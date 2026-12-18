@@ -13,7 +13,7 @@
         Topmost="True"
         ShowInTaskbar="False"
         ResizeMode="NoResize"
-        Width="360" Height="400"
+        Width="360" Height="{StaticResource PanelStandardHeight}"
         PreviewKeyDown="Window_PreviewKeyDown">
 
 
@@ -181,6 +181,7 @@
         <Grid Margin="10,8">
             <Grid.RowDefinitions>
                 <RowDefinition Height="30"/>
+                <RowDefinition Height="36"/>
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="*"/>
             </Grid.RowDefinitions>
@@ -221,7 +222,31 @@
                 </StackPanel>
             </Grid>
 
-            <ScrollViewer x:Name="ChipStripScroll" Grid.Row="1" VerticalScrollBarVisibility="Disabled" HorizontalScrollBarVisibility="Auto"
+            <Border Grid.Row="1" Margin="0,3" Background="{DynamicResource SettingsHighlight}" CornerRadius="8">
+                <Grid>
+                    <TextBox x:Name="SearchInputBox"
+                             Background="Transparent" BorderThickness="0" Padding="8,0,32,0"
+                             Foreground="{DynamicResource SettingsFg}" CaretBrush="{DynamicResource SettingsFg}"
+                             FontSize="13" VerticalContentAlignment="Center"
+                             Text="{Binding SearchQuery, UpdateSourceTrigger=PropertyChanged}"
+                             GotKeyboardFocus="SearchInputBox_GotKeyboardFocus"
+                             AutomationProperties.Name="클립보드 검색 입력"/>
+                    <TextBlock Text="검색" FontSize="13" Margin="8,0,0,0"
+                               Foreground="{DynamicResource SettingsFgHint}"
+                               VerticalAlignment="Center" IsHitTestVisible="False"
+                               Visibility="{Binding IsSearchEmpty, Converter={StaticResource BoolToVis}}"/>
+                    <Button Style="{StaticResource RowActionButtonStyle}" Width="24" Height="24"
+                            HorizontalAlignment="Right" Margin="0,0,4,0"
+                            Click="ClearSearch_Click"
+                            ToolTip="검색어 지우기"
+                            Visibility="{Binding IsSearchEmpty, Converter={StaticResource InvBoolToVis}}"
+                            AutomationProperties.Name="검색어 지우기">
+                        <TextBlock Text="✕" FontSize="12"/>
+                    </Button>
+                </Grid>
+            </Border>
+
+            <ScrollViewer x:Name="ChipStripScroll" Grid.Row="2" VerticalScrollBarVisibility="Disabled" HorizontalScrollBarVisibility="Auto"
                           Visibility="{Binding ShowFavoritesSection, Converter={StaticResource BoolToVis}}">
                 <ItemsControl ItemsSource="{Binding Favorites}" ItemTemplate="{StaticResource ClipboardChip}">
                     <ItemsControl.ItemsPanel>
@@ -232,7 +257,7 @@
                 </ItemsControl>
             </ScrollViewer>
 
-            <ScrollViewer x:Name="HistoryListScroll" Grid.Row="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <ScrollViewer x:Name="HistoryListScroll" Grid.Row="3" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                 <StackPanel>
                     <ItemsControl ItemsSource="{Binding HistoryItems}" ItemTemplate="{StaticResource ClipboardItemRow}"/>
 

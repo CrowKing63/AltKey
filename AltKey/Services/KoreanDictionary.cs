@@ -113,6 +113,37 @@ public class KoreanDictionary
         return Choseong19[index];
     }
 
+    public static bool MatchesJamoQuery(string text, string query)
+    {
+        if (text.Length == 0 || query.Length == 0) return false;
+
+        string queryJamo = ToJamoSequence(query);
+        if (queryJamo.Length == 0) return false;
+
+        string textJamo = ToJamoSequence(text);
+        return textJamo.StartsWith(queryJamo, StringComparison.Ordinal);
+    }
+
+    private static string ToJamoSequence(string value)
+    {
+        var builder = new StringBuilder(value.Length * 3);
+        for (int i = 0; i < value.Length; i++)
+        {
+            char ch = value[i];
+            if (ch >= '\uAC00' && ch <= '\uD7A3')
+            {
+                var nfd = ch.ToString().Normalize(NormalizationForm.FormD);
+                for (int j = 0; j < nfd.Length; j++)
+                    builder.Append(CompatibilityJamoMap.TryGetValue(nfd[j], out var mapped) ? mapped : nfd[j].ToString());
+            }
+            else
+            {
+                builder.Append(ch);
+            }
+        }
+        return builder.ToString();
+    }
+
     private static (string Prefix, char Choseong)? GetCodaMovedPrefix(string prefix)
     {
         if (prefix.Length == 0) return null;

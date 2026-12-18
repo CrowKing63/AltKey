@@ -30,6 +30,10 @@ public partial class ClipboardPanelWindow : AnchoredPanelWindowBase
 
     public event Action? OnCloseRequested;
 
+    public event Action? OnSearchBoxFocused;
+
+    public System.Windows.Controls.TextBox SearchBox => SearchInputBox;
+
     public ClipboardPanelWindow(ClipboardViewModel viewModel)
     {
         _viewModel = viewModel;
@@ -45,6 +49,7 @@ public partial class ClipboardPanelWindow : AnchoredPanelWindowBase
         {
             if ((bool)e.NewValue)
             {
+                _viewModel.SearchQuery = "";
                 _timeRefreshTimer.Start();
                 Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Loaded, () =>
                 {
@@ -288,14 +293,55 @@ public partial class ClipboardPanelWindow : AnchoredPanelWindowBase
         App.Services?.GetService<WindowService>()?.SetTopmost(this, true);
 
         FocusTracker.Register(this);
+
+        if (Owner is MainWindow host)
+        {
+            host.PreviewMouseDown += Host_PreviewMouseDown;
+            Closed += (_, _) => host.PreviewMouseDown -= Host_PreviewMouseDown;
+        }
+    }
+
+    private void Host_PreviewMouseDown(object sender, MouseButtonEventArgs e)
+    {
+        Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Input,
+            new Action(() =>
+            {
+                if (!IsVisible || Owner is not MainWindow host || !host.IsVisible) return;
+
+                var autoComplete = App.Services?.GetService<AutoCompleteService>();
+                var profile = App.Services?.GetService<ProfileService>();
+                if (autoComplete is null || profile is null ||
+                    !autoComplete.IsClipboardSearchTarget(profile.ExternalForegroundSequence)) return;
+
+                SearchBox.Focus();
+            }));
     }
 
 
     private void Window_PreviewKeyDown(object sender, WpfKeyEventArgs e)
     {
         if (e.Key != Key.Escape) return;
+
+        if (!string.IsNullOrEmpty(_viewModel.SearchQuery))
+        {
+            _viewModel.SearchQuery = "";
+            e.Handled = true;
+            return;
+        }
+
         OnCloseRequested?.Invoke();
         e.Handled = true;
+    }
+
+    private void SearchInputBox_GotKeyboardFocus(object sender, KeyboardFocusChangedEventArgs e)
+    {
+        OnSearchBoxFocused?.Invoke();
+    }
+
+    private void ClearSearch_Click(object sender, RoutedEventArgs e)
+    {
+        _viewModel.SearchQuery = "";
+        SearchInputBox.Focus();
     }
 
 

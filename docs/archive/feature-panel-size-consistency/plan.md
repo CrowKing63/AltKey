@@ -2,6 +2,7 @@
 
 > 상태: 구현 완료 (2026-11-18, H=400 사용자 확정 — 코드·테스트 반영, 수동 검증 대기) | 작성: 2026-11-18
 > 관련 문서: `docs/archive/feature-scratchpad/plan.md` (600×320 결정), `docs/archive/feature-clipboard-redesign/plan.md` (360×420 결정, O3 "미세 조정 예정") — 이 문서가 두 값의 **높이**를 대체한다.
+> 사후 갱신 (2026-12-18): H=400 표준은 `docs/feature-clipboard-search/plan.md`의 검색 행 추가에 따라 **436으로 대체**된다. 값의 단일 출처는 `AltKey/Themes/Generic.xaml`의 `PanelStandardHeight` 리소스.
 
 ## 1. 배경 (현재 동작)
 

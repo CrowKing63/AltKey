@@ -12,7 +12,7 @@
         Topmost="True"
         ShowInTaskbar="False"
         ResizeMode="NoResize"
-        Width="600" Height="400">
+        Width="600" Height="{StaticResource PanelStandardHeight}">
 
     <local:AnchoredPanelWindowBase.Resources>
         <Style x:Key="PadButtonStyle" TargetType="Button">

@@ -9,6 +9,7 @@
     <sys:Double x:Key="KeyGap">4</sys:Double>
     <CornerRadius x:Key="KeyRadius">8</CornerRadius>
     <CornerRadius x:Key="KeyboardRadius">16</CornerRadius>
+    <sys:Double x:Key="PanelStandardHeight">436</sys:Double>
     <Thickness x:Key="KeyboardPadding">12</Thickness>
 
 <FontFamily x:Key="KeyFont">Segoe UI Variable, Segoe UI, sans-serif</FontFamily>
