@@ -1,6 +1,19 @@
+@font-face {
+  font-family: "KoddiUD OnGothic";
+  src: url("assets/KoddiUDOnGothic-Regular.ttf") format("truetype");
+  font-weight: 400 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: "KoddiUD OnGothic";
+  src: url("assets/KoddiUDOnGothic-Bold.ttf") format("truetype");
+  font-weight: 600 800;
+  font-display: swap;
+}
+
 :root {
   --font-display: "Noto Serif KR", "Nanum Myeongjo", Batang, serif;
-  --font-body: "Pretendard", "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  --font-body: "KoddiUD OnGothic", "Pretendard", "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
   --radius: 4px;
   --radius-sm: 3px;
   --container: 1080px;
@@ -868,7 +881,7 @@ img {
 .colophon-fields {
   display: grid;
   flex: 1;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   margin: 0;
 }
 
@@ -876,7 +889,7 @@ img {
   padding: 0.7rem 1rem;
 }
 
-.colophon-field + .colophon-field {
+.colophon-field:nth-child(even) {
   border-left: var(--hairline) solid var(--border);
 }
 
