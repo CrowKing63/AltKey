@@ -26,4 +26,10 @@
     </Content>
   </ItemGroup>
 
+  <ItemGroup>
+    <Resource Include="..\AltKey\fonts\KoddiUDOnGothic-Regular.ttf" Link="fonts\KoddiUDOnGothic-Regular.ttf" />
+    <Resource Include="..\AltKey\fonts\KoddiUDOnGothic-Bold.ttf" Link="fonts\KoddiUDOnGothic-Bold.ttf" />
+    <Resource Include="..\AltKey\fonts\KoddiUDOnGothic-ExtraBold.ttf" Link="fonts\KoddiUDOnGothic-ExtraBold.ttf" />
+  </ItemGroup>
+
 </Project>

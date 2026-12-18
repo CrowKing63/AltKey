@@ -33,7 +33,7 @@ public class HeaderButtonIconFontSizeConverter : IValueConverter
 public class HeaderButtonIconFontWeightConverter : IValueConverter
 {
     public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
-        => HeaderButtonIconText.IsTextIcon(value as string) ? FontWeights.SemiBold : FontWeights.Normal;
+        => HeaderButtonIconText.IsTextIcon(value as string) ? FontWeights.Bold : FontWeights.Normal;
 
     public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
         => throw new NotSupportedException();

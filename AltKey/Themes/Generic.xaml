@@ -12,7 +12,7 @@
     <sys:Double x:Key="PanelStandardHeight">436</sys:Double>
     <Thickness x:Key="KeyboardPadding">12</Thickness>
 
-<FontFamily x:Key="KeyFont">Segoe UI Variable, Segoe UI, sans-serif</FontFamily>
+<FontFamily x:Key="KeyFont">./fonts/#KoddiUD OnGothic</FontFamily>
 <sys:Double x:Key="KeyFontSize">13</sys:Double>
 <sys:Double x:Key="ScaledKeyFontSize">13</sys:Double>
 <sys:Double x:Key="ScaledSubLabelFontSize">8</sys:Double>

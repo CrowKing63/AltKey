@@ -29,6 +29,14 @@
   </ItemGroup>
   
   <ItemGroup>
+    <Content Include="fonts\*.ttf">
+      <CopyToOutputDirectory>PreserveNewName</CopyToOutputDirectory>
+    </Content>
+    <Content Include="fonts\KoddiUD-LICENSE.txt">
+      <CopyToOutputDirectory>PreserveNewName</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+  <ItemGroup>
     <Content Include="layouts\*.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
@@ -66,6 +74,7 @@
   </ItemGroup>
   <ItemGroup>
     <Resource Include="Assets\logo.png" />
+    <Resource Include="fonts\*.ttf" />
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="Assets\Data\ko-words.txt" />

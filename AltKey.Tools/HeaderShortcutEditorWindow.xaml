@@ -29,7 +29,7 @@
             <Border Grid.Row="0" Style="{StaticResource FluentCardBorderStyle}" Margin="0,0,0,10">
                 <StackPanel>
                     <TextBlock FontSize="{DynamicResource ScaledToolTitleFontSize}"
-                               FontWeight="SemiBold"
+                               FontWeight="Bold"
                                Text="{Binding WindowTitle}"
                                AutomationProperties.Name="상단바 단축키 편집기 제목"/>
                     <TextBlock Text="{Binding ModeStatusText}"
@@ -71,7 +71,7 @@
                                 <RowDefinition Height="Auto"/>
                             </Grid.RowDefinitions>
 
-                            <TextBlock Grid.Row="0" Grid.ColumnSpan="2" Text="버튼 기본 정보" FontSize="{DynamicResource ScaledSettingsHeadingFontSize}" FontWeight="SemiBold" Margin="0,0,0,10"/>
+                            <TextBlock Grid.Row="0" Grid.ColumnSpan="2" Text="버튼 기본 정보" FontSize="{DynamicResource ScaledSettingsHeadingFontSize}" FontWeight="Bold" Margin="0,0,0,10"/>
 
                             <StackPanel Grid.Row="1" Grid.Column="0" Margin="0,0,10,8">
                                 <TextBlock Text="상단바 아이콘형 텍스트" Foreground="{DynamicResource SettingsFgSub}" FontSize="{DynamicResource ScaledSettingsSubFontSize}" Margin="0,0,0,4"/>
@@ -109,7 +109,7 @@
 
                     <Border Style="{StaticResource FluentCardBorderStyle}">
                         <StackPanel>
-                            <TextBlock Text="실행 액션" FontSize="{DynamicResource ScaledSettingsHeadingFontSize}" FontWeight="SemiBold" Margin="0,0,0,10"/>
+                            <TextBlock Text="실행 액션" FontSize="{DynamicResource ScaledSettingsHeadingFontSize}" FontWeight="Bold" Margin="0,0,0,10"/>
                             <views:ActionBuilderView DataContext="{Binding ActionBuilder}"/>
                         </StackPanel>
                     </Border>

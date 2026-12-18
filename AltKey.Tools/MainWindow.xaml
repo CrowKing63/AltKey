@@ -34,7 +34,7 @@
             <TextBlock Grid.Row="0"
                        Margin="0,0,0,8"
                        FontSize="{DynamicResource ScaledToolTitleFontSize}"
-                       FontWeight="SemiBold"
+                       FontWeight="Bold"
                        Text="AltKey 편집 도구"
                        AutomationProperties.Name="도구 창 제목" />
 
@@ -50,7 +50,7 @@
                 <StackPanel>
                     <TextBlock Margin="0,0,0,10"
                                FontSize="{DynamicResource ScaledSettingsHeadingFontSize}"
-                               FontWeight="SemiBold"
+                               FontWeight="Bold"
                                Text="도구 선택"
                                AutomationProperties.Name="도구 선택 섹션 제목" />
 

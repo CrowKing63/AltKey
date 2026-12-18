@@ -37,7 +37,7 @@
         <Border Grid.Row="0" Style="{StaticResource FluentCardBorderStyle}" Margin="0,0,0,10" Padding="12,10">
             <TextBlock Text="사용자 단어 편집기"
                        Foreground="{DynamicResource SettingsFg}"
-                       FontSize="{DynamicResource ScaledSettingsBodyLargeFontSize}" FontWeight="SemiBold"/>
+                       FontSize="{DynamicResource ScaledSettingsBodyLargeFontSize}" FontWeight="Bold"/>
         </Border>
 
         <Border Grid.Row="1" Style="{StaticResource FluentCardBorderStyle}" Margin="0,0,0,10" Padding="12,10">

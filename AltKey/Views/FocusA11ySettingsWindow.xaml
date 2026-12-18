@@ -30,7 +30,7 @@
                 <StackPanel>
                     <TextBlock Text="포커스 가시화 상세 설정"
                                FontSize="{DynamicResource ScaledSettingsHeadingFontSize}"
-                               FontWeight="SemiBold"
+                               FontWeight="Bold"
                                Foreground="{DynamicResource SettingsFg}"
                                Margin="0,0,0,6"/>
                     <TextBlock Text="키보드 탐색 동작과 포커스 공지를 조정합니다."

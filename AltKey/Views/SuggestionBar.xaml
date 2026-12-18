@@ -83,7 +83,7 @@
                         Background="{DynamicResource SuggestionCurrentBg}"
                         Foreground="{DynamicResource SuggestionCurrentFg}"
                         BorderBrush="{DynamicResource SuggestionCurrentBorder}"
-                        FontWeight="SemiBold"
+                        FontWeight="Bold"
                         ToolTip="좌클릭 입력 · 우클릭 취소"
                         ContextMenu="{x:Null}"
                         PreviewMouseRightButtonUp="CurrentWordSlot_RightClick">

@@ -32,7 +32,7 @@
                     <StackPanel>
                         <TextBlock Text="스위치 스캔 상세 설정"
                                    FontSize="{DynamicResource ScaledSettingsHeadingFontSize}"
-                                   FontWeight="SemiBold"
+                                   FontWeight="Bold"
                                    Foreground="{DynamicResource SettingsFg}"
                                    Margin="0,0,0,6"/>
                         <TextBlock Text="스위치 입력 위치와 스캔 방식을 사용 환경에 맞게 조정합니다."

@@ -10,7 +10,7 @@
                 <ResourceDictionary Source="/AltKey;component/Themes/FluentControls.xaml"/>
             </ResourceDictionary.MergedDictionaries>
 
-            <FontFamily x:Key="AppFontFamily">NanumGothic, Malgun Gothic, Segoe UI</FontFamily>
+            <FontFamily x:Key="AppFontFamily">./fonts/#KoddiUD OnGothic</FontFamily>
             <Style TargetType="Control">
                 <Setter Property="FontFamily" Value="{StaticResource AppFontFamily}"/>
             </Style>

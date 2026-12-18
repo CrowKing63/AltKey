@@ -27,7 +27,7 @@
             <Border Grid.Row="0" Style="{StaticResource FluentCardBorderStyle}" Margin="0,0,0,10">
                 <TextBlock Margin="0"
                            FontSize="{DynamicResource ScaledToolTitleFontSize}"
-                           FontWeight="SemiBold"
+                           FontWeight="Bold"
                            Text="AI 프롬프트 편집기"
                            AutomationProperties.Name="AI 프롬프트 편집기 제목"/>
             </Border>
